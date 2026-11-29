@@ -1,0 +1,93 @@
+---
+import { site } from '../config/site';
+import { withBase } from '../lib/paths';
+import '../styles/terminal.css';
+const routes = site.navigation
+  .flatMap((group) => group.items)
+  .filter((item) => item.path !== 'terminal/')
+  .map((item) => ({
+    path: '/' + item.path.replace(/\/$/, ''),
+    title: item.label,
+    url: withBase(item.path),
+  }));
+routes.push({ path: '/posts', title: '文章', url: withBase('archive/') });
+const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\u003c');
+---
+
+<section class="terminal-window" data-terminal aria-label="站内终端">
+  <script type="application/json" data-terminal-config set:html={config} />
+  <div class="terminal-titlebar">
+    <span class="terminal-indicator" aria-hidden="true">
+      &gt;_
+    </span>
+    <span>guest@qing-notes</span>
+    <button type="button" data-terminal-command="clear" hidden>
+      清屏
+    </button>
+  </div>
+  <div
+    class="terminal-output"
+    data-terminal-output
+    role="log"
+    aria-live="off"
+    tabindex="0"
+    aria-label="终端输出"
+  >
+    <div class="terminal-block">
+      <p>Qing Notes</p>
+      <p>help</p>
+    </div>
+  </div>
+  <form class="terminal-form" data-terminal-form hidden>
+    <label class="sr-only" for="terminal-input">
+      输入命令
+    </label>
+    <span class="terminal-prompt" aria-hidden="true">
+      <span data-terminal-path>~</span> $
+    </span>
+    <input
+      id="terminal-input"
+      name="command"
+      type="text"
+      data-terminal-input
+      placeholder="help"
+      maxlength="512"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="send"
+      aria-describedby="terminal-keys"
+    />
+    <button type="submit" aria-label="执行命令">
+      运行
+    </button>
+  </form>
+  <div class="terminal-toolbar" data-terminal-toolbar hidden>
+    <div class="terminal-commands" aria-label="常用命令">
+      <button type="button" data-terminal-command="help">
+        help
+      </button>
+      <button type="button" data-terminal-command="ls">
+        ls
+      </button>
+      <button type="button" data-terminal-command="search " data-terminal-fill>
+        search
+      </button>
+      <button type="button" data-terminal-command="theme " data-terminal-fill>
+        theme
+      </button>
+    </div>
+    <span id="terminal-keys">
+      <kbd>Tab</kbd> 补全 · <kbd>↑</kbd> 历史
+    </span>
+  </div>
+  <div class="sr-only" data-terminal-status role="status" aria-live="polite"></div>
+  <noscript>
+    <p class="terminal-fallback">
+      终端需要 JavaScript。<a href={withBase('archive/')}>文章归档</a>
+    </p>
+  </noscript>
+</section>
+<script>
+  import '../scripts/terminal';
+</script>

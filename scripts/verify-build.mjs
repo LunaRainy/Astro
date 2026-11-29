@@ -72,6 +72,22 @@ for (const file of pages) {
   assert(!/\bopen(?:\s|>|=)/.test(directories[0][0]), `Site directory must start closed: ${file}`);
   assert(!html.includes('id="mobile-navigation"'), `Duplicate mobile navigation: ${file}`);
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `Expected one h1: ${file}`);
+  const terminalForms = (html.match(/\bdata-terminal-form(?:\s|>|=)/g) || []).length;
+  assert.equal(
+    terminalForms,
+    path === 'terminal/' ? 1 : 0,
+    `Terminal must stay route-scoped: ${file}`,
+  );
+  if (path === 'terminal/') {
+    assert.match(html, /\bdata-terminal-config\b/);
+    assert.match(html, /\bdata-terminal-output\b/);
+    assert.match(html, /<noscript>/);
+  } else {
+    assert(
+      !html.includes('/Terminal.astro_astro_type_script_'),
+      `Terminal entry must not load on content pages: ${file}`,
+    );
+  }
   const players = [...html.matchAll(/<section\b[^>]*\bid="persistent-player"[^>]*>/g)];
   assert.equal(players.length, 1, `Expected one persistent player: ${file}`);
   assert.match(

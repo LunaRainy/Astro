@@ -67,6 +67,15 @@ function currentSection(path: string) {
         <Icon name="search" />
         <kbd data-search-shortcut>Ctrl K</kbd>
       </a>
+      <a
+        class="icon-button"
+        href={withBase('terminal/')}
+        aria-label="终端"
+        aria-current={currentSection('terminal/')}
+        title="终端"
+      >
+        <Icon name="terminal" />
+      </a>
       <button class="icon-button" type="button" data-theme-toggle aria-label="切换深色模式">
         <Icon name="moon" class="theme-moon" />
         <Icon name="sun" class="theme-sun" />

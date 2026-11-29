@@ -44,6 +44,7 @@ export const site: SiteConfig = {
         { label: '首页', path: '' },
         { label: '项目', path: 'projects/' },
         { label: '资源下载', path: 'resources/' },
+        { label: '终端', path: 'terminal/' },
         { label: '访问统计', path: 'stats/' },
         { label: '关于', path: 'about/' },
       ],

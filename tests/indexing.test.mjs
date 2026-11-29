@@ -7,6 +7,7 @@ test('indexing excludes utility/recovery routes beneath every deployment base', 
     for (const path of [
       'search/',
       'search',
+      'terminal/',
       'writing/',
       '404/',
       '404.html',

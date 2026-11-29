@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { setImmediate } from 'node:timers/promises';
+import { registerPageFeature } from '../src/lib/page-lifecycle.ts';
+import { createSearchIndexStore } from '../src/lib/search-index.ts';
 import {
   searchEntries,
   snippet,
@@ -147,6 +149,12 @@ function searchHarness(fetch, { compact = true, search = '', pathname = '/posts/
     highlightParts,
     parseSearchIndex,
     searchScopes,
+    registerPageFeature: (mount) => registerPageFeature(mount, document),
+    searchIndex: createSearchIndexStore(async () => {
+      const response = await fetch('/search.json');
+      if (!response.ok) throw new Error('搜索索引暂时无法载入');
+      return response.json();
+    }),
     Error,
     AbortController,
     URLSearchParams,

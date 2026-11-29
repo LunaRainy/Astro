@@ -33,21 +33,28 @@ const session = globalThis as typeof globalThis & {
 };
 session.__shijianTheme = { key, apply: applyTheme };
 
+export function getThemePreference() {
+  return preference;
+}
+
+export function setThemePreference(value: 'light' | 'dark' | 'system') {
+  preference = value;
+  try {
+    localStorage.setItem(key, preference);
+  } catch {
+    /* Storage is optional; the session choice survives client navigation. */
+  }
+  applyTheme();
+}
+
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;
   const choice = event.target.closest('[data-display-reset]')
     ? defaultTheme
     : event.target.closest<HTMLElement>('[data-theme-choice]')?.dataset.themeChoice;
-  if (choice === 'light' || choice === 'dark' || choice === 'system') preference = choice;
+  if (choice === 'light' || choice === 'dark' || choice === 'system') setThemePreference(choice);
   else if (event.target.closest('[data-theme-toggle]'))
-    preference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  else return;
-  try {
-    localStorage.setItem(key, preference);
-  } catch {
-    /* Storage is optional; do not replace this session's choice on navigation. */
-  }
-  applyTheme();
+    setThemePreference(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 });
 
 systemTheme.addEventListener('change', () => {

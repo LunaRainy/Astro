@@ -7,7 +7,9 @@ import { themeState, themeBootstrap } from '../src/lib/theme-preferences.ts';
 
 const script = stripTypeScriptTypes(
   readFileSync(new URL('../src/scripts/theme.ts', import.meta.url), 'utf8'),
-).replace(/^import\s*\{\s*themeState\s*\}\s*from\s*['"][^'"]+['"];?\s*/m, '');
+)
+  .replace(/^import\s*\{\s*themeState\s*\}\s*from\s*['"][^'"]+['"];?\s*/m, '')
+  .replace(/^export /gm, '');
 
 function harness({
   stored = null,

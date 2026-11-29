@@ -1,29 +1,9 @@
-import {
-  searchEntries,
-  snippet,
-  highlightParts,
-  parseSearchIndex,
-  searchScopes,
-  type SearchEntry,
-} from '../lib/search';
+import { searchEntries, snippet, highlightParts, searchScopes } from '../lib/search';
 import { withBase } from '../lib/paths';
 import { createDialogController } from '../lib/dialog';
+import { searchIndex } from '../lib/search-index';
+import { registerPageFeature } from '../lib/page-lifecycle';
 
-// All search surfaces share one lazy request, including during client navigation.
-let cachedIndex: SearchEntry[] | undefined;
-let indexRequest: Promise<SearchEntry[]> | undefined;
-function loadIndex() {
-  return (indexRequest ||= fetch(withBase('search.json'))
-    .then(async (response) => {
-      if (!response.ok) throw new Error('搜索索引暂时无法载入');
-      cachedIndex = parseSearchIndex(await response.json());
-      return cachedIndex;
-    })
-    .catch((error) => {
-      indexRequest = undefined;
-      throw error;
-    }));
-}
 function highlight(element: HTMLElement, text: string, query: string) {
   for (const part of highlightParts(text, query)) {
     if (part.matched) {
@@ -104,13 +84,13 @@ function initSearch() {
         results.setAttribute('aria-busy', 'false');
         return;
       }
-      if (!cachedIndex) {
+      if (!searchIndex.peek()) {
         results.replaceChildren();
         results.setAttribute('aria-busy', 'true');
         status.textContent = '搜索中…';
       }
       try {
-        const entries = cachedIndex ?? (await loadIndex());
+        const entries = searchIndex.peek() ?? (await searchIndex.load());
         if (seq !== sequence || controller.signal.aborted) return;
         const found = searchEntries(entries, query, kind.value);
         results.replaceChildren();
@@ -343,7 +323,7 @@ function init() {
     initialFocus: () => dialog?.querySelector<HTMLInputElement>('[data-search-input]'),
     onOpen: () => {
       // A later query can retry if this speculative request fails.
-      void loadIndex().catch(() => {});
+      void searchIndex.load().catch(() => {});
     },
   });
   initSearch();
@@ -351,10 +331,12 @@ function init() {
     label.textContent = /Macintosh|iPhone|iPad/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K';
   });
 }
-document.addEventListener('astro:page-load', init);
-document.addEventListener('astro:before-swap', () => {
-  dispose?.();
-  modal?.destroy();
-  modal = undefined;
+registerPageFeature(() => {
+  init();
+  return () => {
+    dispose?.();
+    dispose = undefined;
+    modal?.destroy();
+    modal = undefined;
+  };
 });
-init();
