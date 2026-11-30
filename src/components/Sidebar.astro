@@ -6,7 +6,6 @@ import { groupPostsByTaxonomy } from '../lib/post-query';
 import { withBase, postPath, taxonomyPath, formatDate } from '../lib/paths';
 import Icon from './Icon.astro';
 import VisitCount from './VisitCount.astro';
-import AnimeOrnament from './AnimeOrnament.astro';
 interface Props {
   side: 'left' | 'right';
 }
@@ -19,11 +18,8 @@ const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length -
 {side === 'left' ? (
   <>
     <section class="sidebar-card profile-widget">
-      <div class="profile-decoration">
-        <AnimeOrnament compact />
-      </div>
-      <a href={withBase('about/')}>
-        <span class="avatar avatar-portrait" style="--avatar-size:76px">
+      <a class="profile-link" href={withBase('about/')} aria-label={`${site.author}的头像`}>
+        <span class="avatar avatar-portrait" style="--avatar-size:44px">
           <img
             src={withBase(site.avatar)}
             alt={`${site.author}的头像`}
@@ -41,7 +37,7 @@ const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length -
       </div>
       <div class="profile-counts">
         <a href={withBase('archive/')}>
-          <strong>{posts.length}</strong>篇记录
+          <strong>{posts.length}</strong>篇文档
         </a>
         <a href={withBase('projects/')}>
           <Icon name="code" size={20} />
@@ -90,16 +86,8 @@ const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length -
   </>
 ) : (
   <>
-    <section class="sidebar-card sidebar-statistics">
-      <h2>访问统计</h2>
-      <VisitCount metric="site_pv" label="累计访问" />
-      <VisitCount metric="site_uv" label="累计访客" unit="位" />
-      <a class="text-link" href={withBase('stats/')}>
-        查看访问统计
-      </a>
-    </section>
     <section class="sidebar-card">
-      <h2>文章分类</h2>
+      <h2>分类索引</h2>
       <nav class="category-widget" aria-label="侧栏文章分类">
         {categories.map((group) => (
           <a href={taxonomyPath('categories', group.name)}>
@@ -110,7 +98,7 @@ const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length -
       </nav>
     </section>
     <section class="sidebar-card">
-      <h2>标签</h2>
+      <h2>主题标签</h2>
       <nav class="tag-widget" aria-label="侧栏文章标签">
         {tags.slice(0, 12).map((group) => (
           <a href={taxonomyPath('tags', group.name)}>#{group.name}</a>
@@ -127,6 +115,14 @@ const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length -
           </time>
         </a>
       ))}
+    </section>
+    <section class="sidebar-card sidebar-statistics">
+      <h2>访问统计</h2>
+      <VisitCount metric="site_pv" label="累计访问" />
+      <VisitCount metric="site_uv" label="累计访客" unit="位" />
+      <a class="text-link" href={withBase('stats/')}>
+        查看访问统计
+      </a>
     </section>
   </>
 )}

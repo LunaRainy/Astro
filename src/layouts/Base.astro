@@ -20,7 +20,6 @@ import '../styles/shell.css';
 import '../styles/layout.css';
 import '../styles/analytics.css';
 import '../styles/avatar.css';
-import '../styles/anime.css';
 interface Props extends SeoProps {
   section?: string;
 }
@@ -103,20 +102,15 @@ const pageMotion = {
       跳到正文
     </a>
     <Header section={section} />
-    <div class:list={['wallpaper-banner', 'shell', { 'is-home': isHome }]} aria-hidden="true">
-      {isHome && (
-        <img
-          src={withBase(presentation.wallpaper.responsive.large)}
-          srcset={`${withBase(presentation.wallpaper.responsive.small)} 800w, ${withBase(presentation.wallpaper.responsive.large)} 1280w`}
-          sizes="(max-width: 800px) 100vw, 1280px"
-          alt=""
-          width="1600"
-          height="900"
-          fetchpriority={isHome ? 'high' : 'auto'}
-          decoding="async"
-        />
-      )}
-    </div>
+    <div
+      class:list={['wallpaper-banner', 'shell', { 'is-home': isHome }]}
+      style={
+        isHome
+          ? `--banner-image:url(${JSON.stringify(withBase(presentation.wallpaper.responsive.large))});--banner-image-small:url(${JSON.stringify(withBase(presentation.wallpaper.responsive.small))})`
+          : undefined
+      }
+      aria-hidden="true"
+    ></div>
     <div
       class="site-layout shell"
       data-page-kind={isPost ? 'post' : 'page'}

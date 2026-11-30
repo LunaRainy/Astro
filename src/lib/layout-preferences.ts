@@ -15,8 +15,8 @@ export interface DisplayPreference {
 export const displayDefaults: DisplayPreference = {
   paletteVersion: 2,
   sidebar: 'both',
-  layout: 'grid',
-  wallpaper: 'banner',
+  layout: 'list',
+  wallpaper: 'solid',
   scene: 'coast',
   solid: false,
   hue: 205,

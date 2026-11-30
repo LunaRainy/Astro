@@ -3,61 +3,101 @@ import Base from '../layouts/Base.astro';
 import PostFeed from '../components/PostFeed.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Icon from '../components/Icon.astro';
-import AnimeOrnament from '../components/AnimeOrnament.astro';
 import { site } from '../config/site';
-import { withBase } from '../lib/paths';
+import { withBase, formatDate } from '../lib/paths';
 import { publishedPosts } from '../lib/content';
 import { getCollection } from 'astro:content';
 import '../styles/home.css';
 const posts = await publishedPosts();
-const projects = (await getCollection('projects')).filter((project) => project.data.featured);
+const allProjects = await getCollection('projects');
+const projects = allProjects.filter((project) => project.data.featured);
+const areas = [
+  {
+    label: '技术',
+    path: 'tech/',
+    icon: 'code',
+    count: posts.filter((post) => post.data.kind === 'tech').length,
+    unit: '篇',
+  },
+  {
+    label: '日志',
+    path: 'log/',
+    icon: 'clock',
+    count: posts.filter((post) => post.data.kind === 'log').length,
+    unit: '篇',
+  },
+  {
+    label: '生活',
+    path: 'life/',
+    icon: 'book',
+    count: posts.filter((post) => post.data.kind === 'life').length,
+    unit: '篇',
+  },
+  {
+    label: '口琴谱',
+    path: 'music/scores/',
+    icon: 'music',
+    count: posts.filter((post) => post.data.format === 'score').length,
+    unit: '份',
+  },
+  { label: '项目', path: 'projects/', icon: 'code', count: allProjects.length, unit: '项' },
+  { label: '资源下载', path: 'resources/', icon: 'external', count: null, unit: 'ZIP' },
+];
+const latest = posts.length
+  ? new Date(
+      Math.max(...posts.map((post) => (post.data.updatedAt || post.data.publishedAt).getTime())),
+    )
+  : null;
 ---
 
 <Base description={site.homeDescription}>
-  <div class="home-journal" data-home-dashboard>
-    <header class="journal-intro glass-card">
-      <div class="journal-overline">
-        <h1>{site.title}</h1>
-        <AnimeOrnament />
+  <div class="home-journal" data-home-dashboard data-library-home>
+    <header class="library-heading">
+      <div class="library-title">
+        <h1>资料库</h1>
+        <div class="library-meta">
+          {latest && (
+            <span>
+              更新于 <time datetime={latest.toISOString()}>{formatDate(latest)}</time>
+            </span>
+          )}
+        </div>
       </div>
       <a
-        class="journal-search"
+        class="library-search"
         href={withBase('search/')}
         data-search-open
-        aria-label="搜索文章、项目与随记"
+        aria-label="检索文章与项目"
       >
         <Icon name="search" size={18} />
-        <span>搜索文章、项目</span>
+        <span>检索标题、标签、正文</span>
         <kbd data-search-shortcut>Ctrl K</kbd>
       </a>
     </header>
+    <nav class="library-areas" aria-label="资料分类">
+      {areas.map((area) => (
+        <a href={withBase(area.path)}>
+          <Icon name={area.icon} size={17} />
+          <span>{area.label}</span>
+          <small>
+            {area.count !== null && <strong>{area.count}</strong>} {area.unit}
+          </small>
+        </a>
+      ))}
+    </nav>
     <section id="latest" aria-labelledby="latest-heading">
-      <div class="section-heading">
-        <h2 id="latest-heading">最新文章</h2>
-        <a class="text-link" href={withBase('archive/')}>
-          全部归档
+      <PostFeed posts={posts} heading="h3">
+        <h2 id="latest-heading" slot="heading">
+          文档索引
+        </h2>
+        <a class="text-link" href={withBase('archive/')} slot="actions">
+          归档
         </a>
-      </div>
-      <nav class="journal-collections" aria-label="文章栏目">
-        <a href={withBase('tech/')}>
-          <Icon name="code" size={16} />
-          技术
-        </a>
-        <a href={withBase('log/')}>日志</a>
-        <a href={withBase('life/')}>
-          <Icon name="leaf" size={16} />
-          生活
-        </a>
-        <a href={withBase('music/scores/')}>
-          <Icon name="music" size={16} />
-          琴谱
-        </a>
-      </nav>
-      <PostFeed posts={posts} />
+      </PostFeed>
     </section>
     <section class="journal-projects" aria-labelledby="projects-heading">
       <div class="section-heading">
-        <h2 id="projects-heading">项目</h2>
+        <h2 id="projects-heading">项目档案</h2>
         <a class="text-link" href={withBase('projects/')}>
           所有项目
         </a>

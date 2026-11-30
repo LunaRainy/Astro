@@ -206,7 +206,7 @@ test('real appearance controller shares feed buttons and selectors, applies font
 test('appearance reset restores configured defaults and other-tab updates pass through the same validator', () => {
   const app = harness({ stored: '{"scene":"mist","solid":true}' });
   assert.equal(app.state.scene, 'mist');
-  app.change('layout', 'list');
+  app.change('layout', 'grid');
   app.change('font', 'book');
   assert.equal(app.writes.at(-1).key, 'shijian:/Astro/:appearance-v1');
   app.storage('{"sidebar":"none","layout":"masonry","font":"invalid","hue":900}');
@@ -218,7 +218,7 @@ test('appearance reset restores configured defaults and other-tab updates pass t
   assert.equal(app.state.sidebar, 'none');
   app.click('data-display-reset');
   assert.equal(app.state.sidebar, 'both');
-  assert.equal(app.state.layout, 'grid');
+  assert.equal(app.state.layout, 'list');
   assert.equal(app.state.scene, 'coast');
   assert.equal(app.hue, '205');
 });

@@ -40,21 +40,22 @@ body {
 }
 .site-header {
   position: sticky;
-  top: 12px;
+  top: 0;
   z-index: 40;
-  width: min(var(--layout-page), calc(100% - 2 * var(--page-gutter)));
-  margin: 12px auto 0;
-  border: 1px solid var(--glass-edge);
-  border-radius: 24px;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
   background: var(--glass);
   box-shadow: var(--shadow-card);
 }
 .header-inner {
   display: flex;
   align-items: center;
-  width: 100%;
-  min-height: 72px;
-  padding: var(--space-2) var(--space-4);
+  width: min(var(--layout-page), calc(100% - 2 * var(--page-gutter)));
+  min-height: 64px;
+  padding: var(--space-2) 0;
   gap: var(--space-4);
 }
 .brand {
@@ -72,11 +73,11 @@ body {
   border: 1px solid var(--line);
   color: var(--accent);
   background: var(--soft);
-  border-radius: 12px 12px 12px 4px;
+  border-radius: var(--radius-control);
 }
 .brand-name {
-  font: 600 23px/1.2 var(--serif);
-  letter-spacing: 0.08em;
+  font: 650 1.125rem/1.2 var(--sans);
+  letter-spacing: -0.02em;
 }
 
 .directory-toggle {
@@ -88,7 +89,7 @@ body {
   gap: var(--space-2);
   padding-inline: var(--space-3);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   cursor: pointer;
   list-style: none;
   font-size: 1rem;
@@ -108,7 +109,7 @@ body {
 .directory-panel {
   position: absolute;
   top: calc(100% + var(--space-2));
-  right: 0;
+  right: max(var(--page-gutter), calc((100vw - var(--layout-page)) / 2));
   width: min(620px, calc(100vw - 2 * var(--page-gutter)));
   max-height: calc(100dvh - 120px);
   overflow: auto;
@@ -163,7 +164,7 @@ body {
   padding-left: var(--space-3);
 }
 .header-tools .icon-button {
-  border-radius: 50%;
+  border-radius: var(--radius-control);
 }
 .header-tools .search-trigger {
   display: inline-flex;
@@ -174,7 +175,7 @@ body {
 .search-trigger kbd {
   color: var(--muted);
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 0.75rem;
 }
 .header-tools .theme-sun {
   display: none;
@@ -346,14 +347,14 @@ main > .shell:not(.home-dashboard):not(.article-layout) {
 }
 @media (max-width: 832px) {
   .site-header {
-    top: 8px;
-    margin-top: 8px;
-    border-radius: 20px;
+    top: 0;
+    margin-top: 0;
+    border-radius: 0;
   }
   .header-inner {
     min-height: 64px;
     gap: var(--space-2);
-    padding-inline: var(--space-3);
+    padding-inline: 0;
   }
   .header-tools {
     margin-left: auto;
@@ -366,12 +367,12 @@ main > .shell:not(.home-dashboard):not(.article-layout) {
     gap: var(--space-2);
   }
   .brand-name {
-    font-size: 22px;
+    font-size: 1.125rem;
   }
   .brand-mark {
     width: 30px;
     height: 30px;
-    border-radius: 10px 10px 10px 3px;
+    border-radius: var(--radius-control);
   }
   .directory-panel {
     padding: var(--space-3);

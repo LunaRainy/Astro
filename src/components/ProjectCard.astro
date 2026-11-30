@@ -1,14 +1,13 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { projectPath } from '../lib/paths';
-import Icon from './Icon.astro';
 import ProjectPreview from './ProjectPreview.astro';
 interface Props {
   project: CollectionEntry<'projects'>;
   index?: number;
   heading?: 'h2' | 'h3';
 }
-const { project, index = 0, heading: Heading = 'h3' } = Astro.props;
+const { project, heading: Heading = 'h3' } = Astro.props;
 const data = project.data;
 const titleId = `project-card-title-${project.id}`;
 ---
@@ -17,9 +16,6 @@ const titleId = `project-card-title-${project.id}`;
   <a class="project-card-link" href={projectPath(project.id)} aria-labelledby={titleId}>
     <div class="project-card-top">
       <span class="project-status">{data.status}</span>
-    </div>
-    <div class="project-glyph" aria-hidden="true">
-      <Icon name={index % 2 ? 'book' : 'code'} size={32} />
     </div>
     <Heading id={titleId} class="project-card-title">
       {data.name}
@@ -30,9 +26,7 @@ const titleId = `project-card-title-${project.id}`;
         <span>{tag}</span>
       ))}
     </div>
-    <span class="project-card-cta">
-      查看完整项目 <Icon name="arrow" size={16} />
-    </span>
+    <span class="project-card-cta">项目详情</span>
   </a>
   <ProjectPreview project={project} />
 </article>

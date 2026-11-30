@@ -3,9 +3,9 @@ import { site } from './site';
 /** Build-time defaults. Visitor overrides live only in their own browser. */
 export const presentation = {
   sidebar: { position: 'both' as const, tablet: 'left' as const },
-  posts: { defaultMode: 'grid' as const, columnWidth: 280, gap: 20 },
+  posts: { defaultMode: 'list' as const, columnWidth: 280, gap: 12 },
   wallpaper: {
-    mode: 'banner' as const,
+    mode: 'solid' as const,
     scene: 'coast' as const,
     image: 'images/coastal-summer.webp',
     responsive: {

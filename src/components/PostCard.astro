@@ -15,10 +15,10 @@ const { data } = post;
 
 <article class:list={['post-card', { featured, 'has-cover': featured && Boolean(data.cover) }]}>
   <a class="post-card-link" href={postPath(post.id)}>
-    {!featured && data.cover && (
-      <div class="post-cover">
-        <Media src={data.cover} alt={data.coverAlt} width={640} height={360} />
-      </div>
+    {!featured && (
+      <span class="record-icon" aria-hidden="true">
+        <Icon name={data.format === 'score' ? 'music' : 'book'} size={19} />
+      </span>
     )}
     {featured && data.cover && (
       <div class="featured-art">
@@ -29,7 +29,7 @@ const { data } = post;
       <div class="post-meta">
         <span class="post-category">
           <Icon
-            name={data.format === 'score' ? 'music' : data.kind === 'tech' ? 'code' : 'leaf'}
+            name={data.format === 'score' ? 'music' : data.kind === 'tech' ? 'code' : 'book'}
             size={14}
           />
           {data.category}
@@ -57,14 +57,5 @@ const { data } = post;
         </span>
       )}
     </div>
-    {!featured && (
-      <div class:list={['post-mark', data.tone]} aria-hidden="true">
-        <Icon
-          name={data.format === 'score' ? 'music' : data.kind === 'tech' ? 'code' : 'leaf'}
-          size={30}
-        />
-        <span></span>
-      </div>
-    )}
   </a>
 </article>

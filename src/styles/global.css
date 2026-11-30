@@ -7,7 +7,7 @@
 html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
-  scroll-padding-top: 104px;
+  scroll-padding-top: 84px;
 }
 html:has(dialog[open]) {
   overflow: hidden;
@@ -229,7 +229,7 @@ main:focus {
   align-items: baseline;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
-  font-size: var(--text-xl);
+  font-size: 1.125rem;
   font-weight: 600;
 }
 .section-heading small {
@@ -311,7 +311,7 @@ main:focus {
 }
 .project-card:hover {
   border-color: var(--muted);
-  box-shadow: var(--shadow-float);
+  background: var(--soft);
 }
 .project-card > .project-card-link {
   display: block;
@@ -327,23 +327,9 @@ main:focus {
   flex-wrap: wrap;
   color: var(--muted);
 }
-.project-number {
-  font-size: var(--text-xs);
-  letter-spacing: 0.03em;
-}
-.project-glyph {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  margin: var(--space-5) 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--soft);
-}
 .project-card-title {
   margin: var(--space-2) 0 var(--space-3);
-  font: 600 var(--text-xl)/var(--leading-title) var(--sans);
+  font: 600 1.125rem/var(--leading-title) var(--sans);
   overflow-wrap: anywhere;
 }
 .project-card-summary {
@@ -376,7 +362,7 @@ main:focus {
   align-items: center;
   gap: var(--space-2);
   min-height: var(--control-size);
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
   color: var(--accent);
   font-size: var(--text-sm);
 }
@@ -401,7 +387,7 @@ main:focus {
 }
 .page-heading h1 {
   margin: 0;
-  font: 600 clamp(1.75rem, 3vw, 2.125rem)/var(--leading-title) var(--sans);
+  font: 650 clamp(1.5rem, 3vw, 1.875rem)/var(--leading-title) var(--sans);
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }

@@ -1,5 +1,7 @@
 # 布局与外观
 
+2026-12-01：当前默认改为双侧栏 + 单列文档列表 + 纯色背景，参见 [资料库设计规范](DESIGN.md)。已保存的访客偏好不会强制覆盖。左侧导航可吸附并在需要时内部滚动；右侧优先分类和标签。下方 2026-11-27 / 28 的视口和列数验收为历史记录，网格与瀑布流仍可选择。
+
 2026-11-28：当前默认海蓝 205°，仅保留亚托莉，并加入响应式横幅和公共访问统计；旧默认 165° 偏好有版本迁移。下文 2026-11-27 验收数字为历史记录，最新结果见 [统计与 ATRI 主题](ANALYTICS.md)。自定义首页横幅还需修改 `wallpaper.responsive.small / large`；原 `wallpaper.image` 留给全屏模式按需加载。
 
 2026-11-27。本轮基于 `xuan511/Astro` 的 `61b91ec9a41b86db2a0dceeacba1260be103477a`，保留新增的日志栏目、资源下载、全部文章与原始资源。音乐台仍只有用户上传的 5 首完整歌曲。
@@ -23,7 +25,7 @@
 | ----------------------- | ------------------------------------------------------------------------- |
 | `sidebar.position`      | `left` / `right` / `both` / `none`，默认 `both`                           |
 | `sidebar.tablet`        | 双栏在平板上保留 `left` 或 `right`                                        |
-| `posts.defaultMode`     | `list` / `grid` / `masonry`，默认 `grid`                                  |
+| `posts.defaultMode`     | `list` / `grid` / `masonry`，默认 `list`                                  |
 | `posts.columnWidth`     | 卡片最小宽度，默认 280px；实际列数根据中栏宽度计算                        |
 | `posts.gap`             | 卡片间距，默认 20px                                                       |
 | `wallpaper.mode`        | `banner` 横幅 / `fullscreen` 全屏 / `transparent` 全屏透明 / `solid` 纯色 |
