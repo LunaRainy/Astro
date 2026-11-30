@@ -3,6 +3,10 @@ import { createTerminalSession, type TerminalRoute } from '../lib/terminal';
 import { registerPageFeature } from '../lib/page-lifecycle';
 import { searchIndex } from '../lib/search-index';
 import { getThemePreference, setThemePreference } from './theme';
+import { createDialogController } from '../lib/dialog';
+import { SHELL_HOME } from '../lib/shell-fs';
+
+let workspace: ReturnType<typeof createTerminalSession>['workspace'] | undefined;
 
 registerPageFeature(() => {
   const root = document.querySelector<HTMLElement>('[data-terminal]');
@@ -13,14 +17,33 @@ registerPageFeature(() => {
   };
   const session = createTerminalSession({
     ...config,
+    workspace,
     loadEntries: () => searchIndex.load(),
     theme: { get: getThemePreference, set: setThemePreference },
   });
+  const storageKey = `shijian:${document.body.dataset.base || '/'}:shell-workspace-v1`;
+  if (!workspace) {
+    workspace = session.workspace;
+    try {
+      const stored = localStorage.getItem(storageKey);
+      if (stored) workspace.restore(JSON.parse(stored));
+    } catch {
+      /* The in-memory workspace remains usable. */
+    }
+  }
   const form = root.querySelector<HTMLFormElement>('[data-terminal-form]')!;
   const input = root.querySelector<HTMLInputElement>('[data-terminal-input]')!;
   const output = root.querySelector<HTMLElement>('[data-terminal-output]')!;
   const path = root.querySelector<HTMLElement>('[data-terminal-path]')!;
   const status = root.querySelector<HTMLElement>('[data-terminal-status]')!;
+  const exit = root.querySelector<HTMLElement>('[data-terminal-exit]');
+  const storageNotice = root.querySelector<HTMLElement>('[data-terminal-storage]');
+  const editor = root.querySelector<HTMLDialogElement>('#terminal-editor');
+  const editorInput = editor?.querySelector<HTMLTextAreaElement>('[data-terminal-editor-input]');
+  const editorTitle = editor?.querySelector<HTMLElement>('[data-terminal-editor-path]');
+  const editorError = editor?.querySelector<HTMLElement>('[data-terminal-editor-error]');
+  const editorModal = createDialogController(editor, { initialFocus: () => editorInput });
+  let editorPath = '';
   const abort = new AbortController();
   const options = { signal: abort.signal };
   let sequence = 0,
@@ -28,7 +51,20 @@ registerPageFeature(() => {
     historyIndex = 0,
     draft = '',
     composing = false;
-  const prompt = () => (session.cwd() === '/' ? '~' : `~${session.cwd()}`);
+  let activeRun: AbortController | undefined;
+  const prompt = () =>
+    session.cwd() === SHELL_HOME
+      ? '~'
+      : session.cwd().startsWith(SHELL_HOME + '/')
+        ? '~' + session.cwd().slice(SHELL_HOME.length)
+        : session.cwd();
+  function persist() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(session.workspace.snapshot()));
+    } catch {
+      if (storageNotice) storageNotice.hidden = false;
+    }
+  }
   function scroll() {
     output.scrollTop = output.scrollHeight;
   }
@@ -40,6 +76,10 @@ registerPageFeature(() => {
   async function run(command: string) {
     if (busy || !command.trim()) return;
     const id = ++sequence;
+    const runAbort = new AbortController();
+    activeRun = runAbort;
+    const stop = () => runAbort.abort();
+    abort.signal.addEventListener('abort', stop, { once: true });
     busy = true;
     form.setAttribute('aria-busy', 'true');
     const block = document.createElement('div');
@@ -51,11 +91,17 @@ registerPageFeature(() => {
     append(block);
     input.value = '';
     status.textContent = '运行中…';
-    const result = await session.execute(command);
+    const result = await session.execute(command, runAbort.signal);
+    abort.signal.removeEventListener('abort', stop);
     if (abort.signal.aborted || id !== sequence) return;
-    if (result.clear) output.replaceChildren();
+    if (result.clear) {
+      output.replaceChildren();
+      block.replaceChildren();
+      output.append(block);
+    }
     for (const row of result.rows) {
       const line = document.createElement('p');
+      if (row.stream === 'stderr') line.className = 'terminal-error';
       if (row.href) {
         const link = document.createElement('a');
         link.href = row.href;
@@ -65,9 +111,15 @@ registerPageFeature(() => {
       block.append(line);
     }
     path.textContent = prompt();
+    if (exit) {
+      exit.textContent = `exit ${result.status}`;
+      exit.hidden = result.status === 0;
+    }
+    persist();
     historyIndex = session.history().length;
     draft = '';
     busy = false;
+    activeRun = undefined;
     form.setAttribute('aria-busy', 'false');
     status.textContent = result.clear
       ? '已清屏'
@@ -76,6 +128,27 @@ registerPageFeature(() => {
           .join('。')
           .slice(0, 240) || `目录：${session.cwd()}`;
     scroll();
+    if (result.editor) {
+      editorPath = result.editor.path;
+      if (editorInput && editorTitle && editorError) {
+        editorInput.value = result.editor.content;
+        editorTitle.textContent = editorPath;
+        editorError.textContent = '';
+        if (!editorModal.open(input))
+          status.textContent = '此浏览器不支持编辑器弹窗，请用 printf 和重定向写文件。';
+      }
+    }
+    if (result.download) {
+      const url = URL.createObjectURL(
+        new Blob([result.download.content], { type: 'text/plain;charset=utf-8' }),
+      );
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = result.download.name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = `已导出 ${result.download.name}`;
+    }
     if (result.navigate) {
       try {
         await navigate(result.navigate);
@@ -89,6 +162,36 @@ registerPageFeature(() => {
     (event) => {
       event.preventDefault();
       if (!composing) void run(input.value);
+    },
+    options,
+  );
+  function saveEditor(event: Event) {
+    event.preventDefault();
+    if (!editorInput || !editorError) return;
+    try {
+      session.saveFile(editorPath, editorInput.value);
+      persist();
+      const block = document.createElement('div');
+      block.className = 'terminal-block';
+      const line = document.createElement('p');
+      line.textContent = `saved: ${editorPath}`;
+      block.append(line);
+      append(block);
+      status.textContent = `已保存 ${editorPath}`;
+      editorModal.close();
+    } catch (error) {
+      editorError.textContent = error instanceof Error ? error.message : '保存失败';
+    }
+  }
+  editor?.querySelector('form')?.addEventListener('submit', saveEditor, options);
+  editor
+    ?.querySelector('[data-terminal-editor-close]')
+    ?.addEventListener('click', () => editorModal.close(), options);
+  editorInput?.addEventListener(
+    'keydown',
+    (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && !event.isComposing)
+        saveEditor(event);
     },
     options,
   );
@@ -122,6 +225,28 @@ registerPageFeature(() => {
     'keydown',
     (event) => {
       if (event.isComposing || composing || event.altKey || event.metaKey) return;
+      if (event.ctrlKey && event.key.toLowerCase() === 'c' && (busy || input.value)) {
+        event.preventDefault();
+        activeRun?.abort();
+        session.interrupt();
+        sequence++;
+        busy = false;
+        activeRun = undefined;
+        form.setAttribute('aria-busy', 'false');
+        input.value = '';
+        path.textContent = prompt();
+        historyIndex = session.history().length;
+        draft = '';
+        const block = document.createElement('div');
+        block.className = 'terminal-block';
+        const line = document.createElement('p');
+        line.textContent = '^C';
+        block.append(line);
+        append(block);
+        persist();
+        status.textContent = '已中断';
+        return;
+      }
       if (event.ctrlKey && event.key.toLowerCase() === 'l') {
         event.preventDefault();
         if (!busy) void run('clear');
@@ -162,9 +287,11 @@ registerPageFeature(() => {
   form.hidden = false;
   root.querySelector<HTMLElement>('[data-terminal-toolbar]')!.hidden = false;
   root.querySelector<HTMLElement>('[data-terminal-command="clear"]')!.hidden = false;
+  path.textContent = prompt();
   // Keep native Tab/Shift+Tab available; never capture keys outside the input.
   return () => {
     sequence++;
     abort.abort();
+    editorModal.destroy();
   };
 });

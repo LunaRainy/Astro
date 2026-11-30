@@ -1,0 +1,204 @@
+{
+  "reference": "GNU Bash 5.3.15",
+  "date": "2026-11-30",
+  "cases": [
+    {
+      "command": "printf '<%s>\\n' '' 'hello world' a\\ b",
+      "stdout": "<>\n<hello world>\n<a b>\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "X='one two'; printf '<%s>\\n' $X \"$X\" '$X'",
+      "stdout": "<one>\n<two>\n<one two>\n<$X>\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "X='a b'; export Y=$X; printf '<%s>\\n' \"$Y\"",
+      "stdout": "<a b>\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "A=old; A=new sh -c 'echo \"$A\"'; echo \"$A\"",
+      "stdout": "new\nold\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "A=old; A=new echo \"$A\"; echo \"$A\"",
+      "stdout": "old\nold\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "false && echo wrong || echo recovered; echo $?",
+      "stdout": "recovered\n0\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "true || echo wrong && echo next",
+      "stdout": "next\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "true; false | echo $?",
+      "stdout": "0\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "true | false; echo $?",
+      "stdout": "1\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "false | true; echo $?",
+      "stdout": "0\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '%s\\n' 3 20 1 | sort -nr | head -n 2",
+      "stdout": "20\n3\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '%s\\n' b a b | sort | uniq -c",
+      "stdout": "      1 a\n      2 b\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '%s\\n' b b a b | uniq -d",
+      "stdout": "b\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '%s\\n' x y z | tail -n 2",
+      "stdout": "y\nz\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '%s\\n' a b c | head -n 0",
+      "stdout": "",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '' | sort",
+      "stdout": "",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '\\n\\nx\\n' | cat -n",
+      "stdout": "     1\t\n     2\t\n     3\tx\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf 'a b\\nc\\n' | wc -l -w -c",
+      "stdout": "      2       3       6\n",
+      "status": 0,
+      "normalizeWhitespace": true
+    },
+    {
+      "command": "printf '%s\\n' apple Beta aaa abc | grep -iv '^a.*a$'",
+      "stdout": "apple\nBeta\nabc\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '%s\\n' 123 abc 567 | grep '[0-9]*$'",
+      "stdout": "123\nabc\n567\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '%s\\n' a1 b2 c3 | grep -n '[ab]'",
+      "stdout": "1:a1\n2:b2\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '%s\\n' one two | grep missing; echo $?",
+      "stdout": "1\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '%s\\n' a,b,c x,y,z | cut -d, -f1,3",
+      "stdout": "a,c\nx,z\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '%s\\n' abcdef | cut -c2-4",
+      "stdout": "bcd\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf 'aabbcc' | tr -s a-c",
+      "stdout": "abc",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf 'a1b2c3' | tr -d 0-9",
+      "stdout": "abc",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf 'Hello\\n' | tr '[:lower:]' '[:upper:]'",
+      "stdout": "HELLO\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "seq 1 2 7 | tail -n 2",
+      "stdout": "5\n7\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "test 7 -gt 3 && [ -n ok ] && echo yes",
+      "stdout": "yes\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "basename src/main.c .c; dirname src/main.c",
+      "stdout": "main\nsrc\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf '%d\\n' 010 0x10 -2",
+      "stdout": "8\n16\n-2\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "echo -ne 'a\\tb\\n'; printf '%%:%s\\n' end",
+      "stdout": "a\tb\n%:end\n",
+      "status": 0,
+      "normalizeWhitespace": false
+    },
+    {
+      "command": "printf 'hello' | sh -c cat",
+      "stdout": "hello",
+      "status": 0,
+      "normalizeWhitespace": false
+    }
+  ]
+}

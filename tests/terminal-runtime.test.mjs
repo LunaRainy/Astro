@@ -6,6 +6,8 @@ import { runInNewContext } from 'node:vm';
 import { setImmediate } from 'node:timers/promises';
 import { createTerminalSession } from '../src/lib/terminal.ts';
 import { registerPageFeature } from '../src/lib/page-lifecycle.ts';
+import { createDialogController } from '../src/lib/dialog.ts';
+import { SHELL_HOME } from '../src/lib/shell-fs.ts';
 
 const script = stripTypeScriptTypes(
   readFileSync(new URL('../src/scripts/terminal.ts', import.meta.url), 'utf8'),
@@ -58,8 +60,11 @@ function harness(load = async () => []) {
   });
   const root = new Element();
   root.querySelector = (selector) =>
-    selector.includes('command=') ? nodes.clear : nodes[selector.match(/data-terminal-(\w+)/)[1]];
+    selector.includes('command=')
+      ? nodes.clear
+      : nodes[selector.match(/data-terminal-(\w+)/)?.[1]] || null;
   const document = new Element();
+  document.body = { dataset: { base: '/blog/' } };
   document.querySelector = () => root;
   document.createElement = () => new Element();
   const navigations = [];
@@ -70,6 +75,8 @@ function harness(load = async () => []) {
     AbortController,
     console,
     createTerminalSession,
+    createDialogController,
+    SHELL_HOME,
     registerPageFeature: (mount) => registerPageFeature(mount, document),
     searchIndex: {
       load: () => {
@@ -113,19 +120,19 @@ function harness(load = async () => []) {
 test('terminal waits for committed IME input; completion and history preserve a draft and allow focus to leave', async () => {
   const h = harness();
   h.dispatch(h.nodes.input, 'compositionstart');
-  h.submit('whoami');
+  h.submit('about');
   await setImmediate();
   assert.equal(h.output(), '');
   h.dispatch(h.nodes.input, 'compositionend');
-  h.submit('whoami');
+  h.submit('about');
   await setImmediate();
   assert.match(h.output(), /红叶清雨/);
   h.nodes.input.value = 'draft';
   h.dispatch(h.nodes.input, 'keydown', { key: 'ArrowUp' });
-  assert.equal(h.nodes.input.value, 'whoami');
+  assert.equal(h.nodes.input.value, 'about');
   h.dispatch(h.nodes.input, 'keydown', { key: 'ArrowDown' });
   assert.equal(h.nodes.input.value, 'draft');
-  h.nodes.input.value = 'se';
+  h.nodes.input.value = 'sear';
   assert(h.dispatch(h.nodes.input, 'keydown', { key: 'Tab' }).defaultPrevented);
   assert.equal(h.nodes.input.value, 'search');
   assert.equal(h.dispatch(h.nodes.input, 'keydown', { key: 'Tab' }).defaultPrevented, false);
@@ -162,11 +169,11 @@ test('leaving a terminal discards pending results, navigation and listeners befo
   await setImmediate();
   assert.deepEqual(h.navigations, []);
   assert.doesNotMatch(h.output(), /Test/);
-  h.submit('whoami');
+  h.submit('about');
   await setImmediate();
   assert.doesNotMatch(h.output(), /红叶清雨/);
   h.dispatch(h.document, 'astro:page-load');
-  h.submit('whoami');
+  h.submit('about');
   await setImmediate();
   assert.equal((h.output().match(/红叶清雨/g) || []).length, 1);
 });
@@ -182,4 +189,44 @@ test('terminal caps rendered history and renders command markup as plain text', 
   await setImmediate();
   assert.match(h.output(), /<script>/);
   assert(h.nodes.output.children.at(-1).children.every((line) => line.children.length === 0));
+});
+
+test('Ctrl+C frees the input immediately and a delayed command cannot render or navigate', async () => {
+  let finish;
+  const h = harness(() => new Promise((resolve) => (finish = resolve)));
+  h.submit('open /posts/pending');
+  await setImmediate();
+  h.dispatch(h.nodes.input, 'keydown', { key: 'c', ctrlKey: true });
+  assert.equal(h.nodes.form.attributes.get('aria-busy'), 'false');
+  h.submit('echo ready');
+  await setImmediate();
+  assert.match(h.output(), /ready/);
+  finish([
+    {
+      id: 'pending',
+      title: 'Late title',
+      description: '',
+      body: '',
+      url: '/posts/pending/',
+      kind: 'tech',
+      category: '',
+      tags: [],
+      date: '',
+      demo: false,
+    },
+  ]);
+  await setImmediate();
+  assert.deepEqual(h.navigations, []);
+  assert.doesNotMatch(h.output(), /Late title/);
+});
+
+test('the workspace survives page remounts and clear preserves following output', async () => {
+  const h = harness();
+  h.submit('echo persisted > saved.txt');
+  await setImmediate();
+  h.dispatch(h.document, 'astro:before-swap');
+  h.dispatch(h.document, 'astro:page-load');
+  h.submit('clear; cat saved.txt');
+  await setImmediate();
+  assert.equal(h.output(), 'persisted');
 });

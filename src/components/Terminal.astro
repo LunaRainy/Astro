@@ -21,6 +21,7 @@ const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\
       &gt;_
     </span>
     <span>guest@qing-notes</span>
+    <span class="terminal-exit" data-terminal-exit hidden></span>
     <button type="button" data-terminal-command="clear" hidden>
       清屏
     </button>
@@ -34,8 +35,8 @@ const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\
     aria-label="终端输出"
   >
     <div class="terminal-block">
-      <p>Qing Notes</p>
-      <p>help</p>
+      <p>QingShell · browser workspace</p>
+      <p>help · cat README.md</p>
     </div>
   </div>
   <form class="terminal-form" data-terminal-form hidden>
@@ -51,7 +52,7 @@ const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\
       type="text"
       data-terminal-input
       placeholder="help"
-      maxlength="512"
+      maxlength="4096"
       autocomplete="off"
       autocapitalize="off"
       spellcheck="false"
@@ -67,8 +68,14 @@ const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\
       <button type="button" data-terminal-command="help">
         help
       </button>
-      <button type="button" data-terminal-command="ls">
-        ls
+      <button type="button" data-terminal-command="ls -la">
+        ls -la
+      </button>
+      <button type="button" data-terminal-command="cat README.md">
+        示例
+      </button>
+      <button type="button" data-terminal-command="edit src/main.c">
+        编辑
       </button>
       <button type="button" data-terminal-command="search " data-terminal-fill>
         search
@@ -82,6 +89,32 @@ const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\
     </span>
   </div>
   <div class="sr-only" data-terminal-status role="status" aria-live="polite"></div>
+  <p class="terminal-storage" data-terminal-storage hidden>
+    浏览器无法保存，文件仅在本次打开中保留。
+  </p>
+  <dialog id="terminal-editor" class="terminal-editor" aria-labelledby="terminal-editor-title">
+    <form>
+      <div class="terminal-editor-heading">
+        <h2 id="terminal-editor-title">编辑文件</h2>
+        <button type="button" data-terminal-editor-close aria-label="关闭编辑器">
+          关闭
+        </button>
+      </div>
+      <label for="terminal-editor-input" data-terminal-editor-path></label>
+      <textarea
+        id="terminal-editor-input"
+        data-terminal-editor-input
+        spellcheck="false"
+        maxlength="65536"
+        aria-describedby="terminal-editor-error"
+      ></textarea>
+      <p id="terminal-editor-error" data-terminal-editor-error role="alert"></p>
+      <div class="terminal-editor-actions">
+        <span>Ctrl / ⌘ S</span>
+        <button type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
   <noscript>
     <p class="terminal-fallback">
       终端需要 JavaScript。<a href={withBase('archive/')}>文章归档</a>

@@ -30,6 +30,72 @@
 .terminal-titlebar button {
   margin-left: auto;
 }
+.terminal-error,
+.terminal-exit {
+  color: #ffb4ba;
+}
+.terminal-exit {
+  font-size: 0.875rem;
+}
+.terminal-storage {
+  padding: 0.5rem 1rem;
+  margin: 0;
+  color: #ffd6a5;
+  font-size: 0.875rem;
+}
+.terminal-editor {
+  width: min(54rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--text);
+}
+.terminal-editor-heading,
+.terminal-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.terminal-editor h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.terminal-editor label {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 1rem 0 0.5rem;
+  font: 0.875rem var(--mono);
+}
+.terminal-editor textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  height: min(45vh, 26rem);
+  min-height: 10rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.65 var(--mono);
+  tab-size: 4;
+}
+.terminal-editor button {
+  color: var(--text);
+  border-color: var(--line);
+}
+.terminal-editor [role='alert'] {
+  color: var(--ribbon);
+  font-size: 0.875rem;
+}
+.terminal-editor-actions span {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.terminal-editor button:focus-visible {
+  outline-color: var(--focus);
+}
 .terminal-output {
   height: clamp(18rem, 46vh, 32rem);
   padding: 1.25rem;
