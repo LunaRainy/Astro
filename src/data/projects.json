@@ -5,7 +5,7 @@
     "description": "从串口设备到 Linux 守护进程，把通信、状态管理与固件升级串成一条完整链路。",
     "stack": ["C17", "Linux", "epoll", "UART"],
     "status": "持续维护",
-    "github": "https://github.com/xuan511/linux-device-manager",
+    "github": "https://github.com/LunaRainy/linux-device-manager",
     "featured": true,
     "details": [
       "由 devmgrd、devctl 和 PTY 设备模拟器组成。守护进程拥有文件描述符和会话状态，CLI 通过 Unix Socket 与它通信。",
@@ -20,7 +20,7 @@
     "description": "基于 ESP32-S31-Korvo-1 的智能家居环境监测与控制原型，整合触摸屏、按键、串口与阈值联动，支持模拟采集并预留真实传感器和低压负载接口。",
     "stack": ["C", "ESP-IDF", "FreeRTOS", "LVGL 9", "ESP32-S31"],
     "status": "待真机验证",
-    "github": "https://github.com/xuan511/embedded-smart-home",
+    "github": "https://github.com/LunaRainy/embedded-smart-home",
     "featured": true,
     "details": [
       "将手动/自动模式、阈值滞回和数据失效保护封装为独立纯 C 核心，触摸、按键与串口通过有界消息队列复用控制流程；控制任务统一写入状态。",
@@ -31,15 +31,15 @@
     "resources": [
       {
         "label": "项目说明与运行方式",
-        "url": "https://github.com/xuan511/embedded-smart-home/blob/main/README.md"
+        "url": "https://github.com/LunaRainy/embedded-smart-home/blob/main/README.md"
       },
       {
         "label": "架构与任务边界",
-        "url": "https://github.com/xuan511/embedded-smart-home/blob/main/docs/ARCHITECTURE.md"
+        "url": "https://github.com/LunaRainy/embedded-smart-home/blob/main/docs/ARCHITECTURE.md"
       },
       {
         "label": "已验证范围与待验收项目",
-        "url": "https://github.com/xuan511/embedded-smart-home/blob/main/docs/VALIDATION.md"
+        "url": "https://github.com/LunaRainy/embedded-smart-home/blob/main/docs/VALIDATION.md"
       }
     ]
   }

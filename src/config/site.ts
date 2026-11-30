@@ -50,7 +50,7 @@ export const site: SiteConfig = {
       ],
     },
   ],
-  social: [{ label: 'GitHub', url: 'https://github.com/xuan511' }],
+  social: [{ label: 'GitHub', url: 'https://github.com/LunaRainy' }],
   interests: ['嵌入式', 'Linux', '音乐', '日常记录'],
   timeline: [],
   defaultTheme: 'system',

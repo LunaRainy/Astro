@@ -2,18 +2,18 @@
 
 ## GitHub Pages：推荐使用 Actions
 
-已指定公开源码仓库 [xuan511/Astro](https://github.com/xuan511/Astro)，预计 Pages 地址为 `https://xuan511.github.io/Astro/`。代码上传不代表 Pages 部署成功；请以 [Actions](https://github.com/xuan511/Astro/actions) 中 deploy 任务的成功结果及返回网址为准。项目仓库的 `/Astro/` 子路径由 Actions 自动推导，无需逐个修改页面资源。
+已指定公开源码仓库 [LunaRainy/Astro](https://github.com/LunaRainy/Astro)，预计 Pages 地址为 `https://lunarainy.github.io/Astro/`。代码上传不代表 Pages 部署成功；请以 [Actions](https://github.com/LunaRainy/Astro/actions) 中 deploy 任务的成功结果及返回网址为准。项目仓库的 `/Astro/` 子路径由 Actions 自动推导，无需逐个修改页面资源。
 
 ### 首次发布
 
-1. 打开已指定的 [xuan511/Astro 仓库](https://github.com/xuan511/Astro)，确认使用 `main` 分支。若已上传源码，继续维护现有历史，不重复初始化或覆盖远程提交。
+1. 打开已指定的 [LunaRainy/Astro 仓库](https://github.com/LunaRainy/Astro)，确认使用 `main` 分支。若已上传源码，继续维护现有历史，不重复初始化或覆盖远程提交。
 2. 解压源码，VS Code 打开包含 `package.json` 的目录。确认 `.github/workflows/deploy.yml` 一并保留。ZIP 本身不能作为站点源码上传。
 3. 安装 Node 24，执行：
 
    ```bash
    npm ci
    npm run verify
-   npm run verify:pages -- --repo=xuan511/Astro
+   npm run verify:pages -- --repo=LunaRainy/Astro
    ```
 
    `verify` 执行类型与内容、架构、逻辑、构建和成品检查；格式建议独立执行，不阻断发布。`verify:pages` 独立构建用户根路径、项目子路径 `/Astro/` 与自定义域名（测试源地址 `https://journal.example.com`），每份产物均运行完整检查。临时目录位于已忽略的 `.astro/pages-*` 并自动清理，避免 Windows 跨盘移动失败；不修改现有 dist，也不访问或修改 GitHub 仓库。测试域名不会写入正式配置或发布。以后更换仓库时，把参数改为新的 `用户名/仓库名`。
@@ -24,7 +24,7 @@
    git init -b main
    git add .
    git commit -m "Publish Shijian blog"
-   git remote add origin https://github.com/xuan511/Astro.git
+   git remote add origin https://github.com/LunaRainy/Astro.git
    git push -u origin main
    ```
 
@@ -74,7 +74,7 @@ PR 只检查；手动运行其他分支也不会发布。只有 `main` 可上传
 | 普通项目仓库            | 自动推导为用户 Pages 源地址                | `/仓库名/`                    |
 | 自定义域名              | 仓库变量 `SITE_URL`                        | 仓库变量 `BASE_PATH` 设为 `/` |
 
-当前 `config/deployment.json` 保留本地根路径 `/` 便于开发和预览。部署到 `xuan511/Astro` 时，Actions 根据 `GITHUB_REPOSITORY` 自动使用源地址 `https://xuan511.github.io` 和子路径 `/Astro/`；无需为了上传代码修改本地默认路径，也无需设置 `BASE_PATH` 仓库变量。若以后改用 `xuan511.github.io` 用户仓库，则自动变为 `/`；迁移自定义域名时再显式配置下面的覆盖值。
+当前 `config/deployment.json` 保留本地根路径 `/` 便于开发和预览。部署到 `LunaRainy/Astro` 时，Actions 根据 `GITHUB_REPOSITORY` 自动使用源地址 `https://lunarainy.github.io` 和子路径 `/Astro/`；无需为了上传代码修改本地默认路径，也无需设置 `BASE_PATH` 仓库变量。若以后改用 `lunarainy.github.io` 用户仓库，则自动变为 `/`；迁移自定义域名时再显式配置下面的覆盖值。
 
 `SITE_URL` 只填写协议和域名，不携带目录；目录放在 `BASE_PATH`。所有站内链接、公共资源、搜索索引、歌单、RSS 与 Sitemap 都通过同一套路径规则生成。
 

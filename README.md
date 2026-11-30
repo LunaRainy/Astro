@@ -26,21 +26,21 @@ npm run test:built
 npm run preview
 ```
 
-一次执行日常检查：`npm run verify`（类型与内容、架构、测试、构建、成品）。格式检查独立提供建议，不阻断发布；文章目录不交给 Prettier 重排。可选 `npm run format:check` 或 `npm run verify:strict`。首次发布或修改路径逻辑后，再执行 `npm run verify:pages -- --repo=xuan511/Astro`，分别构建根目录、项目子目录与自定义域名，检查链接、字体、SEO、RSS、歌单与草稿隔离；临时成品在同盘的 `.astro/` 中生成并自动清理，现有 `dist/` 保持不变。
+一次执行日常检查：`npm run verify`（类型与内容、架构、测试、构建、成品）。格式检查独立提供建议，不阻断发布；文章目录不交给 Prettier 重排。可选 `npm run format:check` 或 `npm run verify:strict`。首次发布或修改路径逻辑后，再执行 `npm run verify:pages -- --repo=LunaRainy/Astro`，分别构建根目录、项目子目录与自定义域名，检查链接、字体、SEO、RSS、歌单与草稿隔离；临时成品在同盘的 `.astro/` 中生成并自动清理，现有 `dist/` 保持不变。
 
 ## 发布到 GitHub Pages
 
-已指定源码仓库 [xuan511/Astro](https://github.com/xuan511/Astro)，预计 GitHub Pages 地址为 `https://xuan511.github.io/Astro/`。源码上传不代表 Pages 已部署成功；上线状态以 Actions 的 deploy 结果和返回的网址为准。完整源码需位于仓库根目录，不能只上传 ZIP，也不需要手动上传 dist。
+已指定源码仓库 [LunaRainy/Astro](https://github.com/LunaRainy/Astro)，预计 GitHub Pages 地址为 `https://lunarainy.github.io/Astro/`。源码上传不代表 Pages 已部署成功；上线状态以 Actions 的 deploy 结果和返回的网址为准。完整源码需位于仓库根目录，不能只上传 ZIP，也不需要手动上传 dist。
 
 1. 下载源码、解压并完成本地检查。
-2. 将完整源码提交推送到 `xuan511/Astro` 的 `main` 分支。
+2. 将完整源码提交推送到 `LunaRainy/Astro` 的 `main` 分支。
 3. 在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
 4. 在 Actions 中运行 **Check, build and deploy Pages**，分支选 `main`，等待 build、paths、deploy 都成功。
 5. 打开 deploy 任务输出的真实网址，按 [上线验收步骤](docs/DEPLOYMENT.md#上线后验收) 检查阅读、搜索和音乐。
 
 只允许 `main` 发布正式站点；PR 和手动选择其他分支时只执行检查。连续提交会等待正在进行的正式部署完成。工作流汇总页提供构建目标和检查结果。
 
-首次 Git 提交、常见失败与后续域名迁移的详细操作见 [部署说明](docs/DEPLOYMENT.md)。本地配置保留根路径 `/` 便于预览；Actions 会根据 `xuan511/Astro` 自动推导 `/Astro/`，无需改写每个页面。
+首次 Git 提交、常见失败与后续域名迁移的详细操作见 [部署说明](docs/DEPLOYMENT.md)。本地配置保留根路径 `/` 便于预览；Actions 会根据 `LunaRainy/Astro` 自动推导 `/Astro/`，无需改写每个页面。
 
 ## 写作与发布文章
 
@@ -51,7 +51,7 @@ npm run preview
 第一次在这台电脑上写作，可以先克隆仓库并安装依赖。已有本地仓库时，在项目根目录开始，先同步 `main` 再编辑。
 
 ```bash
-git clone https://github.com/xuan511/Astro.git
+git clone https://github.com/LunaRainy/Astro.git
 cd Astro
 npm ci
 ```
@@ -117,7 +117,7 @@ YAML 使用英文冒号，冒号后留空格。布尔值写 `true` / `false`，�
 | 加粗、行内代码           | `**重点**`、`` `READY` ``                                    |
 | 无序列表、有序列表       | 每行用 `- ` 或 `1. ` 开头                                    |
 | 引用                     | 行首写 `> `                                                  |
-| 链接                     | `[项目源码](https://github.com/xuan511/embedded-smart-home)` |
+| 链接                     | `[项目源码](https://github.com/LunaRainy/embedded-smart-home)` |
 | 图片                     | `![串口联调日志](./photos/uart-notes/terminal.png)`          |
 | 行内公式、单独成行的公式 | `$E=mc^2$`、`$$E=mc^2$$`                                     |
 
@@ -140,11 +140,11 @@ git commit -m "发布串口联调笔记"
 git push origin main
 ```
 
-3. 打开 [GitHub Actions](https://github.com/xuan511/Astro/actions/workflows/deploy.yml)，找到这次提交的 **Check, build and deploy Pages**，等 `deploy` 任务成功后打开文章网址检查。走 PR 流程时，合并到 `main` 后才会发布。
+3. 打开 [GitHub Actions](https://github.com/LunaRainy/Astro/actions/workflows/deploy.yml)，找到这次提交的 **Check, build and deploy Pages**，等 `deploy` 任务成功后打开文章网址检查。走 PR 流程时，合并到 `main` 后才会发布。
 
 ### 只用 GitHub 网页发布
 
-1. 打开仓库，选择 `main`，进入 [文章目录](https://github.com/xuan511/Astro/tree/main/src/content/posts)。
+1. 打开仓库，选择 `main`，进入 [文章目录](https://github.com/LunaRainy/Astro/tree/main/src/content/posts)。
 2. 已有 `.md` 文件时，点 **Add file → Upload files** 上传。直接在网页写时，点 **Add file → Create new file**，输入文件名（如 `uart-notes.md`），粘贴完整文章。图片按正文引用的路径上传。
 3. 检查 `draft: false`，点 **Commit changes**。有权限时可提交到 `main`，也可以创建分支并开 PR，再合并到 `main`。按上节查看部署结果。[GitHub 添加文件说明](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository)
 
@@ -245,7 +245,7 @@ legacy/                原版源码、工具与说明
 
 2026-11-22 新增三篇项目实践文章与一篇音乐随笔，并保留用户在 GitHub 新增的《日志1》。四篇原有示例文章、三条示例随记都明确标记为示例。一份未发布草稿用于验证隔离，不生成页面。正式歌单仅保留 5 首用户提供的完整音乐，试听片段已经全部移除；专辑封面与来源见 [音乐管理](docs/MUSIC.md)。原合成示例已移除。
 
-项目资料来自 xuan511/linux-device-manager 和 xuan511/embedded-smart-home 的公开 README 与验证文档。后者保留“待真机验证”状态。没有填入虚构的成长经历、联系方式或截图。
+项目资料来自 LunaRainy/linux-device-manager 和 LunaRainy/embedded-smart-home 的公开 README 与验证文档。后者保留“待真机验证”状态。没有填入虚构的成长经历、联系方式或截图。
 
 旧数据未被自动删除。进入原站同一网址的 legacy/ 页面，导出 JSON 完整备份，再执行：
 
@@ -257,7 +257,7 @@ npm run import:backup -- 备份.json 新暂存目录
 
 ## 验证与边界
 
-检查包含类型、构建、关键逻辑、整站页面/图片/字体链接、Canonical、RSS、Sitemap、草稿隔离与根路径、项目子路径、自定义域名。删除示例文章不会破坏构建检查，Lighthouse 也会自动选择实际发布的文章。准确结果和手动步骤见阶段验收文档。GitHub Actions 已配置；源码上传和配置存在不代表已经上线，实际部署结果应在 [仓库 Actions](https://github.com/xuan511/Astro/actions) 核实。
+检查包含类型、构建、关键逻辑、整站页面/图片/字体链接、Canonical、RSS、Sitemap、草稿隔离与根路径、项目子路径、自定义域名。删除示例文章不会破坏构建检查，Lighthouse 也会自动选择实际发布的文章。准确结果和手动步骤见阶段验收文档。GitHub Actions 已配置；源码上传和配置存在不代表已经上线，实际部署结果应在 [仓库 Actions](https://github.com/LunaRainy/Astro/actions) 核实。
 
 2026-10-27 在 Windows、Node 24.19.0 上完成新一轮检查，修复父目录配置干扰、跨盘预检、搜索异步边界、播放器恢复与重试，以及浅色辅助文字对比度。浏览器已验证根路径和 `/blog/` 的导航、搜索与音乐连续播放；本轮 Lighthouse 使用本机 Chrome 和生产预览，实际条件与结果见 [阶段验收](docs/ACCEPTANCE.md)。本地结果不能替代部署后的网络与真机验收。
 
