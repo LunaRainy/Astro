@@ -25,7 +25,7 @@ const isScore = data.format === 'score';
 const back = isScore ? 'music/scores/' : `${data.kind}/`;
 const sectionLabel = isScore
   ? '口琴谱'
-  : { tech: '技术记录', life: '生活记录', log: '日志' }[data.kind];
+  : { tech: '技术记录', life: '生活记录', log: '日志', reading: '阅读笔记' }[data.kind];
 const articleLabel = !isScore && data.kind === 'life' ? '生活随笔' : sectionLabel;
 const url = new URL(postPath(post.id), Astro.site);
 const jsonLd = {

@@ -34,6 +34,13 @@ const areas = [
     unit: '篇',
   },
   {
+    label: '阅读笔记',
+    path: 'reading/',
+    icon: 'book',
+    count: posts.filter((post) => post.data.kind === 'reading').length,
+    unit: '篇',
+  },
+  {
     label: '口琴谱',
     path: 'music/scores/',
     icon: 'music',

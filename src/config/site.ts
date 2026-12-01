@@ -26,6 +26,7 @@ export const site: SiteConfig = {
       items: [
         { label: '技术', path: 'tech/' },
         { label: '日志', path: 'log/' },
+        { label: '阅读笔记', path: 'reading/' },
         { label: '归档', path: 'archive/' },
         { label: '生活', path: 'life/' },
         { label: '随记', path: 'notes/' },

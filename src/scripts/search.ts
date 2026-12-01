@@ -101,7 +101,13 @@ function initSearch() {
           link.href = row.url;
           const meta = document.createElement('p');
           meta.className = 'post-meta';
-          const section = { tech: '技术', life: '生活', log: '日志', project: '项目' }[row.kind];
+          const section = {
+            tech: '技术',
+            life: '生活',
+            log: '日志',
+            reading: '阅读笔记',
+            project: '项目',
+          }[row.kind];
           meta.textContent = `${section}${row.category === section ? '' : ' · ' + row.category}${row.demo ? ' · 示例' : ''}`;
           const heading = document.createElement('h2');
           highlight(heading, row.title, query);

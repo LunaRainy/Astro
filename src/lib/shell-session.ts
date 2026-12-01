@@ -538,7 +538,7 @@ export function createTerminalSession(options: TerminalOptions) {
     return { ...shellOutput(stdout, stderr, ctx.status), inputUsed };
   }
   function isBlogPath(path: string) {
-    return /^\/(posts|projects|tech|life|log)(\/|$)/.test(path);
+    return /^\/(posts|projects|tech|life|log|reading)(\/|$)/.test(path);
   }
   function writablePathForEditor(path: string) {
     return path.startsWith(SHELL_HOME + '/') || path.startsWith('/tmp/');

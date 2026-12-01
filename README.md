@@ -56,7 +56,7 @@ cd Astro
 npm ci
 ```
 
-用 VS Code 打开项目，在项目根目录运行下面的命令生成草稿。生活随笔使用 `--kind=life`，日志使用 `--kind=log`。也可以手动创建同名文件并使用下一节的模板。
+用 VS Code 打开项目，在项目根目录运行下面的命令生成草稿。生活随笔使用 `--kind=life`，日志使用 `--kind=log`，阅读笔记使用 `--kind=reading`。也可以手动创建同名文件并使用下一节的模板。
 
 ```bash
 npm run new:post -- "串口联调笔记" --kind=tech --slug=uart-notes
@@ -100,7 +100,7 @@ ESP32 → STM32: READY
 | `title`       | 必填，页面标题，最多 150 字。正文可从 `##` 开始。                        |
 | `description` | 必填，列表页和搜索引擎使用的摘要，最多 300 字。                          |
 | `publishedAt` | 必填，填实际发布日期，格式为 `YYYY-MM-DD`。日期用于显示与排序。          |
-| `kind`        | 必填，`tech` 进入技术栏目，`life` 进入生活栏目，`log` 进入独立日志栏目。 |
+| `kind`        | 必填，`tech` 进入技术栏目，`life` 进入生活栏目，`log` 进入日志栏目，`reading` 进入阅读笔记栏目。 |
 | `category`    | 必填，文章的主分类，例如 `嵌入式`。                                      |
 | `tags`        | 可选，用英文方括号和逗号列出标签，例如 `[STM32, UART]`。                 |
 | `draft`       | `true` 保持草稿，`false` 随部署公开。省略时默认为 `true`。               |
