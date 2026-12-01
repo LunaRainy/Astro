@@ -232,6 +232,9 @@ registerPageFeature(() => {
       if (event.target.closest('[data-terminal-lesson-fill]') && !busy) {
         input.value = session.lesson()?.command || '';
         input.focus();
+        const bounds = input.getBoundingClientRect();
+        if (bounds.top < 100 || bounds.bottom > window.innerHeight - 112)
+          input.scrollIntoView({ block: 'center' });
         status.textContent = '命令已填入，按 Enter 运行。';
         return;
       }

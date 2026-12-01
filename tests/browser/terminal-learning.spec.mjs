@@ -66,6 +66,15 @@ test('permissions course handles expected failures and restores a usable directo
   await expect(await run(page, 'pwd')).toContainText('/home/guest');
 });
 
+test('run button accepts pointer input alongside the persistent player', async ({ page }) => {
+  await run(page, 'learn files');
+  const input = page.locator('[data-terminal-input]');
+  await input.fill('pwd');
+  await page.getByRole('button', { name: '执行命令', exact: true }).click();
+  await expect(page.locator('[data-terminal-form]')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.locator('.terminal-block').last()).toContainText('/home/guest');
+});
+
 test('process signals update proc and descriptors while workspace modes survive refresh', async ({
   page,
 }) => {

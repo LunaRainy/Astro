@@ -213,6 +213,12 @@
   align-items: center;
   padding: 0.75rem 1.25rem;
   border-top: 1px solid #9acbf02b;
+  scroll-margin-block: 7rem;
+}
+@media (min-width: 768px) {
+  .terminal-form {
+    padding-inline-end: 12rem;
+  }
 }
 .terminal-prompt {
   max-width: 35%;
