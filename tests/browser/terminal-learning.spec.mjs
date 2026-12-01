@@ -75,6 +75,45 @@ test('run button accepts pointer input alongside the persistent player', async (
   await expect(page.locator('.terminal-block').last()).toContainText('/home/guest');
 });
 
+test('manual shortcut opens a complete command and lesson feedback explains the next action', async ({
+  page,
+}, info) => {
+  const manual = page.locator('[data-terminal-manual]');
+  await manual.click();
+  await expect(page.locator('.terminal-block').last()).toContainText('文件');
+  await expect(page.locator('[data-terminal-exit]')).toBeHidden();
+  await run(page, 'learn permissions');
+  await expect(manual).toHaveText('ls 手册');
+  await manual.click();
+  await expect(page.locator('.terminal-block').last()).toContainText('ls [-alhd1Fi]');
+  await expect(page.locator('[data-terminal-exit]')).toBeHidden();
+  await page.getByRole('button', { name: '检查结果', exact: true }).click();
+  await expect(page.locator('[data-terminal-lesson-feedback]')).toContainText('尚未达到目标');
+  const input = page.locator('[data-terminal-input]');
+  await input.fill('man ch');
+  await input.press('Tab');
+  await expect(input).toHaveValue('man chmod');
+  await input.press('Enter');
+  await expect(page.locator('[data-terminal-form]')).toHaveAttribute('aria-busy', 'false');
+  const before = await page.locator('.terminal-output .terminal-block').count();
+  await page.locator('[data-terminal-lesson-fill]').click();
+  await expect(input).toHaveValue('ls -li ~/labs/permissions/note.txt');
+  await expect(page.locator('[data-terminal-lesson-feedback]')).toContainText('命令已填入');
+  await expect(page.locator('.terminal-output .terminal-block')).toHaveCount(before);
+  await input.press('Enter');
+  await expect(page.locator('[data-terminal-form]')).toHaveAttribute('aria-busy', 'false');
+  await page.getByRole('button', { name: '检查结果', exact: true }).click();
+  await expect(page.locator('[data-terminal-lesson-feedback]')).toContainText('检查通过');
+  await page.getByRole('button', { name: '下一步 →', exact: true }).click();
+  await expect(manual).toHaveText('chmod 手册');
+  await manual.click();
+  await expect(page.locator('.terminal-block').last()).toContainText('chmod 600 note.txt');
+  await page.getByRole('button', { name: '练习目录', exact: true }).click();
+  await expect(page.locator('[data-terminal-topics-menu]')).toHaveAttribute('open', '');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: info.outputPath('terminal-guidance.png'), fullPage: true });
+});
+
 test('process signals update proc and descriptors while workspace modes survive refresh', async ({
   page,
 }) => {

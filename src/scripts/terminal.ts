@@ -39,6 +39,8 @@ registerPageFeature(() => {
   const exit = root.querySelector<HTMLElement>('[data-terminal-exit]');
   const learning = root.querySelector<HTMLDetailsElement>('[data-terminal-learning]');
   const lessonPanel = root.querySelector<HTMLElement>('[data-terminal-lesson]');
+  const lessonFeedback = root.querySelector<HTMLElement>('[data-terminal-lesson-feedback]');
+  const manualButton = root.querySelector<HTMLButtonElement>('[data-terminal-manual]');
   const storageNotice = root.querySelector<HTMLElement>('[data-terminal-storage]');
   const editor = root.querySelector<HTMLDialogElement>('#terminal-editor');
   const editorInput = editor?.querySelector<HTMLTextAreaElement>('[data-terminal-editor-input]');
@@ -54,6 +56,10 @@ registerPageFeature(() => {
     draft = '',
     composing = false;
   let activeRun: AbortController | undefined;
+  let lessonKey = '';
+  const setLessonFeedback = (text: string) => {
+    if (lessonFeedback) lessonFeedback.textContent = text;
+  };
   const prompt = () =>
     session.cwd() === SHELL_HOME
       ? '~'
@@ -75,14 +81,36 @@ registerPageFeature(() => {
     while (output.children.length > 60) output.firstElementChild?.remove();
     scroll();
   }
-  function renderLesson(open = false) {
-    const lesson = session.lesson();
-    if (!lessonPanel || !lesson) return;
-    lessonPanel.hidden = false;
+  function renderLesson(command: string, statusCode: number) {
+    const open = /^learn(?:\s|$)/.test(command);
     if (learning && open) learning.open = true;
     if (open) {
       const topics = root!.querySelector<HTMLDetailsElement>('[data-terminal-topics-menu]');
-      if (topics) topics.open = false;
+      if (topics) topics.open = /^learn(?:\s+status)?\s*$/.test(command);
+    }
+    const lesson = session.lesson();
+    if (!lessonPanel || !lesson) return;
+    lessonPanel.hidden = false;
+    const key = `${lesson.id}:${lesson.index}`;
+    if (key !== lessonKey) {
+      setLessonFeedback(
+        lesson.done
+          ? '本组已完成，可从「选择章节」继续。'
+          : '填入命令后，按 Enter 或「运行」，再检查结果。',
+      );
+      lessonKey = key;
+    } else if (/^learn\s+(check|next)\s*$/.test(command) && !lesson.done) {
+      setLessonFeedback(
+        statusCode === 0
+          ? '检查通过，可以进入下一步。'
+          : `尚未达到目标：${lesson.goal}。先执行上方练习命令，再检查。`,
+      );
+    } else if (!/^(?:learn|man|help)(?:\s|$)/.test(command) && !lesson.done) {
+      setLessonFeedback('命令已执行。用「检查结果」确认是否达到本步目标。');
+    }
+    if (manualButton) {
+      manualButton.dataset.terminalCommand = `man ${lesson.manual}`;
+      manualButton.textContent = `${lesson.manual} 手册`;
     }
     const fields: Record<string, string> = {
       progress: `${lesson.title} · ${lesson.done ? lesson.total : lesson.index + 1} / ${lesson.total}`,
@@ -145,7 +173,7 @@ registerPageFeature(() => {
       exit.hidden = result.status === 0;
     }
     persist();
-    renderLesson(/^learn(?:\s|$)/.test(command));
+    renderLesson(command.trim(), result.status);
     historyIndex = session.history().length;
     draft = '';
     busy = false;
@@ -231,6 +259,7 @@ registerPageFeature(() => {
       if (!(event.target instanceof Element)) return;
       if (event.target.closest('[data-terminal-lesson-fill]') && !busy) {
         input.value = session.lesson()?.command || '';
+        setLessonFeedback('命令已填入，按 Enter 或点击「运行」执行。');
         input.focus();
         const bounds = input.getBoundingClientRect();
         if (bounds.top < 100 || bounds.bottom > window.innerHeight - 112)

@@ -33,6 +33,7 @@ export interface LessonView {
   command: string;
   hint: string;
   done: boolean;
+  manual: string;
 }
 const base = (id: string, path = '') => `${SHELL_HOME}/labs/${id}${path ? '/' + path : ''}`;
 const text = (ctx: ShellContext, path: string) => {
@@ -407,6 +408,11 @@ export function createLearningCourse(system: ShellSystem) {
       command: step?.command || '',
       hint: step?.hint || active.concept,
       done: !step,
+      manual: step
+        ? parseShell(step.command)[0]
+            .commands[0].words[0].parts.map((part) => part.text)
+            .join('')
+        : 'learn',
     };
   }
   function describe() {

@@ -61,6 +61,7 @@ const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\
           下一步 →
         </button>
       </div>
+      <p class="terminal-lesson-feedback" data-terminal-lesson-feedback></p>
     </div>
   </details>
   <div
@@ -118,8 +119,8 @@ const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\
       <button type="button" data-terminal-command="ps -ef">
         ps -ef
       </button>
-      <button type="button" data-terminal-command="man " data-terminal-fill>
-        man
+      <button type="button" data-terminal-command="help" data-terminal-manual>
+        命令手册
       </button>
     </div>
     <span id="terminal-keys">

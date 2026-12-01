@@ -59,6 +59,25 @@ test('course checks reject missing work, reset keeps files and seed preparation 
   assert.equal((await app.execute('learn status extra')).status, 2);
 });
 
+test('manuals explain missing topics, follow the current step and complete command names', async () => {
+  const app = session();
+  const empty = await app.execute('man');
+  assert.equal(empty.status, 2);
+  assert.match(empty.stderr, /man ls/);
+  assert.deepEqual(app.complete('man ch'), ['man chmod']);
+  assert.deepEqual(app.complete('help gr'), ['help grep']);
+  assert.ok(app.complete('man sh').includes('man shell'));
+  assert.deepEqual(app.complete('man ls extra'), []);
+  await ok(app, 'learn permissions');
+  assert.equal(app.lesson().manual, 'ls');
+  await ok(app, app.lesson().command);
+  await ok(app, 'learn next');
+  assert.equal(app.lesson().manual, 'chmod');
+  assert.match((await app.execute('man')).stderr, /man chmod/);
+  assert.match(await ok(app, 'man chmod'), /chmod 600 note.txt/);
+  assert.equal(app.lesson().index, 1, 'reading a manual does not advance a lesson');
+});
+
 test('read, write and execute bits gate actual operations and owner can restore a file', async () => {
   const app = session();
   await ok(app, "printf 'secret' > note; chmod 000 note");

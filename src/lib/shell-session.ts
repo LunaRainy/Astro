@@ -235,7 +235,13 @@ export function createTerminalSession(options: TerminalOptions) {
           '入门    learn · learn files · learn check · learn next\n文件    ls pwd cd cat mkdir touch cp mv rm rmdir tree find stat\n权限    chmod umask ln -s readlink file\n文本    echo printf head tail grep wc sort uniq cut tr tee xxd od\n进程    ps kill lab start · /proc/PID/status\n系统    free df du uptime hostname getconf lscpu lsblk mount dmesg\n环境    env export unset whoami id uname date which type\n脚本    sh test true false seq basename dirname\n工具    explain edit download history clear man help\n小站    search open theme about\n\nlearn            七组分步练习\nhelp shell       兼容范围\nman 命令         参数和示例\n',
         );
       case 'man':
-        return args.length === 1 ? manual(args[0]) : shellOutput('', 'usage: man command\n', 2);
+        return args.length === 1
+          ? manual(args[0])
+          : shellOutput(
+              '',
+              `usage: man command\nman 需要指定命令，例如 man ${learning.view()?.manual || 'ls'}。\n输入 help 查看命令列表。\n`,
+              2,
+            );
       case 'learn':
         return learning.execute(args, ctx);
       case 'explain': {
@@ -673,6 +679,12 @@ export function createTerminalSession(options: TerminalOptions) {
       const [, head, target] = match,
         commandName = segment.split(/\s/)[0];
       if (/["'\\]/.test(target)) return [];
+      if (commandName === 'man' || commandName === 'help')
+        return head.trim() === commandName
+          ? [...Object.keys(commandManual), 'shell']
+              .filter((name) => name.startsWith(target))
+              .map((name) => input.slice(0, offset) + head + name)
+          : [];
       if (commandName === 'theme')
         return ['light', 'dark', 'system']
           .filter((value) => value.startsWith(target))
