@@ -13,6 +13,7 @@ const first = companions[0];
   data-companion-root
   transition:persist="shijian-companion"
   aria-label="亚托莉陪伴"
+  style={{ '--companion-art': `url(${JSON.stringify(first.image)})` }}
   hidden
 >
   <p class="companion-bubble" data-companion-bubble role="status" aria-live="polite" hidden></p>
@@ -71,17 +72,7 @@ const first = companions[0];
     aria-label="展开小伙伴：亚托莉"
     hidden
   >
-    <img
-      src={first.image}
-      alt=""
-      width="64"
-      height="80"
-      loading="lazy"
-      fetchpriority="low"
-      draggable="false"
-      decoding="async"
-      data-companion-image
-    />
+    <span class="companion-thumbnail" aria-hidden="true"></span>
     <span class="companion-pocket-dot" aria-hidden="true"></span>
   </button>
   <span id="companion-help" class="sr-only">
@@ -103,7 +94,7 @@ const first = companions[0];
       </button>
     </div>
     <div class="atri-identity">
-      <img src={first.image} alt="" width="72" height="90" loading="lazy" decoding="async" />
+      <span class="companion-thumbnail" aria-hidden="true"></span>
       <div>
         <strong>亚托莉</strong>
       </div>

@@ -119,10 +119,12 @@ if (element && catalog.length) {
     avatar.setAttribute('aria-label', `和${item.name}互动`);
     root.querySelector('[data-companion-pet]')?.setAttribute('aria-label', `摸摸${item.name}的头`);
     pocket.setAttribute('aria-label', `展开小伙伴：${item.name}`);
-    root.querySelectorAll<HTMLImageElement>('[data-companion-image]').forEach((img) => {
-      if (img.getAttribute('src') !== item.image) img.src = item.image;
-      img.alt = img.closest('[data-companion-expand]') ? '' : item.name;
-    });
+    const image = root.querySelector<HTMLImageElement>('[data-companion-image]');
+    if (image) {
+      if (image.getAttribute('src') !== item.image) image.src = item.image;
+      image.alt = item.name;
+    }
+    root.style.setProperty('--companion-art', `url(${JSON.stringify(item.image)})`);
     quiet.checked = state.quiet;
     position();
     document.querySelectorAll<HTMLButtonElement>('[data-companion-show]').forEach((button) => {

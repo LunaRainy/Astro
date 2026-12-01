@@ -126,11 +126,14 @@
   box-shadow: var(--shadow-float);
   cursor: pointer;
 }
-.companion-pocket img {
+.companion-thumbnail {
+  display: block;
+  background: var(--companion-art) center / contain no-repeat;
+  pointer-events: none;
+}
+.companion-pocket .companion-thumbnail {
   width: 44px;
   height: 48px;
-  object-fit: contain;
-  pointer-events: none;
 }
 .companion-pocket-dot {
   position: absolute;
@@ -179,10 +182,9 @@
   border-radius: var(--radius-md);
   background: var(--soft);
 }
-.atri-identity img {
+.atri-identity .companion-thumbnail {
   width: 72px;
   height: 90px;
-  object-fit: contain;
 }
 .atri-identity strong {
   font-size: var(--text-lg);
