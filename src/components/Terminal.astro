@@ -1,6 +1,7 @@
 ---
 import { site } from '../config/site';
 import { withBase } from '../lib/paths';
+import { learningTopics } from '../lib/shell-lessons';
 import '../styles/terminal.css';
 const routes = site.navigation
   .flatMap((group) => group.items)
@@ -20,12 +21,48 @@ const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\
     <span class="terminal-indicator" aria-hidden="true">
       &gt;_
     </span>
-    <span>guest@qing-notes</span>
+    <span>guest@qing-lab</span>
     <span class="terminal-exit" data-terminal-exit hidden></span>
     <button type="button" data-terminal-command="clear" hidden>
       清屏
     </button>
   </div>
+  <details class="terminal-learning" data-terminal-learning>
+    <summary>
+      入门练习 <span>7 组</span>
+    </summary>
+    <details class="terminal-topics-menu" data-terminal-topics-menu open>
+      <summary>选择章节</summary>
+      <nav class="terminal-topics" aria-label="Linux 练习章节">
+        {learningTopics.map((topic, index) => (
+          <button
+            type="button"
+            data-terminal-command={`learn ${topic.id}`}
+            data-terminal-topic={topic.id}
+          >
+            <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span> {topic.title}
+          </button>
+        ))}
+      </nav>
+    </details>
+    <div class="terminal-lesson" data-terminal-lesson hidden>
+      <p class="terminal-lesson-progress" data-terminal-lesson-progress></p>
+      <p class="terminal-lesson-goal" data-terminal-lesson-goal></p>
+      <code data-terminal-lesson-command></code>
+      <p class="terminal-lesson-hint" data-terminal-lesson-hint></p>
+      <div class="terminal-lesson-actions">
+        <button type="button" data-terminal-lesson-fill>
+          填入命令
+        </button>
+        <button type="button" data-terminal-command="learn check">
+          检查结果
+        </button>
+        <button type="button" data-terminal-command="learn next">
+          下一步 →
+        </button>
+      </div>
+    </div>
+  </details>
   <div
     class="terminal-output"
     data-terminal-output
@@ -35,8 +72,9 @@ const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\
     aria-label="终端输出"
   >
     <div class="terminal-block">
-      <p>QingShell · browser workspace</p>
-      <p>help · cat README.md</p>
+      <p>QingShell · Linux 教学模型</p>
+      <p>文件保存在此浏览器；进程、内存和设备均为模拟。</p>
+      <p>learn files 开始练习 · help 查看命令 · man chmod 查看示例</p>
     </div>
   </div>
   <form class="terminal-form" data-terminal-form hidden>
@@ -51,7 +89,7 @@ const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\
       name="command"
       type="text"
       data-terminal-input
-      placeholder="help"
+      placeholder="learn files"
       maxlength="4096"
       autocomplete="off"
       autocapitalize="off"
@@ -71,17 +109,17 @@ const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\
       <button type="button" data-terminal-command="ls -la">
         ls -la
       </button>
-      <button type="button" data-terminal-command="cat README.md">
-        示例
+      <button type="button" data-terminal-command="learn">
+        练习目录
       </button>
       <button type="button" data-terminal-command="edit src/main.c">
         编辑
       </button>
-      <button type="button" data-terminal-command="search " data-terminal-fill>
-        search
+      <button type="button" data-terminal-command="ps -ef">
+        ps -ef
       </button>
-      <button type="button" data-terminal-command="theme " data-terminal-fill>
-        theme
+      <button type="button" data-terminal-command="man " data-terminal-fill>
+        man
       </button>
     </div>
     <span id="terminal-keys">

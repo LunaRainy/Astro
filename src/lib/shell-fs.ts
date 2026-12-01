@@ -10,6 +10,10 @@ export interface ShellFile {
   directory: boolean;
   content: string;
   modified: number;
+  mode?: number;
+  inode?: number;
+  linkTarget?: string;
+  device?: 'char' | 'block';
 }
 export interface WorkspaceSnapshot {
   version: 1;
@@ -35,15 +39,39 @@ export const writablePath = (path: string) =>
 const within = (path: string, root: string) =>
   root === '/' || path === root || path.startsWith(root + '/');
 
-/** Browser-owned files only. No host filesystem, symlinks, devices or remote mounts. */
+export const fileSize = (file: ShellFile) => utf8Bytes(file.linkTarget ?? file.content);
+export const fileOwner = (file: ShellFile) =>
+  writablePath(file.path) || file.path === SHELL_HOME ? 'guest' : 'root';
+export function permissionText(file: ShellFile) {
+  const bits = file.mode ?? (file.directory ? 0o755 : 0o644);
+  return (
+    (file.linkTarget !== undefined
+      ? 'l'
+      : file.device === 'char'
+        ? 'c'
+        : file.device === 'block'
+          ? 'b'
+          : file.directory
+            ? 'd'
+            : '-') +
+    [6, 3, 0]
+      .map((shift) =>
+        [4, 2, 1].map((bit, index) => (bits & (bit << shift) ? 'rwx'[index] : '-')).join(''),
+      )
+      .join('')
+  );
+}
+
+/** Bounded teaching VFS. Every path traversal and mutation passes this boundary. */
 export class ShellFileSystem {
   private files = new Map<string, ShellFile>();
   private now: () => number;
+  private nextInode = 1;
   constructor(now: () => number = Date.now) {
     this.now = now;
     for (const path of ['/', '/home', SHELL_HOME, '/tmp', '/etc', '/usr', '/usr/bin'])
       this.mount(path, true);
-    this.mount('/dev/null', false);
+    this.mount('/dev/null', false, '', { mode: 0o666, device: 'char' });
     this.mount(
       '/etc/os-release',
       false,
@@ -76,57 +104,157 @@ export class ShellFileSystem {
       '#!/bin/sh\nprintf "Board: %s\\n" "${BOARD}"\ngrep -n ERROR "$HOME/data/app.log"\ncat "$HOME/data/sensors.csv" | tail -n 5 | cut -d, -f2 | sort | uniq -c\n',
     );
   }
-  mount(path: string, directory: boolean, content = '') {
+
+  mount(
+    path: string,
+    directory: boolean,
+    content = '',
+    metadata: Partial<Pick<ShellFile, 'mode' | 'linkTarget' | 'device'>> = {},
+  ) {
     path = shellPath(path, '/');
     if (writablePath(path)) throw new Error('mount overlaps workspace');
     if (path !== '/' && !this.files.has(parentPath(path))) this.mount(parentPath(path), true);
-    this.files.set(path, { path, directory, content, modified: 0 });
+    this.files.set(path, {
+      path,
+      directory,
+      content,
+      modified: 0,
+      inode: this.files.get(path)?.inode ?? this.nextInode++,
+      mode: path === SHELL_HOME ? 0o755 : path === '/tmp' ? 0o777 : directory ? 0o555 : 0o444,
+      ...metadata,
+    });
+  }
+  syncMount(prefix: '/proc' | '/sys', entries: Omit<ShellFile, 'modified'>[]) {
+    if (
+      entries.length > 256 ||
+      entries.some((file) => !within(file.path, prefix) || shellPath(file.path, '/') !== file.path)
+    )
+      throw new Error('invalid system mount');
+    const keep = new Set(entries.map((file) => file.path));
+    for (const path of this.files.keys())
+      if (within(path, prefix) && !keep.has(path)) this.files.delete(path);
+    for (const file of entries)
+      this.mount(file.path, file.directory, file.content, {
+        mode: file.mode ?? (file.directory ? 0o555 : 0o444),
+        ...(file.linkTarget === undefined ? {} : { linkTarget: file.linkTarget }),
+      });
+  }
+  private requireBits(file: ShellFile, bits: number) {
+    if (file.linkTarget !== undefined) return;
+    const shift = fileOwner(file) === 'guest' ? 6 : 0;
+    if ((((file.mode ?? 0o644) >> shift) & bits) !== bits)
+      throw new Error(`${file.path}: Permission denied`);
+  }
+  private resolve(input: string, follow = true, missingFinal = false): string {
+    let path = shellPath(input, '/');
+    for (let hop = 0; hop < 32; hop++) {
+      const parts = path.split('/').filter(Boolean);
+      let cursor = '',
+        redirected = false;
+      for (let i = 0; i < parts.length; i++) {
+        const parent = this.files.get(cursor || '/');
+        if (!parent) throw new Error(`${path}: No such file or directory`);
+        if (!parent.directory) throw new Error(`${parent.path}: Not a directory`);
+        this.requireBits(parent, 1);
+        cursor += '/' + parts[i];
+        const node = this.files.get(cursor);
+        if (!node) {
+          if (missingFinal && i === parts.length - 1) return cursor;
+          throw new Error(`${path}: No such file or directory`);
+        }
+        if (node.linkTarget !== undefined && (follow || i < parts.length - 1)) {
+          path = shellPath(node.linkTarget, parentPath(cursor));
+          if (i < parts.length - 1) path = shellPath(parts.slice(i + 1).join('/'), path);
+          redirected = true;
+          break;
+        }
+      }
+      if (!redirected) return path;
+    }
+    throw new Error(`${input}: Too many levels of symbolic links`);
+  }
+  realpath(path: string, missingFinal = false) {
+    return this.resolve(path, true, missingFinal);
   }
   get(path: string) {
-    return this.files.get(shellPath(path, '/'));
+    try {
+      return this.files.get(this.resolve(path, false, true));
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('No such file')) return undefined;
+      throw error;
+    }
+  }
+  lstat(path: string) {
+    return this.files.get(this.resolve(path, false))!;
+  }
+  require(path: string) {
+    return this.files.get(this.resolve(path))!;
+  }
+  access(path: string, bits: number) {
+    const file = this.require(path);
+    if (
+      bits & 2 &&
+      !writablePath(file.path) &&
+      ![SHELL_HOME, '/tmp', '/dev/null'].includes(file.path)
+    )
+      throw new Error(`${file.path}: Read-only file system`);
+    this.requireBits(file, bits);
+    return file;
+  }
+  can(path: string, bits: number) {
+    try {
+      this.access(path, bits);
+      return true;
+    } catch {
+      return false;
+    }
   }
   children(path: string) {
     const node = this.require(path);
     if (!node.directory) throw new Error(`${path}: Not a directory`);
+    this.requireBits(node, 4);
     return [...this.files.values()]
-      .filter((file) => file.path !== path && parentPath(file.path) === path)
+      .filter((file) => file.path !== node.path && parentPath(file.path) === node.path)
       .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   }
-  all(path: string) {
-    this.require(path);
-    return [...this.files.values()]
-      .filter((file) => within(file.path, path))
-      .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-  }
-  require(path: string) {
-    const node = this.get(path);
-    if (!node) throw new Error(`${path}: No such file or directory`);
-    return node;
+  all(path: string): ShellFile[] {
+    const node = this.lstat(path),
+      result = [node];
+    if (node.directory)
+      for (const child of this.children(node.path)) result.push(...this.all(child.path));
+    return result;
   }
   read(path: string) {
-    const node = this.require(path);
+    const node = this.access(path, 4);
     if (node.directory) throw new Error(`${path}: Is a directory`);
+    if (node.device && node.path !== '/dev/null')
+      throw new Error(`${path}: simulated device has no text stream`);
     return node.content;
   }
-  private checkWrite(path: string) {
+  private destination(path: string, unlink = false) {
+    path = this.resolve(path, !unlink, true);
     if (!writablePath(path)) throw new Error(`${path}: Read-only file system`);
     const parent = this.require(parentPath(path));
     if (!parent.directory) throw new Error(`${parent.path}: Not a directory`);
+    this.requireBits(parent, 1);
+    const existing = this.files.get(path);
+    if (unlink || !existing) this.requireBits(parent, 3);
+    else this.requireBits(existing, 2);
+    return path;
   }
   private commit(next: Map<string, ShellFile>) {
     const local = [...next.values()].filter((file) => writablePath(file.path));
     if (local.length > SHELL_LIMITS.nodes) throw new Error('workspace: file count limit exceeded');
     if (
-      local.some((file) => utf8Bytes(file.content) > SHELL_LIMITS.fileBytes) ||
-      local.reduce((sum, file) => sum + utf8Bytes(file.content), 0) > SHELL_LIMITS.totalBytes
+      local.some((file) => fileSize(file) > SHELL_LIMITS.fileBytes) ||
+      local.reduce((sum, file) => sum + fileSize(file), 0) > SHELL_LIMITS.totalBytes
     )
       throw new Error('workspace: storage limit exceeded');
     this.files = next;
   }
-  write(path: string, content: string, append = false) {
-    path = shellPath(path, '/');
-    if (path === '/dev/null') return;
-    this.checkWrite(path);
+  write(path: string, content: string, append = false, mask = 0o022) {
+    if (this.resolve(path, true, true) === '/dev/null') return;
+    path = this.destination(path);
     const old = this.files.get(path);
     if (old?.directory) throw new Error(`${path}: Is a directory`);
     const next = new Map(this.files);
@@ -135,49 +263,109 @@ export class ShellFileSystem {
       directory: false,
       content: (append ? old?.content || '' : '') + content,
       modified: this.now(),
+      mode: old?.mode ?? 0o666 & ~mask,
+      inode: old?.inode ?? this.nextInode++,
     });
     this.commit(next);
   }
-  mkdir(path: string, parents = false) {
+  touch(path: string, mask = 0o022) {
+    const node = this.get(path);
+    if (!node) {
+      this.write(path, '', false, mask);
+      return;
+    }
+    const target = this.require(path);
+    if (!writablePath(target.path)) throw new Error(`${path}: Read-only file system`);
+    this.files.set(target.path, { ...target, modified: this.now() });
+  }
+  mkdir(path: string, parents = false, mask = 0o022) {
     path = shellPath(path, '/');
-    if (this.get(path)) {
-      if (parents && this.get(path)!.directory) return;
+    const old = this.get(path);
+    if (old) {
+      if (parents && this.require(path).directory) return;
       throw new Error(`${path}: File exists`);
     }
-    if (parents && !this.get(parentPath(path))) this.mkdir(parentPath(path), true);
-    this.checkWrite(path);
+    if (parents && !this.get(parentPath(path))) this.mkdir(parentPath(path), true, mask);
+    path = this.destination(path);
     const next = new Map(this.files);
-    next.set(path, { path, directory: true, content: '', modified: this.now() });
+    next.set(path, {
+      path,
+      directory: true,
+      content: '',
+      modified: this.now(),
+      mode: 0o777 & ~mask,
+      inode: this.nextInode++,
+    });
+    this.commit(next);
+  }
+  chmod(path: string, mode: number) {
+    const node = this.require(path);
+    if (!writablePath(node.path)) throw new Error(`${path}: Read-only file system`);
+    if (!Number.isInteger(mode) || mode < 0 || mode > 0o777) throw new Error('unsupported mode');
+    this.files.set(node.path, { ...node, mode });
+  }
+  symlink(target: string, path: string) {
+    if (!target) throw new Error('empty symbolic link target');
+    shellPath(target, '/');
+    path = this.destination(path, true);
+    if (this.files.has(path)) throw new Error(`${path}: File exists`);
+    const next = new Map(this.files);
+    next.set(path, {
+      path,
+      directory: false,
+      content: '',
+      linkTarget: target,
+      mode: 0o777,
+      inode: this.nextInode++,
+      modified: this.now(),
+    });
     this.commit(next);
   }
   remove(path: string, recursive = false, directoryOnly = false) {
-    path = shellPath(path, '/');
-    this.checkWrite(path);
-    const node = this.require(path),
-      descendants = this.all(path);
+    path = this.destination(path, true);
+    const node = this.lstat(path),
+      descendants = node.directory ? this.all(path) : [node];
     if (directoryOnly && !node.directory) throw new Error(`${path}: Not a directory`);
     if (node.directory && !recursive && !directoryOnly) throw new Error(`${path}: Is a directory`);
     if (directoryOnly && descendants.length > 1) throw new Error(`${path}: Directory not empty`);
     const next = new Map(this.files);
-    for (const file of descendants) next.delete(file.path);
+    for (const file of descendants) {
+      if (!writablePath(file.path)) throw new Error(`${file.path}: Read-only file system`);
+      this.requireBits(this.require(parentPath(file.path)), 3);
+      next.delete(file.path);
+    }
     this.commit(next);
   }
-  copy(source: string, destination: string, recursive = false, move = false) {
-    const node = this.require(source);
+  copy(source: string, destination: string, recursive = false, move = false, mask = 0o022) {
+    let node = move || recursive ? this.lstat(source) : this.require(source);
+    source = node.path;
     if (node.directory && !recursive && !move)
       throw new Error(`${source}: omitting directory (use -r)`);
-    if (this.get(destination)?.directory) destination = shellPath(fileName(source), destination);
+    if (this.get(destination) && this.require(destination).directory)
+      destination = shellPath(fileName(source), this.require(destination).path);
+    destination = this.destination(destination, move);
     if (destination === source || (node.directory && within(destination, source)))
       throw new Error('cannot copy or move a directory into itself');
-    this.checkWrite(destination);
-    if (move && !writablePath(source)) throw new Error(`${source}: Read-only file system`);
+    if (move) this.destination(source, true);
     const existing = this.get(destination);
     if (existing && (existing.directory || node.directory))
       throw new Error(`${destination}: File exists`);
+    const descendants = move
+      ? [...this.files.values()].filter((file) => within(file.path, source))
+      : this.all(source);
     const next = new Map(this.files);
-    for (const file of this.all(source)) {
+    for (const file of descendants) {
+      if (!move && file.linkTarget === undefined) this.access(file.path, file.directory ? 5 : 4);
+      if (!move && !file.directory && file.linkTarget === undefined) this.read(file.path);
       const path = destination + file.path.slice(source.length);
-      next.set(path, { ...file, path, modified: this.now() });
+      next.set(path, {
+        ...file,
+        path,
+        device: undefined,
+        inode: move ? file.inode : (existing?.inode ?? this.nextInode++),
+        mode: move ? file.mode : (existing?.mode ?? (file.mode ?? 0o644) & ~mask),
+        modified: this.now(),
+      });
       if (move) next.delete(file.path);
     }
     this.commit(next);
@@ -187,7 +375,7 @@ export class ShellFileSystem {
       version: 1,
       files: [...this.files.values()]
         .filter((file) => writablePath(file.path))
-        .map((file) => ({ ...file })),
+        .map(({ inode, device, ...file }) => ({ ...file })),
     };
   }
   restore(value: unknown) {
@@ -211,15 +399,33 @@ export class ShellFileSystem {
           typeof file.content !== 'string' ||
           !Number.isSafeInteger(file.modified) ||
           file.modified < 0 ||
-          (file.directory && file.content)
+          (file.directory && file.content) ||
+          file.device !== undefined
         )
           return false;
+        if (
+          file.mode !== undefined &&
+          (!Number.isInteger(file.mode) || file.mode < 0 || file.mode > 0o777)
+        )
+          return false;
+        if (
+          file.linkTarget !== undefined &&
+          (typeof file.linkTarget !== 'string' ||
+            !file.linkTarget ||
+            file.directory ||
+            file.content)
+        )
+          return false;
+        if (file.linkTarget !== undefined) shellPath(file.linkTarget, '/');
         if (next.has(file.path)) return false;
         next.set(file.path, {
           path: file.path,
           directory: file.directory,
           content: file.content,
           modified: file.modified,
+          mode: file.mode ?? (file.directory ? 0o755 : 0o644),
+          inode: this.nextInode++,
+          ...(file.linkTarget === undefined ? {} : { linkTarget: file.linkTarget }),
         });
       }
       for (const file of next.values())

@@ -11,11 +11,14 @@ import {
 import { parseShell, expandWord, type ShellCommand, type ShellWord } from './shell-syntax.ts';
 import {
   commandManual,
+  commandExamples,
   runShellUtility,
   shellOutput,
   type ShellContext,
   type ShellOutput,
 } from './shell-commands.ts';
+import { ShellSystem } from './shell-system.ts';
+import { createLearningCourse, explainPlan, learningTopics } from './shell-lessons.ts';
 export interface TerminalRoute {
   path: string;
   title: string;
@@ -57,6 +60,7 @@ const cloneContext = (ctx: ShellContext): ShellContext => ({
   ...ctx,
   env: new Map(ctx.env),
   exported: new Set(ctx.exported),
+  fds: ctx.fds ? { ...ctx.fds } : undefined,
 });
 const lines = (value: string) => (value ? value.replace(/\n$/, '').split('\n') : []);
 const FS_COMMANDS = new Set([
@@ -80,6 +84,13 @@ const FS_COMMANDS = new Set([
   'sh',
   'test',
   '[',
+  'chmod',
+  'ln',
+  'readlink',
+  'file',
+  'du',
+  'xxd',
+  'od',
 ]);
 
 export function createTerminalSession(options: TerminalOptions) {
@@ -95,15 +106,23 @@ export function createTerminalSession(options: TerminalOptions) {
       PATH: '/usr/bin:/bin',
       LANG: 'C.UTF-8',
       BOARD: 'ESP32',
+      PPID: '1',
+      $: '100',
     }),
   );
   const context: ShellContext = {
     fs,
     cwd: SHELL_HOME,
     env,
-    exported: new Set(env.keys()),
+    exported: new Set([...env.keys()].filter((key) => !['$', 'PPID'].includes(key))),
     status: 0,
+    pid: 100,
+    umask: 0o022,
+    fds: { 0: '/dev/pts/0', 1: '/dev/pts/0', 2: '/dev/pts/0' },
   };
+  const system = new ShellSystem(fs);
+  const learning = createLearningCourse(system);
+  system.sync(context);
   const history: string[] = [];
   let indexed = false,
     entries: SearchEntry[] = [],
@@ -117,8 +136,8 @@ export function createTerminalSession(options: TerminalOptions) {
   }
   if (!fs.get('/posts')) fs.mount('/posts', true);
   for (const name of Object.keys(commandManual))
-    fs.mount(`/usr/bin/${name}`, false, commandManual[name].join('\n') + '\n');
-  fs.mount('/bin/sh', false, 'QingShell browser shell\n');
+    fs.mount(`/usr/bin/${name}`, false, commandManual[name].join('\n') + '\n', { mode: 0o555 });
+  fs.mount('/bin/sh', false, 'QingShell browser shell\n', { mode: 0o555 });
   async function load(signal?: AbortSignal) {
     if (indexed) return;
     const loaded = await options.loadEntries();
@@ -148,11 +167,15 @@ export function createTerminalSession(options: TerminalOptions) {
   function manual(name: string) {
     if (name === 'shell')
       return shellOutput(
-        'QingShell · browser practice environment\n\n语法：单/双引号、反斜杠、$VAR、${VAR}、$?、~、* ? []、|、;、&&、||、<、>、>>、2>、2>>、2>&1。\n管道默认使用最后一个命令的退出码；每个阶段的变量与当前目录相互隔离。\n文件：/home/guest 与 /tmp 可写；博客、/etc、/usr 为只读。\n脚本：sh 支持同一语法子集及位置参数，最多嵌套 4 层。\n不包含 Linux 内核、真实进程、网络访问、gcc、命令替换、循环、函数、子 Shell 括号、后台任务或 here-document。\n文件每个最多 64 KiB、总计 512 KiB、最多 256 项；每次最多 256 条命令。\n',
+        'QingShell · browser practice environment\n\n语法：单/双引号、反斜杠、$VAR、${VAR}、$?、$$、~、* ? []、|、;、&&、||、<、>、>>、2>、2>>、2>&1。\n管道使用最后一段的退出码；每段的目录、变量和 umask 相互隔离。\n文件：/home/guest 与 /tmp 可写；支持 rwx 权限、软链接、创建掩码；系统和博客挂载为只读。\n脚本：sh 及带执行权限的脚本使用同一语法子集，最多 4 层。\n系统：ps / kill / /proc / free 使用同一教学模型；lab start 创建模拟工作进程。\n不包含 Linux 内核、真实进程、网络访问、gcc、命令替换、循环、函数、后台任务或 here-document。\nlearn 查看分步练习；explain 查看概念执行计划。它不是 strace。\n文件每个最多 64 KiB、总计 512 KiB、最多 256 项；每次最多 256 条命令。\n',
       );
     const entry = Object.hasOwn(commandManual, name) ? commandManual[name] : undefined;
     return entry
-      ? shellOutput(entry.join('\n') + '\n')
+      ? shellOutput(
+          entry.join('\n') +
+            '\n' +
+            (commandExamples[name] ? '\n示例与要点\n' + commandExamples[name] + '\n' : ''),
+        )
       : shellOutput('', `man: no entry for ${name}\n`, 1);
   }
   async function command(
@@ -167,22 +190,66 @@ export function createTerminalSession(options: TerminalOptions) {
     signal?: AbortSignal,
   ): Promise<ShellOutput> {
     checkAbort(signal);
-    if (['clear', 'open', 'theme', 'edit', 'download'].includes(name) && !foreground)
+    if (
+      ['clear', 'open', 'theme', 'edit', 'download', 'learn', 'lab'].includes(name) &&
+      !foreground
+    )
       return shellOutput(
         '',
         `${name}: requires an interactive command without pipes or redirections\n`,
         2,
       );
     if (args.includes('--help') && Object.hasOwn(commandManual, name)) return manual(name);
+    if (name.includes('/')) {
+      try {
+        const path = fs.realpath(shellPath(name, ctx.cwd)),
+          node = fs.access(path, 1);
+        if (node.directory) return shellOutput('', `${name}: Is a directory\n`, 126);
+        const utility = fileName(path);
+        if (/^\/(usr\/bin|bin)\//.test(path) && Object.hasOwn(commandManual, utility))
+          return command(utility, args, stdin, ctx, foreground, effects, budget, depth, signal);
+        return command(
+          'sh',
+          [path, ...args],
+          stdin,
+          ctx,
+          foreground,
+          effects,
+          budget,
+          depth,
+          signal,
+        );
+      } catch (error) {
+        return shellOutput(
+          '',
+          `${name}: ${error instanceof Error ? error.message : 'cannot execute'}\n`,
+          126,
+        );
+      }
+    }
     switch (name) {
       case 'help':
         if (args.length > 1) return shellOutput('', 'help: expected at most one command\n', 2);
         if (args[0]) return manual(args[0]);
         return shellOutput(
-          '文件    ls pwd cd cat mkdir touch cp mv rm rmdir tree find stat\n文本    echo printf head tail grep wc sort uniq cut tr tee\n环境    env export unset whoami id uname date which type\n脚本    sh test true false seq basename dirname\n工具    edit download history clear man help\n小站    search open theme about\n\ncat README.md    练习示例\nhelp shell       语法与兼容范围\nman 命令         支持的参数\n',
+          '入门    learn · learn files · learn check · learn next\n文件    ls pwd cd cat mkdir touch cp mv rm rmdir tree find stat\n权限    chmod umask ln -s readlink file\n文本    echo printf head tail grep wc sort uniq cut tr tee xxd od\n进程    ps kill lab start · /proc/PID/status\n系统    free df du uptime hostname getconf lscpu lsblk mount dmesg\n环境    env export unset whoami id uname date which type\n脚本    sh test true false seq basename dirname\n工具    explain edit download history clear man help\n小站    search open theme about\n\nlearn            七组分步练习\nhelp shell       兼容范围\nman 命令         参数和示例\n',
         );
       case 'man':
         return args.length === 1 ? manual(args[0]) : shellOutput('', 'usage: man command\n', 2);
+      case 'learn':
+        return learning.execute(args, ctx);
+      case 'explain': {
+        if (!args.length) return shellOutput('', "usage: explain 'command | command > file'\n", 2);
+        try {
+          return shellOutput(explainPlan(args.join(' ')));
+        } catch (error) {
+          return shellOutput(
+            '',
+            `explain: ${error instanceof Error ? error.message : 'invalid command'}\n`,
+            2,
+          );
+        }
+      }
       case 'about':
         return shellOutput(
           `Qing Notes · ${options.author}\nQingShell · browser / virtual filesystem\n`,
@@ -201,7 +268,7 @@ export function createTerminalSession(options: TerminalOptions) {
         const target = args[0] === '-' ? ctx.env.get('OLDPWD') : args[0] || ctx.env.get('HOME');
         if (!target) return shellOutput('', 'cd: HOME or OLDPWD not set\n', 1);
         const path = shellPath(target, ctx.cwd);
-        const node = fs.require(path);
+        const node = fs.access(path, 1);
         if (!node.directory) return shellOutput('', `cd: ${target}: Not a directory\n`, 1);
         ctx.env.set('OLDPWD', ctx.cwd);
         ctx.cwd = path;
@@ -295,7 +362,7 @@ export function createTerminalSession(options: TerminalOptions) {
           if (node?.directory) return shellOutput('', `edit: ${path}: Is a directory\n`, 1);
           if (!fs.require(shellPath('..', path)).directory)
             return shellOutput('', 'edit: parent is not a directory\n', 1);
-          effects.editor = { path, content: node?.content || '' };
+          effects.editor = { path, content: node ? fs.read(path) : '' };
         } else effects.download = { name: fileName(path), content: fs.read(path) };
         return shellOutput();
       }
@@ -318,6 +385,10 @@ export function createTerminalSession(options: TerminalOptions) {
         child.status = 0;
         parameters.slice(0, 10).forEach((value, i) => child.env.set(String(i), value));
         child.env.set('#', String(parameters.length - 1));
+        const childPid = system.start('sh', ctx.pid || 100, true);
+        child.pid = childPid;
+        child.env.set('$', String(childPid));
+        child.env.set('PPID', String(ctx.pid || 100));
         try {
           const result = await evaluate(
             source,
@@ -337,11 +408,15 @@ export function createTerminalSession(options: TerminalOptions) {
             `sh: ${error instanceof Error ? error.message : 'syntax error'}\n`,
             2,
           );
+        } finally {
+          system.finish(childPid);
+          system.sync(ctx);
         }
       }
       default:
         return (
           runShellUtility(name, args, stdin, ctx) ||
+          system.run(name, args, stdin, ctx) ||
           shellOutput('', `${name}: command not found\n`, 127)
         );
     }
@@ -410,17 +485,20 @@ export function createTerminalSession(options: TerminalOptions) {
     });
     type Sink = { kind: 'stdout' | 'stderr' } | { kind: 'file'; path: string };
     const sinks: { 1: Sink; 2: Sink } = { 1: { kind: 'stdout' }, 2: { kind: 'stderr' } };
+    const descriptors = { ...ctx.fds } as Record<0 | 1 | 2, string>;
     for (const redirect of ast.redirects) {
       if (redirect.mode === 'dup') {
         sinks[redirect.fd as 1 | 2] = sinks[redirect.target as 1 | 2];
+        descriptors[redirect.fd] = descriptors[redirect.target as 1 | 2];
         continue;
       }
       const targets = expandWord(redirect.target as ShellWord, ctx.env, ctx.status, fs, ctx.cwd);
       if (targets.length !== 1) throw new Error('shell: ambiguous redirect');
       const path = shellPath(targets[0], ctx.cwd);
+      descriptors[redirect.fd] = fs.get(path) ? fs.realpath(path, true) : path;
       if (redirect.fd === 0) stdin = fs.read(path);
       else {
-        fs.write(path, '', redirect.mode === '>>');
+        fs.write(path, '', redirect.mode === '>>', ctx.umask);
         sinks[redirect.fd] = { kind: 'file', path };
       }
     }
@@ -434,8 +512,12 @@ export function createTerminalSession(options: TerminalOptions) {
       invocation.exported.add(key);
     }
     invocation.inputUsed = false;
-    const result = checked(
-      await command(
+    const savedDescriptors = invocation.fds;
+    invocation.fds = descriptors;
+    system.sync(invocation);
+    let raw: ShellOutput;
+    try {
+      raw = await command(
         argv[0],
         argv.slice(1),
         stdin,
@@ -445,11 +527,23 @@ export function createTerminalSession(options: TerminalOptions) {
         budget,
         depth,
         signal,
-      ),
-    );
+      );
+    } catch (error) {
+      raw = shellOutput(
+        '',
+        `${argv[0]}: ${error instanceof Error ? error.message : 'command failed'}\n`,
+        signal?.aborted ? 130 : 1,
+      );
+    } finally {
+      invocation.fds = savedDescriptors;
+      system.sync(invocation);
+    }
+    const result = checked(raw);
+    learning.record(argv[0], argv.slice(1), result);
     checkAbort(signal);
     if (assignments.size) {
       ctx.cwd = invocation.cwd;
+      ctx.umask = invocation.umask;
       for (const [key, value] of invocation.env)
         if (!assignments.has(key)) {
           ctx.env.set(key, value);
@@ -469,7 +563,7 @@ export function createTerminalSession(options: TerminalOptions) {
     ] as const) {
       const sink = sinks[fd];
       if (sink.kind === 'file') {
-        if (text) fs.write(sink.path, text, true);
+        if (text) fs.write(sink.path, text, true, ctx.umask);
       } else if (sink.kind === 'stdout') stdout += text;
       else stderr += text;
     }
@@ -501,13 +595,23 @@ export function createTerminalSession(options: TerminalOptions) {
       let data = remainingInput,
         firstStage = true;
       const pipelineContext = cloneContext(ctx);
-      for (const ast of pipeline.commands) {
+      for (const [stage, ast] of pipeline.commands.entries()) {
         let result: ShellOutput;
         try {
+          const stageContext = pipeline.commands.length > 1 ? cloneContext(pipelineContext) : ctx;
+          if (pipeline.commands.length > 1)
+            stageContext.fds = {
+              0: stage ? `pipe:[${stage}]` : ctx.fds?.[0] || '/dev/pts/0',
+              1:
+                stage < pipeline.commands.length - 1
+                  ? `pipe:[${stage + 1}]`
+                  : ctx.fds?.[1] || '/dev/pts/0',
+              2: ctx.fds?.[2] || '/dev/pts/0',
+            };
           result = await runSimple(
             ast,
             data,
-            pipeline.commands.length > 1 ? cloneContext(pipelineContext) : ctx,
+            stageContext,
             foreground && pipeline.commands.length === 1,
             effects,
             budget,
@@ -547,11 +651,12 @@ export function createTerminalSession(options: TerminalOptions) {
     cwd: () => context.cwd,
     history: () => [...history],
     workspace: fs,
+    lesson: learning.view,
     interrupt() {
       context.status = 130;
     },
     saveFile(path: string, content: string) {
-      fs.write(path, content);
+      fs.write(path, content, false, context.umask);
     },
     complete(input: string): string[] {
       const segment = input
@@ -572,6 +677,20 @@ export function createTerminalSession(options: TerminalOptions) {
         return ['light', 'dark', 'system']
           .filter((value) => value.startsWith(target))
           .map((value) => input.slice(0, offset) + head + value);
+      if (commandName === 'learn' || commandName === 'lab' || commandName === 'kill') {
+        const values =
+          commandName === 'learn'
+            ? [...learningTopics.map((t) => t.id), 'check', 'next', 'hint', 'status', 'reset']
+            : commandName === 'lab'
+              ? ['start', 'reset']
+              : system
+                  .list()
+                  .filter((p) => p.pid > 100)
+                  .map((p) => String(p.pid));
+        return values
+          .filter((v) => v.startsWith(target))
+          .map((v) => input.slice(0, offset) + head + v);
+      }
       if (
         !FS_COMMANDS.has(commandName) &&
         !['cd', 'mkdir', 'rm', 'rmdir', 'tee', 'open'].includes(commandName)

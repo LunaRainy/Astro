@@ -1,0 +1,128 @@
+import { test, expect } from '@playwright/test';
+
+const errors = new WeakMap();
+test.beforeEach(async ({ context, page }) => {
+  errors.set(page, []);
+  page.on('pageerror', (error) => errors.get(page).push(error.message));
+  await context.route('**/*', (route) =>
+    ['localhost', '127.0.0.1'].includes(new URL(route.request().url()).hostname)
+      ? route.continue()
+      : route.abort(),
+  );
+  await page.goto('/terminal/');
+  await expect(page.locator('[data-terminal-form]')).toBeVisible();
+});
+test.afterEach(async ({ page }) => expect(errors.get(page), 'Unhandled page errors').toEqual([]));
+async function run(page, command) {
+  const input = page.locator('[data-terminal-input]');
+  await input.fill(command);
+  await input.press('Enter');
+  await expect(page.locator('[data-terminal-form]')).toHaveAttribute('aria-busy', 'false');
+  return page.locator('.terminal-output .terminal-block').last();
+}
+
+test('learning controls fill without executing and check real results before advancing', async ({
+  page,
+}, info) => {
+  const input = page.locator('[data-terminal-input]');
+  await page.locator('[data-terminal-learning] > summary').click();
+  await expect(page.locator('[data-terminal-topic]')).toHaveCount(7);
+  await page.locator('[data-terminal-topic="files"]').click();
+  await expect(page.locator('[data-terminal-lesson-progress]')).toHaveText('路径与文件 · 1 / 4');
+  await page.getByRole('button', { name: '检查结果', exact: true }).click();
+  await expect(page.locator('.terminal-block').last()).toContainText('还没达到');
+  const count = await page.locator('.terminal-output .terminal-block').count();
+  await page.locator('[data-terminal-lesson-fill]').click();
+  await expect(input).toHaveValue('cd ~; pwd');
+  await expect(input).toBeFocused();
+  await expect(page.locator('.terminal-output .terminal-block')).toHaveCount(count);
+  await input.press('Enter');
+  await expect(page.locator('[data-terminal-form]')).toHaveAttribute('aria-busy', 'false');
+  await page.getByRole('button', { name: '检查结果', exact: true }).click();
+  await expect(page.locator('.terminal-block').last()).toContainText('检查通过');
+  await expect(page.locator('[data-terminal-lesson-progress]')).toContainText('1 / 4');
+  await page.getByRole('button', { name: '下一步 →', exact: true }).click();
+  await expect(page.locator('[data-terminal-lesson-progress]')).toContainText('2 / 4');
+  await page.locator('[data-terminal-learning] > summary').click();
+  await run(page, 'ls');
+  await expect(page.locator('[data-terminal-learning]')).not.toHaveAttribute('open', '');
+  await page.locator('[data-terminal-learning] > summary').click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: info.outputPath('terminal-desktop.png'), fullPage: true });
+});
+
+test('permissions course handles expected failures and restores a usable directory', async ({
+  page,
+}) => {
+  await run(page, 'learn permissions');
+  for (let step = 0; step < 6; step++) {
+    const command = await page.locator('[data-terminal-lesson-command]').textContent();
+    await run(page, command);
+    await page.getByRole('button', { name: '下一步 →', exact: true }).click();
+    await expect(page.locator('.terminal-block').last()).toContainText('检查通过');
+  }
+  await expect(page.locator('[data-terminal-lesson-goal]')).toHaveText('这一组已完成');
+  await expect(page.locator('[data-terminal-lesson-fill]')).toBeHidden();
+  await expect(await run(page, 'pwd')).toContainText('/home/guest');
+});
+
+test('process signals update proc and descriptors while workspace modes survive refresh', async ({
+  page,
+}) => {
+  await run(page, 'lab start logger');
+  await expect(await run(page, 'kill -STOP $LASTPID; cat /proc/$LASTPID/status')).toContainText(
+    'T (stopped)',
+  );
+  await expect(
+    await run(page, 'kill -CONT $LASTPID; ps -p $LASTPID -o pid,stat,comm'),
+  ).toContainText('S logger');
+  await expect(await run(page, 'kill $LASTPID; ps -p $LASTPID')).not.toContainText('logger');
+  await run(page, 'echo retained > private; chmod 600 private; ln -s private pointer');
+  await page.reload();
+  await expect(page.locator('[data-terminal-form]')).toBeVisible();
+  await expect(await run(page, 'cat pointer; ls -l private')).toContainText('retained');
+  await expect(page.locator('.terminal-block').last()).toContainText('-rw-------');
+  await expect(await run(page, 'ps -ef')).not.toContainText('logger');
+  await run(page, "explain 'cat missing > untouched 2>&1'");
+  await expect(await run(page, 'test -e untouched; echo $?')).toContainText('1');
+});
+
+for (const width of [320, 360])
+  test(`learning mobile ${width} supports keyboard and reduced motion`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    await run(page, 'learn bytes');
+    await page.locator('[data-terminal-lesson-fill]').click();
+    const input = page.locator('[data-terminal-input]');
+    await input.press('Enter');
+    await expect(page.locator('[data-terminal-form]')).toHaveAttribute('aria-busy', 'false');
+    await input.press('ArrowUp');
+    await expect(input).toHaveValue(/pair\.bin/);
+    await input.fill('');
+    await input.press('Tab');
+    await expect(page.getByRole('button', { name: '执行命令', exact: true })).toBeFocused();
+    await page.getByRole('button', { name: '下一步 →', exact: true }).click();
+    await expect(page.locator('[data-terminal-lesson-goal]')).toContainText('十六进制');
+    await expect(await run(page, "printf '雨' | xxd -g 1")).toContainText('e9 9b a8');
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(1);
+    const targets = await page
+      .locator('.terminal-learning :is(button,summary)')
+      .evaluateAll((nodes) =>
+        nodes
+          .filter((node) => node.getBoundingClientRect().height > 0)
+          .map((node) => ({
+            height: node.getBoundingClientRect().height,
+            label: node.textContent.trim(),
+          })),
+      );
+    for (const target of targets) expect(target.height, target.label).toBeGreaterThanOrEqual(44);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({
+      path: info.outputPath(`terminal-mobile-${width}.png`),
+      fullPage: true,
+    });
+  });

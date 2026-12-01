@@ -43,6 +43,84 @@
   color: #ffd6a5;
   font-size: 0.875rem;
 }
+.terminal-learning {
+  border-bottom: 1px solid #9acbf02b;
+  font-family: var(--sans);
+}
+.terminal-learning summary {
+  padding: 0.625rem 1.25rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  color: var(--terminal-accent);
+}
+.terminal-learning summary span {
+  margin-left: 0.5rem;
+  color: var(--terminal-muted);
+  font: 0.8125rem var(--mono);
+}
+.terminal-learning summary:focus-visible {
+  outline: 2px solid var(--terminal-accent);
+  outline-offset: -3px;
+}
+.terminal-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.5rem;
+  padding: 0 0.625rem 0.625rem;
+}
+.terminal-topics-menu > summary {
+  font-size: 0.875rem;
+  color: var(--terminal-muted);
+}
+.terminal-topics button span {
+  margin-right: 0.25rem;
+  color: var(--terminal-muted);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.terminal-topics button[aria-current] {
+  color: var(--terminal-text);
+  text-decoration: underline;
+  text-underline-offset: 0.375rem;
+}
+.terminal-lesson {
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid #9acbf02b;
+}
+.terminal-lesson p {
+  margin: 0;
+}
+.terminal-lesson-progress {
+  color: var(--terminal-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.terminal-lesson-goal {
+  padding: 0.25rem 0 0.625rem;
+  font-weight: 600;
+}
+.terminal-lesson code {
+  display: block;
+  background: transparent;
+  color: var(--terminal-accent);
+  padding: 0;
+  font: 0.875rem/1.65 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.terminal-lesson-hint {
+  padding-top: 0.625rem;
+  max-width: 70ch;
+  color: var(--terminal-muted);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.terminal-lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0.5rem 0 -0.25rem -0.625rem;
+}
 .terminal-editor {
   width: min(54rem, calc(100vw - 2rem));
   padding: 1.25rem;
@@ -106,6 +184,9 @@
 .terminal-output:focus-visible {
   outline: 2px solid var(--terminal-accent);
   outline-offset: -3px;
+}
+.terminal-window:has(.terminal-learning[open]) .terminal-output {
+  height: clamp(12rem, 30vh, 24rem);
 }
 .terminal-block + .terminal-block {
   margin-top: 1rem;

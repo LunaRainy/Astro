@@ -1,4 +1,12 @@
-import { ShellFileSystem, shellPath, fileName, writablePath, utf8Bytes } from './shell-fs.ts';
+import {
+  ShellFileSystem,
+  shellPath,
+  fileName,
+  utf8Bytes,
+  fileSize,
+  fileOwner,
+  permissionText,
+} from './shell-fs.ts';
 import { compileShellPattern } from './shell-pattern.ts';
 export interface ShellOutput {
   stdout: string;
@@ -12,6 +20,9 @@ export interface ShellContext {
   env: Map<string, string>;
   exported: Set<string>;
   status: number;
+  umask?: number;
+  pid?: number;
+  fds?: Record<0 | 1 | 2, string>;
   inputUsed?: boolean;
 }
 export const shellOutput = (stdout = '', stderr = '', status = 0): ShellOutput => ({
@@ -21,8 +32,8 @@ export const shellOutput = (stdout = '', stderr = '', status = 0): ShellOutput =
 });
 export const commandManual: Record<string, [string, string]> = {
   ls: [
-    'ls [-alhd1F] [路径...]',
-    '列出文件；-a 包含隐藏项，-l 详情，-h 易读大小，-d 目录本身，-F 标记目录。',
+    'ls [-alhd1Fi] [路径...]',
+    '列出文件；-a 隐藏项，-l 详情，-h 易读大小，-d 目录本身，-F 标记目录，-i inode。',
   ],
   pwd: ['pwd', '输出当前目录。'],
   cd: ['cd [目录|-]', '无参数返回 $HOME；- 返回 $OLDPWD。'],
@@ -60,7 +71,7 @@ export const commandManual: Record<string, [string, string]> = {
   ],
   tee: ['tee [-a] [文件...]', '将标准输入同时写到文件和标准输出；-a 追加。'],
   find: [
-    'find [路径] [-name 通配符] [-type f|d] [-maxdepth N]',
+    'find [路径] [-name 通配符] [-type f|d|l] [-maxdepth N]',
     '查找文件；通配符用引号包围。不支持 -exec。',
   ],
   tree: ['tree [-a] [-L 深度] [目录]', '显示目录树，默认深度 3，最多 8。'],
@@ -69,8 +80,8 @@ export const commandManual: Record<string, [string, string]> = {
   dirname: ['dirname 路径...', '取父路径。'],
   seq: ['seq [起点 [步长]] 终点', '生成整数序列，最多 1000 项。'],
   test: [
-    'test -e|-f|-d|-n|-z 值 | test 左值 =|!=|-eq|-ne|-lt|-le|-gt|-ge 右值',
-    '通过退出码判断，不输出文本；也支持 [ 表达式 ]。',
+    'test -e|-f|-d|-L|-r|-w|-x|-n|-z 值 | test 左值 =|!=|-eq|-ne|-lt|-le|-gt|-ge 右值',
+    '通过退出码判断，不输出文本；-L 检查链接本身，-e 跟随目标，-r/-w/-x 检查当前用户权限；支持 ! 取反与 [ 表达式 ]。',
   ],
   true: ['true', '返回成功（0）。'],
   false: ['false', '返回失败（1）。'],
@@ -97,11 +108,72 @@ export const commandManual: Record<string, [string, string]> = {
   open: ['open 路径或序号', '打开博客页面或最近搜索结果。'],
   theme: ['theme [light|dark|system]', '查看或切换网站主题。'],
   about: ['about', '查看博客作者和运行环境。'],
+  chmod: [
+    'chmod [-R] 模式 文件...',
+    '设置权限；支持 640、u+x、go-rw、a=r。r=4、w=2、x=1；不支持特殊权限位。',
+  ],
+  umask: ['umask [-S] [掩码]', '查看/设置本 Shell 的创建掩码，如 027；不修改已有文件。'],
+  ln: ['ln -s 目标 链接名', '创建软链接，目标相对链接所在目录解析；本模型不支持硬链接。'],
+  readlink: ['readlink [-f] 路径', '读取软链接保存的目标；-f 输出规范路径。'],
+  file: ['file [-L] 文件...', '识别文本、脚本、链接和虚拟设备；-L 跟随链接。'],
+  du: ['du [-ashbk] [路径...]', '统计教学文件系统的逻辑字节数；不模拟真实磁盘分配块。'],
+  df: ['df [-hki]', '查看练习盘配额、使用量与节点数量，不是电脑磁盘。'],
+  ps: [
+    'ps [-ef] [-p PID] [-o pid,ppid,user,stat,comm,args]',
+    '查看同一教学进程表；S 为等待，T 为停止，R 为当前脚本。',
+  ],
+  kill: [
+    'kill [-TERM|-KILL|-STOP|-CONT|-0] PID... | kill -l',
+    '向教学进程发送信号；STOP 停止，CONT 继续，默认 TERM 结束。',
+  ],
+  free: ['free [-h|-m|-k]', '与 /proc/meminfo 共用同一模拟内存模型，单位默认 KiB。'],
+  uptime: ['uptime', '当前教学会话的运行时间，不是宿主机开机时间。'],
+  hostname: ['hostname', '显示教学主机名 qing-lab。'],
+  getconf: ['getconf PAGESIZE|PAGE_SIZE|LONG_BIT', '查询教学模型参数：4 KiB 页、64 位字长。'],
+  lscpu: ['lscpu', '查看显式标注的教学 CPU 参数，不探测访客硬件。'],
+  lsblk: ['lsblk', '查看教学设备与挂载点。'],
+  mount: ['mount', '查看只读的模拟挂载表；不执行真实挂载。'],
+  dmesg: ['dmesg', '查看模型事件记录，包括进程创建、停止、恢复和结束。'],
+  xxd: ['xxd [-g 1|2|4] [-l 数量] [文件]', '按字节查看 UTF-8 数据；无文件时读取标准输入。'],
+  od: ['od -t x1|u1|u2|u4 [-N 字节数] [文件]', '查看字节/无符号数；多字节数使用模型的小端顺序。'],
+  learn: [
+    'learn [files|streams|permissions|links|processes|proc|bytes|check|next|hint|status] | learn reset [主题]',
+    '分步练习，检查实际输出与文件状态，再进入下一步。',
+  ],
+  lab: [
+    'lab start [名称] | lab reset',
+    '创建教学进程并设置 $LASTPID；reset 只复位进程表，保留练习文件。',
+  ],
+  explain: [
+    "explain '命令 | 命令 > 文件'",
+    '查看命令、管道和文件描述符的概念执行计划；不会执行，也不是 strace。',
+  ],
+};
+export const commandExamples: Record<string, string> = {
+  ls: 'ls -lai ~\nls -ld ~/src\n长格式首列是类型与权限；inode 是本次会话的模型标识。',
+  chmod:
+    'chmod 600 note.txt\nchmod u+x script.sh\nchmod u-x script.sh\n数字每组三位分别是 r=4、w=2、x=1。目录 x 控制查找/进入；删除文件看父目录的 wx。省略 u/g/o/a 时受 umask 约束。',
+  umask:
+    'umask 027\ntouch private.txt\nls -l private.txt\n新文件从 666、新目录从 777 中去掉掩码位；027 得到 640 / 750，已有文件不变。',
+  ln: 'ln -s data/app.log current.log\nreadlink current.log\ncat current.log\n目标路径相对于链接所在目录；删除目标会留下悬空链接。',
+  readlink:
+    'readlink current.log\nreadlink -f current.log\n前者读链接文本，后者解析目标；最终目标可以不存在，但中间目录必须存在。',
+  ps: 'lab start logger\nps -ef\nps -p $LASTPID -o pid,ppid,stat,comm\nPID 是进程号，PPID 是父进程。所有行来自教学进程表，不是电脑的进程。',
+  kill: 'lab start logger\nkill -STOP $LASTPID\ncat /proc/$LASTPID/status\nkill -CONT $LASTPID\nkill $LASTPID\nSTOP 保留进程并暂停，CONT 恢复，TERM 请求结束。本模型的 worker 没有信号处理函数，TERM 会立即移除它。',
+  free: 'free -k\ncat /proc/meminfo\nKiB = 1024 字节。模型固定 64 MiB；available 与 free 不同，包含可用缓存。',
+  xxd: "printf 'AB' | xxd -g 1\nprintf '雨' | xxd -g 1\n左列是字节偏移；41 42 对应 A B。汉字的 UTF-8 编码通常包含多个字节。",
+  od: "printf 'AB' | od -t u2\n模型固定小端：0x41 + 0x42 × 256 = 16961；查看方式变了，输入字节没变。",
+  tee: 'grep ERROR data/app.log | tee errors.txt | wc -l\ntee 保存数据同时继续传递；管道只连接标准输出，标准错误是另一条流。',
+  test: 'test -e missing; echo $?\ntest -r README.md && cat README.md\n0 为成立，1 为不成立；test 本身不打印 true/false。',
+  sh: "sh -c 'echo $$ $PPID; readlink /proc/self/fd/1'\n子 Shell 有独立变量、目录、umask 和模型 PID；文件仍共享。直接执行 ./script.sh 还要有 x 权限。",
+  explain:
+    "explain 'cat missing > result.txt 2>&1'\nexplain 'cat missing 2>&1 > result.txt'\n按书写顺序复制连接，所以两个命令的错误流去向不同。这里只解释，不执行。",
+  df: 'df -h\ndf -i\ndu -sb ~/data\ndf 显示共享配额，du 统计逻辑数据量；目录没有模拟的磁盘块开销。',
 };
 const nl = (lines: string[]) => (lines.length ? lines.join('\n') + '\n' : '');
 export const textLines = (text: string) => (text ? text.replace(/\n$/, '').split('\n') : []);
-class UsageError extends Error {}
-function options(args: string[], allowed: string, values = '') {
+export class UsageError extends Error {}
+export function options(args: string[], allowed: string, values = '') {
   const flags = new Set<string>(),
     opts = new Map<string, string>(),
     operands: string[] = [];
@@ -131,7 +203,7 @@ function options(args: string[], allowed: string, values = '') {
   }
   return { flags, opts, operands };
 }
-function requireArgs(args: string[], minimum = 1, maximum = Infinity) {
+export function requireArgs(args: string[], minimum = 1, maximum = Infinity) {
   if (args.length < minimum || args.length > maximum)
     throw new UsageError('invalid number of operands');
 }
@@ -188,14 +260,6 @@ function characterSet(value: string) {
   }
   return result;
 }
-function mode(path: string, directory: boolean) {
-  if (shellPath(path, '/') === '/dev/null') return 'crw-rw-rw-';
-  return (
-    (directory ? 'd' : '-') +
-    (writablePath(path) ? (directory ? 'rwxr-xr-x' : 'rw-r--r--') : 'r--r--r--')
-  );
-}
-
 /** Standard-input/output commands; all side effects go through the virtual FS. */
 export function runShellUtility(
   name: string,
@@ -296,12 +360,13 @@ export function runShellUtility(
         return shellOutput(result, error, status);
       }
       case 'ls': {
-        const { flags, operands } = options(args, 'alhd1F');
+        const { flags, operands } = options(args, 'alhd1Fi');
         const paths = operands.length ? operands : ['.'];
         const result: string[] = [];
         for (const operand of paths) {
+          const labels = new Map<object, string>();
           const path = shellPath(operand, ctx.cwd),
-            node = fs.require(path);
+            node = flags.has('l') || flags.has('d') ? fs.lstat(path) : fs.require(path);
           if (paths.length > 1) result.push(`${operand}:`);
           const files =
             node.directory && !flags.has('d')
@@ -310,24 +375,28 @@ export function runShellUtility(
                   .filter((file) => flags.has('a') || !fileName(file.path).startsWith('.'))
               : [node];
           if (flags.has('a') && node.directory && !flags.has('d')) {
-            files.unshift(
-              { ...node, path: path + '/.', content: '' },
-              { ...fs.require(shellPath('..', path)), path: path + '/..', content: '' },
-            );
+            const dot = { ...node },
+              parent = { ...fs.require(shellPath('..', path)) };
+            labels.set(dot, '.');
+            labels.set(parent, '..');
+            files.unshift(dot, parent);
           }
           for (const file of files) {
             const label =
               files.length === 1 && (!node.directory || flags.has('d'))
                 ? operand
-                : fileName(file.path);
-            const size = utf8Bytes(file.content);
+                : labels.get(file) || fileName(file.path);
+            if (flags.has('l') && !['.', '..'].includes(fileName(file.path))) fs.lstat(file.path);
+            const size = fileSize(file);
             const human =
               flags.has('h') && size >= 1024 ? `${(size / 1024).toFixed(1)}K` : String(size);
             result.push(
               (flags.has('l')
-                ? `${mode(file.path, file.directory)} 1 ${writablePath(file.path) ? 'guest' : 'root'} guest ${human.padStart(6)} ${new Date(file.modified).toISOString().slice(0, 16).replace('T', ' ')} `
+                ? `${permissionText(file)} 1 ${fileOwner(file)} ${fileOwner(file)} ${human.padStart(6)} ${new Date(file.modified).toISOString().slice(0, 16).replace('T', ' ')} `
                 : '') +
+                (flags.has('i') ? `${file.inode} ` : '') +
                 label +
+                (flags.has('l') && file.linkTarget !== undefined ? ` -> ${file.linkTarget}` : '') +
                 (flags.has('F') && file.directory ? '/' : ''),
             );
           }
@@ -350,7 +419,8 @@ export function runShellUtility(
       case 'mkdir': {
         const { flags, operands } = options(args, 'p');
         requireArgs(operands);
-        for (const value of operands) fs.mkdir(shellPath(value, ctx.cwd), flags.has('p'));
+        for (const value of operands)
+          fs.mkdir(shellPath(value, ctx.cwd), flags.has('p'), ctx.umask);
         return shellOutput();
       }
       case 'touch': {
@@ -358,9 +428,7 @@ export function runShellUtility(
         requireArgs(operands);
         for (const value of operands) {
           const path = shellPath(value, ctx.cwd);
-          if (fs.get(path)?.directory)
-            throw new Error(`${value}: directory timestamp update is not supported`);
-          fs.write(path, fs.get(path)?.content || '');
+          fs.touch(path, ctx.umask);
         }
         return shellOutput();
       }
@@ -377,6 +445,7 @@ export function runShellUtility(
             target,
             flags.has('r') || flags.has('R'),
             name === 'mv',
+            ctx.umask,
           );
         return shellOutput();
       }
@@ -479,7 +548,7 @@ export function runShellUtility(
             .map((g) => (flags.has('c') ? `${String(g.count).padStart(7)} ` : '') + g.line),
         );
         if (operands[1]) {
-          fs.write(shellPath(operands[1], ctx.cwd), result);
+          fs.write(shellPath(operands[1], ctx.cwd), result, false, ctx.umask);
           return shellOutput();
         }
         return shellOutput(result);
@@ -531,7 +600,8 @@ export function runShellUtility(
       case 'tee': {
         ctx.inputUsed = true;
         const { flags, operands } = options(args, 'a');
-        for (const value of operands) fs.write(shellPath(value, ctx.cwd), stdin, flags.has('a'));
+        for (const value of operands)
+          fs.write(shellPath(value, ctx.cwd), stdin, flags.has('a'), ctx.umask);
         return shellOutput(stdin);
       }
       case 'grep': {
@@ -579,7 +649,7 @@ export function runShellUtility(
             value = args[++i];
           if (value === undefined) throw new UsageError('missing find argument');
           if (key === '-name') pattern = value;
-          else if (key === '-type' && ['f', 'd'].includes(value)) type = value;
+          else if (key === '-type' && ['f', 'd', 'l'].includes(value)) type = value;
           else if (key === '-maxdepth') depth = integer(value, 32);
           else throw new UsageError(`unsupported predicate ${key}`);
         }
@@ -591,7 +661,10 @@ export function runShellUtility(
           .filter(
             (file) =>
               file.path.split('/').filter(Boolean).length - baseDepth <= depth &&
-              (!type || file.directory === (type === 'd')) &&
+              (!type ||
+                (type === 'l'
+                  ? file.linkTarget !== undefined
+                  : file.linkTarget === undefined && file.directory === (type === 'd'))) &&
               match(fileName(file.path)),
           )
           .map((file) =>
@@ -628,8 +701,8 @@ export function runShellUtility(
         return shellOutput(
           args
             .map((arg) => {
-              const file = fs.require(shellPath(arg, ctx.cwd));
-              return `  File: ${arg}\n  Size: ${utf8Bytes(file.content)}\tType: ${file.directory ? 'directory' : 'regular file'}\nAccess: ${mode(file.path, file.directory)}\nModify: ${new Date(file.modified).toISOString()}\n`;
+              const file = fs.lstat(shellPath(arg, ctx.cwd));
+              return `  File: ${arg}${file.linkTarget === undefined ? '' : ' -> ' + file.linkTarget}\n  Size: ${fileSize(file)}\tType: ${file.linkTarget !== undefined ? 'symbolic link' : file.device ? file.device + ' device' : file.directory ? 'directory' : 'regular file'}\nInode: ${file.inode}\nAccess: (${(file.mode ?? 0).toString(8).padStart(4, '0')}/${permissionText(file)})\nUid: ${fileOwner(file) === 'guest' ? '1000 (guest)' : '0 (root)'}\nModify: ${new Date(file.modified).toISOString()}\n`;
             })
             .join(''),
         );
@@ -674,15 +747,47 @@ export function runShellUtility(
           if (args.at(-1) !== ']') throw new UsageError('missing ]');
           args = args.slice(0, -1);
         }
+        let invert = false;
+        while (
+          args[0] === '!' &&
+          args.length > 1 &&
+          !(args.length === 3 && ['=', '!='].includes(args[1]))
+        ) {
+          invert = !invert;
+          args = args.slice(1);
+        }
         let truth = false;
         if (args.length === 0) truth = false;
         else if (args.length === 1) truth = !!args[0];
         else if (args.length === 2) {
-          const [op, value] = args,
-            node = fs.get(shellPath(value, ctx.cwd));
-          if (op === '-e') truth = !!node;
-          else if (op === '-f') truth = !!node && !node.directory && node.path !== '/dev/null';
-          else if (op === '-d') truth = !!node?.directory;
+          const [op, value] = args;
+          if (op === '-e') {
+            try {
+              truth = !!fs.require(shellPath(value, ctx.cwd));
+            } catch {
+              truth = false;
+            }
+          } else if (op === '-f') {
+            try {
+              const target = fs.require(shellPath(value, ctx.cwd));
+              truth = !target.directory && !target.device;
+            } catch {
+              truth = false;
+            }
+          } else if (op === '-d') {
+            try {
+              truth = fs.require(shellPath(value, ctx.cwd)).directory;
+            } catch {
+              truth = false;
+            }
+          } else if (op === '-L' || op === '-h') {
+            try {
+              truth = fs.get(shellPath(value, ctx.cwd))?.linkTarget !== undefined;
+            } catch {
+              truth = false;
+            }
+          } else if (['-r', '-w', '-x'].includes(op))
+            truth = fs.can(shellPath(value, ctx.cwd), { '-r': 4, '-w': 2, '-x': 1 }[op]!);
           else if (op === '-n') truth = !!value;
           else if (op === '-z') truth = !value;
           else throw new UsageError('unsupported test operator');
@@ -706,7 +811,7 @@ export function runShellUtility(
             truth = values[op];
           }
         } else throw new UsageError('unsupported test expression');
-        return shellOutput('', '', truth ? 0 : 1);
+        return shellOutput('', '', (invert ? !truth : truth) ? 0 : 1);
       }
       case 'date': {
         const { flags, operands } = options(args, 'u');

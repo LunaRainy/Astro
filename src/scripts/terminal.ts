@@ -37,6 +37,8 @@ registerPageFeature(() => {
   const path = root.querySelector<HTMLElement>('[data-terminal-path]')!;
   const status = root.querySelector<HTMLElement>('[data-terminal-status]')!;
   const exit = root.querySelector<HTMLElement>('[data-terminal-exit]');
+  const learning = root.querySelector<HTMLDetailsElement>('[data-terminal-learning]');
+  const lessonPanel = root.querySelector<HTMLElement>('[data-terminal-lesson]');
   const storageNotice = root.querySelector<HTMLElement>('[data-terminal-storage]');
   const editor = root.querySelector<HTMLDialogElement>('#terminal-editor');
   const editorInput = editor?.querySelector<HTMLTextAreaElement>('[data-terminal-editor-input]');
@@ -72,6 +74,33 @@ registerPageFeature(() => {
     output.append(block);
     while (output.children.length > 60) output.firstElementChild?.remove();
     scroll();
+  }
+  function renderLesson(open = false) {
+    const lesson = session.lesson();
+    if (!lessonPanel || !lesson) return;
+    lessonPanel.hidden = false;
+    if (learning && open) learning.open = true;
+    if (open) {
+      const topics = root!.querySelector<HTMLDetailsElement>('[data-terminal-topics-menu]');
+      if (topics) topics.open = false;
+    }
+    const fields: Record<string, string> = {
+      progress: `${lesson.title} · ${lesson.done ? lesson.total : lesson.index + 1} / ${lesson.total}`,
+      goal: lesson.goal,
+      command: lesson.command,
+      hint: lesson.hint,
+    };
+    for (const [field, value] of Object.entries(fields)) {
+      const node = lessonPanel.querySelector<HTMLElement>(`[data-terminal-lesson-${field}]`);
+      if (node) node.textContent = value;
+    }
+    lessonPanel.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
+      button.hidden = lesson.done;
+    });
+    root!.querySelectorAll<HTMLButtonElement>('[data-terminal-topic]').forEach((button) => {
+      if (button.dataset.terminalTopic === lesson.id) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
   }
   async function run(command: string) {
     if (busy || !command.trim()) return;
@@ -116,6 +145,7 @@ registerPageFeature(() => {
       exit.hidden = result.status === 0;
     }
     persist();
+    renderLesson(/^learn(?:\s|$)/.test(command));
     historyIndex = session.history().length;
     draft = '';
     busy = false;
@@ -199,6 +229,12 @@ registerPageFeature(() => {
     'click',
     (event) => {
       if (!(event.target instanceof Element)) return;
+      if (event.target.closest('[data-terminal-lesson-fill]') && !busy) {
+        input.value = session.lesson()?.command || '';
+        input.focus();
+        status.textContent = '命令已填入，按 Enter 运行。';
+        return;
+      }
       const button = event.target.closest<HTMLButtonElement>('[data-terminal-command]');
       if (!button || busy) return;
       input.focus({ preventScroll: true });

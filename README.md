@@ -4,6 +4,8 @@
 
 [访问小站](https://lunarainy.github.io/Astro/) · [写作说明](docs/WRITING.md) · [部署说明](docs/DEPLOYMENT.md)
 
+[终端练习](https://lunarainy.github.io/Astro/terminal/)提供七组 Linux 入门练习。输入 `learn files` 从路径与文件开始，再练管道、权限、链接、进程、`/proc` 和字节。文件保存在当前浏览器；系统状态是教学模拟。支持范围见[终端说明](docs/TERMINAL.md)。
+
 用自己的仓库搭建时，按下面六步操作。这个项目使用 Astro、TypeScript 和 Markdown，直接发布到 GitHub Pages。
 
 ## 1. 把项目跑起来

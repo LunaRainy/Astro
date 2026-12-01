@@ -160,15 +160,18 @@ export function parseShell(input: string): ShellPipeline[] {
 }
 
 export function expandParameters(value: string, env: Map<string, string>, status: number) {
-  return value.replace(/\$(\?|#|[0-9]|[A-Za-z_][A-Za-z_0-9]*|\{[^}]*\})/g, (_all, name: string) => {
-    if (name === '?') return String(status);
-    if (name.startsWith('{')) {
-      name = name.slice(1, -1);
-      if (!/^(?:[A-Za-z_][A-Za-z_0-9]*|[0-9]|#|\?)$/.test(name))
-        throw new Error('shell: unsupported parameter expansion');
-    }
-    return name === '?' ? String(status) : env.get(name) || '';
-  });
+  return value.replace(
+    /\$(\$|\?|#|[0-9]|[A-Za-z_][A-Za-z_0-9]*|\{[^}]*\})/g,
+    (_all, name: string) => {
+      if (name === '?') return String(status);
+      if (name.startsWith('{')) {
+        name = name.slice(1, -1);
+        if (!/^(?:[A-Za-z_][A-Za-z_0-9]*|[0-9]|#|\?|\$)$/.test(name))
+          throw new Error('shell: unsupported parameter expansion');
+      }
+      return name === '?' ? String(status) : env.get(name) || '';
+    },
+  );
 }
 export function expandWord(
   word: ShellWord,
