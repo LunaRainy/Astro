@@ -451,6 +451,23 @@ test('mute toggles preserve volume and survive navigation', async () => {
   assert.equal(app.audio.volume, 0.42);
 });
 
+test('a buffering error or system pause exits loading even without an outstanding play promise', async () => {
+  const app = mount();
+  await app.toggle();
+  app.audio.dispatchEvent(new Event('waiting'));
+  assert.equal(app.root.dataset.playbackState, 'loading');
+  app.audio.error = { code: 2 };
+  app.audio.paused = true;
+  app.audio.dispatchEvent(new Event('error'));
+  assert.equal(app.root.dataset.playbackState, 'error');
+  assert.match(app.feedback.textContent, /重试/);
+  await app.toggle();
+  assert.equal(app.root.dataset.playbackState, 'playing');
+  app.audio.dispatchEvent(new Event('waiting'));
+  app.audio.pause();
+  assert.equal(app.root.dataset.playbackState, 'paused');
+});
+
 test('small and large covers follow track changes and support cover-only entries', async () => {
   const first = { id: 'a', title: 'A', artist: 'A', src: 'music/a.mp3', cover: 'images/a.webp' };
   const second = { ...first, id: 'b', cover: 'images/b.webp' };

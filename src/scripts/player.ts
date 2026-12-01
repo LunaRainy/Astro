@@ -449,7 +449,7 @@ if (root && audio && playlist.length) {
   });
   audio.addEventListener('play', render);
   audio.addEventListener('pause', () => {
-    if (currentResource() && phase !== 'loading' && phase !== 'error')
+    if (currentResource() && audio.paused && phase !== 'error')
       phase = audio.ended ? 'ended' : 'paused';
     render();
     remember();
@@ -482,7 +482,7 @@ if (root && audio && playlist.length) {
     if (currentResource() && audio.ended) next(true);
   });
   audio.addEventListener('error', () => {
-    if (currentResource() && audio.error && phase !== 'loading') {
+    if (currentResource() && audio.error) {
       phase = 'error';
       status('音频加载失败。请再次按播放重试，或检查文件与网络。');
       render();
