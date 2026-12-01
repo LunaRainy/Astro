@@ -1,6 +1,6 @@
 .mini-player {
   position: fixed;
-  z-index: 60;
+  z-index: var(--z-player);
   bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
@@ -181,6 +181,15 @@
 }
 .mini-volume input {
   flex: 1;
+  min-width: 0;
+  min-height: var(--control-size);
+}
+[data-player-mute][aria-pressed='true'] {
+  color: var(--danger);
+  text-decoration: line-through;
+}
+.player-root[data-playback-state='error'] .capsule-alert {
+  color: var(--danger);
 }
 .player-play[aria-busy='true'] {
   animation: player-pulse 1s ease-in-out infinite alternate;
@@ -456,7 +465,7 @@ dialog.queue-dialog[open] {
 }
 .player-capsule {
   position: fixed;
-  z-index: 60;
+  z-index: var(--z-player);
   right: max(var(--space-4), env(safe-area-inset-right, 0px));
   bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   display: flex;

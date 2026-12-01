@@ -51,7 +51,7 @@ body {
 .site-header {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: var(--z-header);
   width: 100%;
   margin: 0;
   border: 0;
@@ -163,7 +163,8 @@ body {
 .directory-panel a:hover,
 .directory-panel a[aria-current] {
   color: var(--accent);
-  background: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 .header-tools {
   display: flex;
@@ -304,23 +305,13 @@ main > .shell:not(.home-dashboard):not(.article-layout) {
   border: 1px solid #6e91a31a;
 }
 .scene-swatch-coast {
-  background: linear-gradient(
-    172deg,
-    #bce5f4 42%,
-    #fff8d5 43%,
-    #a2c8ad 55%,
-    #75b7c1 56%,
-    #c4e5ec 78%,
-    #8fac9d
-  );
+  background: #b7d8e3;
 }
 .scene-swatch-mist {
-  background:
-    radial-gradient(ellipse at 0 0, #c0dbd3, transparent 70%),
-    radial-gradient(ellipse at 100% 100%, #c7b8df, transparent 70%), #eaf0f4;
+  background: #dbe7ec;
 }
 .scene-swatch-paper {
-  background: linear-gradient(135deg, #f5f5ed, #e5e8de);
+  background: #edf0eb;
 }
 .surface-option {
   display: flex;
@@ -337,15 +328,6 @@ main > .shell:not(.home-dashboard):not(.article-layout) {
   accent-color: var(--accent);
 }
 
-@supports (backdrop-filter: blur(1px)) {
-  :root:is([data-wallpaper='fullscreen'], [data-wallpaper='transparent']) .site-header {
-    backdrop-filter: blur(12px);
-  }
-  :root[data-solid='true'] .glass-card,
-  :root[data-solid='true'] .site-header {
-    backdrop-filter: none;
-  }
-}
 @media (max-width: 60rem) {
   .header-tools .search-trigger kbd {
     display: none;
@@ -413,9 +395,6 @@ main > .shell:not(.home-dashboard):not(.article-layout) {
   .directory-toggle {
     gap: var(--space-1);
     padding-inline: var(--space-2);
-  }
-  .header-tools .icon-button {
-    width: 40px;
   }
   .brand-mark {
     display: none;

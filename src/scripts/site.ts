@@ -31,6 +31,20 @@ document.addEventListener('focusin', (event) => {
   if (event.target instanceof Element && !event.target.closest('[data-site-directory]'))
     closeDirectory();
 });
+document.addEventListener(
+  'beforetoggle',
+  (event) => {
+    if (
+      (event as ToggleEvent).newState === 'open' &&
+      event.target instanceof Element &&
+      event.target.matches('dialog')
+    ) {
+      closeDirectory();
+      closeViewPickers();
+    }
+  },
+  { capture: true },
+);
 document.addEventListener('astro:before-preparation', () => closeDirectory());
 document.addEventListener('astro:before-swap', () => {
   closeDirectory();

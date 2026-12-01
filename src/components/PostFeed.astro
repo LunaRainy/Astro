@@ -6,8 +6,9 @@ import Icon from './Icon.astro';
 interface Props {
   posts: CollectionEntry<'posts'>[];
   heading?: 'h2' | 'h3';
+  dateMode?: 'published' | 'updated';
 }
-const { posts, heading = 'h2' } = Astro.props;
+const { posts, heading = 'h2', dateMode = 'published' } = Astro.props;
 ---
 
 <div class="feed-toolbar">
@@ -59,7 +60,7 @@ const { posts, heading = 'h2' } = Astro.props;
   style={`--card-min: ${presentation.posts.columnWidth}px; --card-gap: ${presentation.posts.gap}px`}
 >
   {posts.map((post) => (
-    <PostCard post={post} heading={heading} />
+    <PostCard post={post} heading={heading} dateMode={dateMode} />
   ))}
 </div>
 <script>

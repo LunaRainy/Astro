@@ -17,7 +17,7 @@ function mountFeeds() {
     frame = 0;
   let observer: ResizeObserver | null = null;
   let observing = false;
-  let previousMode = '';
+  let previousMode = document.documentElement.dataset.layout || 'list';
   let motionFrame = 0;
   let animations: Animation[] = [];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -46,8 +46,8 @@ function mountFeeds() {
                 { opacity: 1, transform: 'translateY(0)' },
               ],
               {
-                duration: 200,
-                delay: index * 28,
+                duration: 150,
+                delay: index * 18,
                 easing: 'cubic-bezier(.22,1,.36,1)',
                 fill: 'backwards',
               },

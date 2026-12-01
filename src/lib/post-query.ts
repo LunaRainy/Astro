@@ -15,6 +15,31 @@ export function selectPublishedPosts<T extends Post>(posts: readonly T[], kind?:
     });
 }
 
+/** A small editorial selection, followed by recent updates without repeated entries. */
+export function selectHomePosts<T extends Post>(
+  posts: readonly T[],
+  selectedLimit = 2,
+  recentLimit = 6,
+) {
+  const published = selectPublishedPosts(posts);
+  const selected = published.filter((post) => post.data.featured).slice(0, selectedLimit);
+  const selectedIds = new Set(selected.map((post) => post.id));
+  const recent = published
+    .filter((post) => !selectedIds.has(post.id))
+    .sort((a, b) => {
+      const updated =
+        (b.data.updatedAt || b.data.publishedAt).getTime() -
+        (a.data.updatedAt || a.data.publishedAt).getTime();
+      return (
+        updated ||
+        b.data.publishedAt.getTime() - a.data.publishedAt.getTime() ||
+        a.id.localeCompare(b.id)
+      );
+    })
+    .slice(0, recentLimit);
+  return { selected, recent };
+}
+
 /** Compose these queries from the same published, ordered list. */
 export function groupPostsByTaxonomy<T extends Post>(posts: readonly T[], taxonomy: PostTaxonomy) {
   const groups = new Map<string, T[]>();

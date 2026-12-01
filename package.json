@@ -16,6 +16,9 @@
     "format:check": "prettier --check .",
     "test": "node --test tests/*.test.mjs",
     "test:built": "node scripts/verify-build.mjs",
+    "test:e2e": "playwright test",
+    "test:visual": "playwright test -g visual",
+    "measure:performance": "node scripts/measure-performance.mjs",
     "verify": "npm run check && npm run check:architecture && npm test && npm run build && npm run test:built",
     "verify:strict": "npm run format:check && npm run verify",
     "verify:pages": "node scripts/check-pages.mjs",
@@ -34,7 +37,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.65.1",
     "@types/node": "^24.0.0",
+    "lighthouse": "13.6.0",
     "prettier": "3.9.10",
     "prettier-plugin-astro": "1.1.1",
     "typescript": "~5.9.3"

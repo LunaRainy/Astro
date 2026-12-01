@@ -1,6 +1,6 @@
 .companion {
   position: fixed;
-  z-index: 55;
+  z-index: var(--z-companion);
   width: 136px;
   left: 16px;
   bottom: 16px;
@@ -131,16 +131,6 @@
 .companion-pocket .companion-thumbnail {
   width: 44px;
   height: 48px;
-}
-.companion-pocket-dot {
-  position: absolute;
-  right: 0;
-  bottom: 2px;
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--paper);
-  border-radius: 50%;
-  background: var(--accent);
 }
 .companion.is-dragging .companion-avatar {
   cursor: grabbing;

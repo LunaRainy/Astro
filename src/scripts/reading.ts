@@ -4,7 +4,7 @@ import {
   type ReadingPreferences,
 } from '../lib/reading-preferences';
 import { createDialogController } from '../lib/dialog';
-let stop: (() => void) | undefined;
+import { registerPageFeature } from '../lib/page-lifecycle';
 let preferences: ReadingPreferences = { size: 'normal', wide: false };
 const preferenceKey = () => `shijian:${document.body.dataset.base || '/'}:reading-v1`;
 function applyPreferences() {
@@ -12,7 +12,6 @@ function applyPreferences() {
   document.documentElement.dataset.readingWide = String(preferences.wide);
 }
 function initReading() {
-  stop?.();
   const article = document.querySelector<HTMLElement>('[data-reading-article]');
   const body = document.getElementById('article-content');
   const bar = document.getElementById('reading-progress');
@@ -171,6 +170,14 @@ function initReading() {
     const blockLabel = score ? '琴谱' : '代码块';
     const copyLabel = score ? '复制谱子' : '复制代码';
     pre.querySelectorAll('.copy-code,.code-language').forEach((node) => node.remove());
+    let wrapper = pre.parentElement;
+    if (!wrapper?.classList.contains('code-block')) {
+      wrapper = document.createElement('div');
+      wrapper.className = 'code-block';
+      pre.before(wrapper);
+      wrapper.append(pre);
+    }
+    wrapper.querySelectorAll('.copy-code,.code-language').forEach((node) => node.remove());
     pre.tabIndex = 0;
     pre.setAttribute('aria-label', `${blockLabel} ${index + 1}，可左右滚动`);
     const button = document.createElement('button');
@@ -186,7 +193,7 @@ function initReading() {
           button.textContent = '已复制';
           if (feedback) feedback.textContent = `第 ${index + 1} 个${blockLabel}已复制`;
         } catch {
-          button.textContent = '复制失败，请手动选择';
+          button.textContent = '复制失败';
           if (feedback) feedback.textContent = `${blockLabel}复制失败，请手动选择原文`;
         }
         later(() => {
@@ -199,7 +206,7 @@ function initReading() {
     language.className = 'code-language';
     language.textContent = score ? '简谱原稿' : pre.dataset.language || '代码';
     language.setAttribute('aria-hidden', 'true');
-    pre.append(language, button);
+    wrapper.append(language, button);
   });
   body.querySelectorAll('table').forEach((table, index) => {
     if (table.parentElement?.classList.contains('table-scroll')) return;
@@ -247,7 +254,7 @@ function initReading() {
     options,
   );
   update();
-  stop = () => {
+  return () => {
     controller.abort();
     resize.disconnect();
     cancelAnimationFrame(frame);
@@ -256,6 +263,4 @@ function initReading() {
   };
 }
 document.addEventListener('astro:after-swap', applyPreferences);
-document.addEventListener('astro:page-load', initReading);
-document.addEventListener('astro:before-swap', () => stop?.());
-initReading();
+registerPageFeature(initReading);

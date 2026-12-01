@@ -12,6 +12,11 @@ import 'katex/dist/katex.min.css';
 import '../styles/prose.css';
 import TocLinks from '../components/TocLinks.astro';
 import VisitCount from '../components/VisitCount.astro';
+import { calendarDate } from '../lib/dates';
+function shortDate(date: Date) {
+  const { year, month, day } = calendarDate(date);
+  return `${year}-${month}-${day}`;
+}
 interface Props {
   post: CollectionEntry<'posts'>;
   previous?: CollectionEntry<'posts'>;
@@ -64,37 +69,39 @@ const jsonLd = {
     ]}
   >
     <article data-reading-article data-score-article={isScore || undefined}>
-      <a class="text-link article-back" href={withBase(back)}>
-        <Icon name="arrow" size={15} class="reverse" />
-        回到{sectionLabel}
-      </a>
       <header class="article-heading">
         <div class="post-meta">
-          <a href={taxonomyPath('categories', data.category)}>{data.category}</a>
+          <a class="article-back" href={withBase(back)} aria-label={`回到${sectionLabel}`}>
+            {articleLabel}
+          </a>
           <span class="meta-dot"></span>
-          <span>{articleLabel}</span>
+          <a href={taxonomyPath('categories', data.category)}>{data.category}</a>
           {data.demo && <span class="sample-badge">示例文章</span>}
         </div>
         <h1 id="article-title">{data.title}</h1>
-        <p class="article-description">{data.description}</p>
         <div class="article-info">
-          <span>{site.author}</span>
-          <time datetime={data.publishedAt.toISOString()}>
-            发布于 {formatDate(data.publishedAt)}
+          <time
+            datetime={data.publishedAt.toISOString()}
+            aria-label={`发布于 ${formatDate(data.publishedAt)}`}
+          >
+            发布 {shortDate(data.publishedAt)}
           </time>
           {data.updatedAt && data.updatedAt.getTime() !== data.publishedAt.getTime() && (
-            <time datetime={data.updatedAt.toISOString()}>更新于 {formatDate(data.updatedAt)}</time>
+            <time
+              datetime={data.updatedAt.toISOString()}
+              aria-label={`更新于 ${formatDate(data.updatedAt)}`}
+            >
+              更新 {shortDate(data.updatedAt)}
+            </time>
           )}
           <span>约 {readingMinutes(post.body)} 分钟</span>
           <VisitCount metric="page_pv" label="阅读" />
         </div>
-        <nav class="article-tags" aria-label="文章标签">
-          {data.tags.map((tag) => (
-            <a href={taxonomyPath('tags', tag)}>#{tag}</a>
-          ))}
-        </nav>
       </header>
-      <ReadingControls />
+      <details class="reading-options">
+        <summary>阅读设置</summary>
+        <ReadingControls />
+      </details>
       {data.kind === 'life' && data.cover && (
         <Media src={data.cover} alt={data.coverAlt} class="article-cover" eager />
       )}
@@ -113,6 +120,11 @@ const jsonLd = {
       <div class="prose" id="article-content">
         <slot />
       </div>
+      <nav class="article-tags" aria-label="文章标签">
+        {data.tags.map((tag) => (
+          <a href={taxonomyPath('tags', tag)}>#{tag}</a>
+        ))}
+      </nav>
       <footer class="article-tail">
         <div>
           <a class="text-link" href="#article-title">

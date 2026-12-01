@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { nextIndex, parsePreference, timeLabel } from '../src/lib/player-state.ts';
+import {
+  nextIndex,
+  parsePreference,
+  timeLabel,
+  matchesMediaSource,
+} from '../src/lib/player-state.ts';
 
 test('removed demos and previews cannot return through a saved playback preference', async () => {
   const tracks = JSON.parse(
@@ -16,7 +21,7 @@ test('removed demos and previews cannot return through a saved playback preferen
     assert(!tracks.some((track) => track.id === id));
     assert.deepEqual(
       parsePreference(JSON.stringify({ id, position: 22, volume: 0.4, mode: 'shuffle' }), tracks),
-      { id: '', position: 0, volume: 0.4, mode: 'shuffle' },
+      { id: '', position: 0, volume: 0.4, muted: false, mode: 'shuffle' },
     );
   }
 });
@@ -44,6 +49,7 @@ test('corrupted or out-of-range preferences cannot create invalid audio state', 
     id: 'track',
     position: 0,
     volume: 1,
+    muted: false,
     mode: 'sequence',
   });
   assert.equal(timeLabel(95), '1:35');
@@ -56,6 +62,7 @@ test('removed tracks cannot transfer their saved position to the first available
     ...saved,
     id: '',
     position: 0,
+    muted: false,
   });
   assert.equal(parsePreference(JSON.stringify({ ...saved, id: '' }), playlist).position, 0);
   assert.equal(
@@ -63,4 +70,18 @@ test('removed tracks cannot transfer their saved position to the first available
     42,
   );
   assert.equal(parsePreference(JSON.stringify(saved), []).position, 0);
+});
+
+test('mute retains a separate volume and old media sources cannot match a replacement', () => {
+  assert.equal(parsePreference('{"muted":true,"volume":0.42}').muted, true);
+  assert.equal(parsePreference('{"muted":"true"}').muted, false);
+  assert.equal(
+    matchesMediaSource('https://example.test/Astro/music/new.mp3', '/Astro/music/new.mp3'),
+    true,
+  );
+  assert.equal(
+    matchesMediaSource('https://example.test/Astro/music/old.mp3', '/Astro/music/new.mp3'),
+    false,
+  );
+  assert.equal(matchesMediaSource('', '/Astro/music/new.mp3'), false);
 });

@@ -10,7 +10,7 @@ const first = tracks[0];
 
 <section
   id="persistent-player"
-  class="player-root"
+  class="player-root is-minimized"
   transition:persist="shijian-player"
   aria-label="音乐播放器"
   hidden={!first}
@@ -25,6 +25,8 @@ const first = tracks[0];
     id="mini-player-panel"
     class="mini-player"
     data-player-panel
+    hidden
+    inert
     data-player-controls
     tabindex="0"
     aria-label="迷你播放器，空格播放，方向键快进快退"
@@ -80,7 +82,15 @@ const first = tracks[0];
       </div>
     </div>
     <div class="mini-volume">
-      <Icon name="volume" size={16} />
+      <button
+        class="icon-button"
+        type="button"
+        data-player-mute
+        aria-label="静音"
+        aria-pressed="false"
+      >
+        <Icon name="volume" size={16} />
+      </button>
       <input
         type="range"
         min="0"
@@ -115,8 +125,6 @@ const first = tracks[0];
   <div
     class="player-capsule"
     data-player-capsule
-    hidden
-    inert
     aria-label="已收起的音乐播放器"
     aria-describedby="capsule-player-status"
   >

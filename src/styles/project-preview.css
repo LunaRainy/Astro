@@ -49,7 +49,6 @@
 }
 .project-preview::backdrop {
   background: #14241985;
-  backdrop-filter: blur(4px);
 }
 .project-preview-header {
   display: flex;

@@ -1,7 +1,96 @@
 ---
-import PostIndex from '../../layouts/PostIndex.astro';
+import Base from '../../layouts/Base.astro';
+import PageHeading from '../../components/PageHeading.astro';
 import { publishedPosts } from '../../lib/content';
+import { groupPostsByYear } from '../../lib/post-query';
+import { postPath } from '../../lib/paths';
 const posts = await publishedPosts();
+const years = groupPostsByYear(posts);
 ---
 
-<PostIndex title="文档归档" description="按日期排列的文章归档。" posts={posts} section="archive/" />
+<Base title="文档归档" description="按年份、月份排列的文章归档。" section="archive/">
+  <div class="shell archive-page">
+    <PageHeading title="归档">
+      <span class="count">{posts.length} 篇</span>
+    </PageHeading>
+    {years.map(({ year, entries }) => (
+      <section class="archive-year" aria-labelledby={`year-${year}`}>
+        <h2 id={`year-${year}`}>{year}</h2>
+        {[...new Set(entries.map(({ date }) => date.month))].map((month) => (
+          <section class="archive-month" aria-labelledby={`month-${year}-${month}`}>
+            <h3 id={`month-${year}-${month}`}>{month} 月</h3>
+            <ol>
+              {entries
+                .filter(({ date }) => date.month === month)
+                .map(({ post, date }) => (
+                  <li>
+                    <time datetime={post.data.publishedAt.toISOString()}>
+                      {String(date.month).padStart(2, '0')}/{String(date.day).padStart(2, '0')}
+                    </time>
+                    <a href={postPath(post.id)}>{post.data.title}</a>
+                  </li>
+                ))}
+            </ol>
+          </section>
+        ))}
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .archive-page {
+    max-width: var(--layout-content);
+  }
+  .archive-year {
+    padding-block: var(--space-5);
+  }
+  .archive-year h2 {
+    font: 600 var(--text-2xl)/1.4 var(--mono);
+  }
+  .archive-month {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+  }
+  .archive-month h3 {
+    padding-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--muted);
+    font-weight: 400;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+  time {
+    font: var(--text-xs)/1.6 var(--mono);
+    color: var(--muted);
+  }
+  li a {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-size);
+    padding-block: var(--space-3);
+    overflow-wrap: anywhere;
+  }
+  li a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  @media (max-width: 40rem) {
+    .archive-month {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+  }
+</style>

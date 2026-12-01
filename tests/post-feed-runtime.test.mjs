@@ -116,10 +116,10 @@ function harness(mode = 'grid', { reduced = false, count = 3 } = {}) {
     },
   };
 }
-test('CSS grid and list use a finite entrance frame without observing or writing layout geometry', () => {
+test('initial CSS layout does not animate; explicit mode changes avoid layout observers or geometry writes', () => {
   const app = harness();
   assert.equal(app.observers.length, 0);
-  assert.equal(app.frames, 1);
+  assert.equal(app.frames, 0);
   app.flush();
   assert.equal(app.frames, 0);
   app.mode('list');
@@ -132,16 +132,18 @@ test('CSS grid and list use a finite entrance frame without observing or writing
 
 test('entrance is bounded and reduced motion cancels current and future decorative work', () => {
   const app = harness('grid', { count: 10 });
+  assert.equal(app.animations.length, 0);
+  app.mode('list');
   app.flush();
   assert.equal(app.animations.length, 6);
   assert(
     app.animations.every(
-      (animation) => animation.options.duration + animation.options.delay <= 360,
+      (animation) => animation.options.duration + animation.options.delay <= 240,
     ),
   );
   app.reduce(true);
   assert(app.animations.every((animation) => animation.canceled));
-  app.mode('list');
+  app.mode('grid');
   app.flush();
   assert.equal(app.animations.length, 6);
   const quiet = harness('grid', { reduced: true });

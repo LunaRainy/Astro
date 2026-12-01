@@ -39,7 +39,8 @@ function initSearch() {
     const options = { signal: controller.signal };
     function activate(link: HTMLAnchorElement) {
       for (const item of results.querySelectorAll<HTMLAnchorElement>('a'))
-        item.dataset.active = String(item === link);
+        if (item.dataset.active !== String(item === link))
+          item.dataset.active = String(item === link);
     }
     function focusResult(link: HTMLAnchorElement) {
       activate(link);
@@ -60,6 +61,15 @@ function initSearch() {
         if (delta) results.scrollBy({ top: delta, behavior });
       } else link.scrollIntoView?.({ block: 'nearest', behavior });
     }
+    results.addEventListener(
+      'pointermove',
+      (event) => {
+        if (!(event.target instanceof Element)) return;
+        const link = event.target.closest<HTMLAnchorElement>('a');
+        if (link && results.contains(link)) activate(link);
+      },
+      options,
+    );
     results.addEventListener(
       'focusin',
       (event) => {
@@ -293,12 +303,18 @@ function initSearch() {
         const links = [...results.querySelectorAll<HTMLAnchorElement>('a')];
         if (compact && event.target === input && event.key === 'Enter' && links[0]) {
           event.preventDefault();
-          links[0].click();
+          (links.find((link) => link.dataset.active === 'true') || links[0]).click();
           return;
         }
         if (event.target === input && event.key === 'ArrowDown' && links[0]) {
           event.preventDefault();
-          focusResult(links[0]);
+          const selected = links.findIndex((link) => link.dataset.active === 'true');
+          focusResult(links[Math.min(selected + 1, links.length - 1)]);
+        }
+        if (event.target === input && event.key === 'ArrowUp' && links[0]) {
+          event.preventDefault();
+          const selected = links.findIndex((link) => link.dataset.active === 'true');
+          focusResult(links[selected < 0 ? links.length - 1 : Math.max(0, selected - 1)]);
         }
         const at = links.indexOf(event.target as HTMLAnchorElement);
         if (at < 0) return;
@@ -334,7 +350,15 @@ function quickDialog() {
 }
 let modal: ReturnType<typeof createDialogController> | undefined;
 function openSearch(trigger?: HTMLElement | null) {
-  return modal?.open(trigger);
+  const active = document.activeElement;
+  const source =
+    trigger ||
+    (active instanceof HTMLElement &&
+    active !== document.body &&
+    active !== document.documentElement
+      ? active
+      : document.querySelector<HTMLElement>('[data-search-open]'));
+  return modal?.open(source);
 }
 // Intercept before ClientRouter starts a navigation for the fallback search link.
 document.addEventListener(
@@ -357,6 +381,13 @@ document.addEventListener(
 );
 document.addEventListener('keydown', (event) => {
   if (event.isComposing || event.altKey) return;
+  // Search inputs consume Escape to clear their value before native dialog
+  // cancellation. The site's shortcut closes in one press, preserving focus.
+  if (event.key === 'Escape' && quickDialog()?.open) {
+    event.preventDefault();
+    modal?.close();
+    return;
+  }
   const editable =
     event.target instanceof Element &&
     event.target.closest('input,textarea,select,[contenteditable]');

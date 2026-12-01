@@ -92,6 +92,11 @@ for (const file of pages) {
   assert.equal(players.length, 1, `Expected one persistent player: ${file}`);
   assert.match(
     players[0][0],
+    /\bclass="player-root is-minimized"/,
+    `The initial HTML must match the compact player default: ${file}`,
+  );
+  assert.match(
+    players[0][0],
     /\bdata-astro-transition-persist="shijian-player"/,
     `Player persistence missing: ${file}`,
   );
@@ -106,7 +111,15 @@ for (const file of pages) {
     `Shared column shell missing: ${file}`,
   );
   assert.equal((html.match(/\bclass="layout-sidebar sidebar-left"/g) || []).length, 1);
-  assert.equal((html.match(/\bclass="layout-sidebar sidebar-right"/g) || []).length, 1);
+  const auxiliary = html.match(
+    /<div\b[^>]*class="site-layout shell"[^>]*data-has-right="(true|false)"/,
+  );
+  assert(auxiliary, `The shell must declare whether auxiliary content exists: ${file}`);
+  assert.equal(
+    (html.match(/\bclass="layout-sidebar sidebar-right"/g) || []).length,
+    auxiliary[1] === 'true' ? 1 : 0,
+    `Only pages with auxiliary content may render a right sidebar: ${file}`,
+  );
   const displayConfig = html.match(
     /<script\b[^>]*\bdata-display-config\b[^>]*>([\s\S]*?)<\/script>/,
   );

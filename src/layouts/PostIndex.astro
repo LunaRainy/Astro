@@ -16,7 +16,7 @@ const { title, description, posts, section } = Astro.props;
 const categories = groupPostsByTaxonomy(posts, 'category');
 ---
 
-<Base title={title} description={description} section={section}>
+<Base title={title} description={description} section={section} auxiliary="index">
   <div class="post-index">
     <div class="index-heading">
       <PageHeading title={title} />
@@ -43,14 +43,11 @@ const categories = groupPostsByTaxonomy(posts, 'category');
 </Base>
 <style>
   .index-heading {
-    border: 1px solid var(--glass-edge);
-    border-radius: var(--radius-lg);
-    background: var(--glass);
-    padding: 0 var(--space-5);
+    padding: 0;
     margin-bottom: var(--space-5);
   }
   .index-heading :global(.page-heading) {
     margin-bottom: var(--space-4);
-    padding-top: var(--space-5);
+    padding-top: var(--space-2);
   }
 </style>

@@ -51,7 +51,9 @@ function mount({
   minimized,
   article = false,
   storageThrows = false,
+  deferredPlay = false,
 } = {}) {
+  const plays = [];
   class InputStub extends ElementStub {
     value = '0';
   }
@@ -61,6 +63,8 @@ function mount({
   class AudioStub extends EventTarget {
     dataset = {};
     volume = 0.55;
+    muted = false;
+    currentSrc = '';
     currentTime = 0;
     duration = NaN;
     paused = true;
@@ -81,12 +85,16 @@ function mount({
     async play() {
       this.playCalls++;
       if (this.error) throw new DOMException('Unavailable source', 'NotSupportedError');
+      if (deferredPlay) await new Promise((resolve, reject) => plays.push({ resolve, reject }));
       this.paused = false;
       this.dispatchEvent(new Event('play'));
     }
     pause() {
       this.paused = true;
       this.dispatchEvent(new Event('pause'));
+    }
+    removeAttribute(name) {
+      if (name === 'src') this.src = '';
     }
   }
   const audio = new AudioStub();
@@ -189,6 +197,8 @@ function mount({
   }
   return {
     audio,
+    root,
+    plays,
     thumb,
     full,
     getQueries: () => queries,
@@ -376,13 +386,13 @@ test('dragging previews the seek position until release, while keyboard seeking 
   assert.equal(controller.audio.currentTime, 45);
 });
 
-test('reading defaults to the capsule until a listener explicitly chooses a layout', async () => {
+test('every page defaults to the capsule until a listener explicitly expands it', async () => {
   const controller = mount({ article: true });
   assert.equal(controller.panel.hidden, true);
   assert.equal(controller.audio.loadCalls, 0);
   controller.setArticle(false);
   await controller.dispatch('astro:page-load', null);
-  assert.equal(controller.panel.hidden, false);
+  assert.equal(controller.panel.hidden, true);
   controller.setArticle(true);
   await controller.dispatch('astro:page-load', null);
   assert.equal(controller.panel.hidden, true);
@@ -390,6 +400,55 @@ test('reading defaults to the capsule until a listener explicitly chooses a layo
   await controller.dispatch('astro:page-load', null);
   assert.equal(controller.panel.hidden, false);
   assert.equal(mount({ minimized: false, article: true }).panel.hidden, false);
+});
+
+test('transport phases follow media events; a previous source cannot end or fail the new song', async () => {
+  const app = mount({ tracks: threeTracks });
+  assert.equal(app.root.dataset.playbackState, 'idle');
+  await app.toggle();
+  assert.equal(app.root.dataset.playbackState, 'playing');
+  app.audio.dispatchEvent(new Event('waiting'));
+  assert.equal(app.root.dataset.playbackState, 'loading');
+  app.audio.dispatchEvent(new Event('playing'));
+  app.audio.dispatchEvent(new Event('seeking'));
+  assert.equal(app.root.dataset.playbackState, 'seeking');
+  app.audio.dispatchEvent(new Event('seeked'));
+  assert.equal(app.root.dataset.playbackState, 'playing');
+  await app.dispatch('click', new ElementStub('[data-player-next]'));
+  app.audio.currentSrc = '/blog/music/first.mp3';
+  app.audio.ended = true;
+  app.audio.error = { code: 2 };
+  app.audio.dispatchEvent(new Event('ended'));
+  app.audio.dispatchEvent(new Event('error'));
+  assert.equal(app.audio.src, '/blog/music/second.mp3');
+  assert.equal(app.root.dataset.playbackState, 'playing');
+  assert.equal(app.feedback.textContent, '');
+});
+
+test('an obsolete play rejection cannot cancel or replace the selected request', async () => {
+  const app = mount({ tracks: threeTracks, deferredPlay: true });
+  await app.toggle();
+  assert.equal(app.root.dataset.playbackState, 'loading');
+  await app.dispatch('click', new ElementStub('[data-player-next]'));
+  app.plays[0].reject(new Error('Old request'));
+  await settle();
+  assert.equal(app.root.dataset.playbackState, 'loading');
+  assert.equal(app.feedback.textContent, '');
+  app.plays[1].resolve();
+  await settle();
+  assert.equal(app.root.dataset.playbackState, 'playing');
+  assert.equal(app.audio.src, '/blog/music/second.mp3');
+});
+
+test('mute toggles preserve volume and survive navigation', async () => {
+  const app = mount({ preference: { volume: 0.42, muted: true } });
+  assert.equal(app.audio.muted, true);
+  await app.dispatch('click', new ElementStub('[data-player-mute]'));
+  assert.equal(app.audio.muted, false);
+  assert.equal(app.audio.volume, 0.42);
+  assert.equal(app.saved().muted, false);
+  await app.dispatch('astro:page-load', null);
+  assert.equal(app.audio.volume, 0.42);
 });
 
 test('small and large covers follow track changes and support cover-only entries', async () => {

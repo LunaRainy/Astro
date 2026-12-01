@@ -19,7 +19,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: var(--text-base)/var(--leading-body) var(--sans);
+  font: var(--weight-body) var(--text-base)/var(--leading-body) var(--sans);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -68,7 +68,7 @@ p {
 h1,
 h2,
 h3 {
-  font-weight: 600;
+  font-weight: var(--weight-heading);
   line-height: var(--leading-title);
 }
 ::selection {
@@ -118,7 +118,7 @@ aside {
   position: fixed;
   left: var(--space-4);
   top: -100px;
-  z-index: 200;
+  z-index: var(--z-skip);
   padding: var(--space-3) var(--space-5);
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -348,10 +348,7 @@ main:focus {
   content: none;
 }
 .project-card-top .project-status {
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-control);
-  border: 1px solid var(--line);
-  background: var(--soft);
+  padding-block: var(--space-1);
 }
 .project-card-cta {
   display: inline-flex;
@@ -369,10 +366,8 @@ main:focus {
   margin-top: var(--space-4);
 }
 .stack span {
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--soft);
-  color: var(--body);
+  padding: 0;
+  color: var(--muted);
   font-size: var(--text-xs);
   overflow-wrap: anywhere;
 }
@@ -454,7 +449,7 @@ main:focus {
     height: calc(var(--player-clearance) - 16px);
     background: var(--bg);
     border-top: 1px solid var(--line);
-    z-index: 50;
+    z-index: var(--z-dock);
     pointer-events: none;
   }
   :root:has(.player-root:not([hidden])) {
@@ -501,12 +496,6 @@ time,
 time,
 .read-time {
   font-family: var(--mono);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .project-card:hover {
-    translate: 0 -2px;
-    box-shadow: var(--shadow-hover);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

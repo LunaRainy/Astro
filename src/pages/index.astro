@@ -1,14 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostFeed from '../components/PostFeed.astro';
+import PostCard from '../components/PostCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../config/site';
 import { withBase, formatDate } from '../lib/paths';
 import { publishedPosts } from '../lib/content';
+import { selectHomePosts } from '../lib/post-query';
 import { getCollection } from 'astro:content';
 import '../styles/home.css';
 const posts = await publishedPosts();
+const { selected, recent } = selectHomePosts(posts);
 const allProjects = await getCollection('projects');
 const projects = allProjects.filter((project) => project.data.featured);
 const areas = [
@@ -70,17 +73,56 @@ const latest = posts.length
           )}
         </div>
       </div>
+      <p class="library-intro">嵌入式、Linux 与项目手记，也收录音乐和口琴谱。</p>
       <a
         class="library-search"
         href={withBase('search/')}
         data-search-open
-        aria-label="检索文章与项目"
+        aria-label="检索标题、标签、正文"
+        aria-keyshortcuts="Control+k Meta+k"
       >
         <Icon name="search" size={18} />
         <span>检索标题、标签、正文</span>
-        <kbd data-search-shortcut>Ctrl K</kbd>
+        <kbd data-search-shortcut aria-hidden="true">
+          Ctrl K
+        </kbd>
       </a>
     </header>
+    {selected.length > 0 && (
+      <section class="home-selected" aria-labelledby="selected-heading" data-home-selected>
+        <h2 id="selected-heading">选读</h2>
+        <div class="selected-posts">
+          {selected.map((post) => (
+            <PostCard post={post} heading="h3" />
+          ))}
+        </div>
+      </section>
+    )}
+    <section id="latest" aria-labelledby="latest-heading">
+      <PostFeed posts={recent} heading="h3" dateMode="updated">
+        <h2 id="latest-heading" slot="heading">
+          最近更新
+        </h2>
+        <a class="text-link" href={withBase('archive/')} slot="actions">
+          归档
+        </a>
+      </PostFeed>
+    </section>
+    {projects.length > 0 && (
+      <section class="journal-projects" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <h2 id="projects-heading">项目档案</h2>
+          <a class="text-link" href={withBase('projects/')}>
+            所有项目
+          </a>
+        </div>
+        <div class="project-grid">
+          {projects.map((project, index) => (
+            <ProjectCard project={project} index={index} />
+          ))}
+        </div>
+      </section>
+    )}
     <nav class="library-areas" aria-label="资料分类">
       {areas
         .filter((area) => area.count !== 0)
@@ -93,28 +135,5 @@ const latest = posts.length
           </a>
         ))}
     </nav>
-    <section id="latest" aria-labelledby="latest-heading">
-      <PostFeed posts={posts} heading="h3">
-        <h2 id="latest-heading" slot="heading">
-          文档索引
-        </h2>
-        <a class="text-link" href={withBase('archive/')} slot="actions">
-          归档
-        </a>
-      </PostFeed>
-    </section>
-    <section class="journal-projects" aria-labelledby="projects-heading">
-      <div class="section-heading">
-        <h2 id="projects-heading">项目档案</h2>
-        <a class="text-link" href={withBase('projects/')}>
-          所有项目
-        </a>
-      </div>
-      <div class="project-grid">
-        {projects.map((project, index) => (
-          <ProjectCard project={project} index={index} />
-        ))}
-      </div>
-    </section>
   </div>
 </Base>

@@ -2,6 +2,7 @@
 :root {
   --bg: #f3f7f8;
   --paper: #fcfefd;
+  --floating: var(--paper);
   --text: #20333b;
   --body: #42575f;
   --muted: #5d7078;
@@ -12,6 +13,8 @@
   --ribbon: #b65c66;
   --sand: #f3e8e3;
   --focus: var(--accent);
+  --hover: var(--soft);
+  --danger: #983b49;
   --selection: hsl(var(--theme-hue, 205) 30% 84%);
   --selection-text: #20333b;
   --sans: var(
@@ -49,7 +52,10 @@
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
-  --text-display: clamp(2.25rem, 4vw, 2.875rem);
+  --text-display: clamp(1.875rem, 3vw, 2.25rem);
+  --weight-body: 400;
+  --weight-medium: 500;
+  --weight-heading: 650;
   --leading-body: 1.75;
   --leading-title: 1.35;
   --leading-reading: 1.78;
@@ -60,8 +66,8 @@
   --radius: var(--radius-lg);
   --control-size: 2.75rem;
   --duration-fast: 140ms;
-  --duration-normal: 260ms;
-  --duration-settle: 340ms;
+  --duration-normal: 200ms;
+  --duration-settle: 240ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-press: cubic-bezier(0.2, 0.7, 0.3, 1);
   --shadow-float: 0 12px 36px #233b4917;
@@ -75,6 +81,14 @@
   --music-tint: #e8f1f5;
   --scene-veil: #e8f1f44d;
   --scene-darken: transparent;
+  --z-toc: 10;
+  --z-menu: 25;
+  --z-header: 40;
+  --z-dock: 50;
+  --z-companion: 55;
+  --z-player: 60;
+  --z-progress: 100;
+  --z-skip: 200;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
@@ -86,6 +100,7 @@
   --line: #344650;
   --accent: hsl(var(--theme-hue, 205) 48% 74%);
   --accent-contrast: #142832;
+  --danger: #eba2ae;
   --soft: hsl(var(--theme-hue, 205) 18% 23%);
   --sand: #403838;
   --selection: hsl(var(--theme-hue, 205) 24% 35%);

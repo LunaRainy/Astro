@@ -2,6 +2,8 @@ import { withBase } from '../lib/paths';
 import {
   type Track,
   type PlayMode,
+  type PlaybackPhase,
+  matchesMediaSource,
   parsePreference,
   nextIndex,
   playModes,
@@ -36,17 +38,17 @@ if (root && audio && playlist.length) {
   // This element and its controller persist across every Astro document swap.
   audio.dataset.instance = crypto.randomUUID?.() || String(Date.now());
   audio.volume = preference.volume;
+  audio.muted = preference.muted;
   let index = Math.max(
     0,
     playlist.findIndex((track) => track.id === preference.id),
   );
   let mode: PlayMode = preference.mode;
   let loadedId = '';
-  let pending = false;
+  let phase: PlaybackPhase = 'idle';
   let generation = 0;
   let expanded = false;
-  const pageMinimized = () =>
-    minimizedPreference ?? Boolean(document.querySelector('[data-reading-article]'));
+  const pageMinimized = () => minimizedPreference ?? true;
   let minimized = pageMinimized();
   let seekPreview: number | null = null;
   let feedback = '';
@@ -61,6 +63,9 @@ if (root && audio && playlist.length) {
   const each = <T extends Element = HTMLElement>(selector: string, fn: (el: T) => void) =>
     document.querySelectorAll<T>(selector).forEach(fn);
   const current = () => playlist[index]!;
+  const currentResource = () =>
+    loadedId === current().id &&
+    matchesMediaSource(audio.currentSrc || audio.src, withBase(current().src));
 
   function announce(text: string) {
     each('[data-player-announcement]', (el) => {
@@ -92,6 +97,7 @@ if (root && audio && playlist.length) {
           id: current().id,
           position: audio!.ended ? 0 : position,
           volume: audio!.volume,
+          muted: audio!.muted,
           mode,
         }),
       );
@@ -142,7 +148,9 @@ if (root && audio && playlist.length) {
   }
   function render() {
     const track = current();
-    const playing = !audio!.paused && !pending;
+    const pending = phase === 'loading';
+    const playing = !audio!.paused && (phase === 'playing' || phase === 'seeking');
+    root!.dataset.playbackState = phase;
     root!.classList.toggle('is-playing', playing);
     root!.classList.toggle('is-expanded', expanded);
     root!.classList.toggle('is-minimized', minimized);
@@ -158,7 +166,7 @@ if (root && audio && playlist.length) {
       el.hidden = !feedback;
     });
     each('[data-capsule-description]', (el) => {
-      el.textContent = `${track.title}，${playing ? '正在播放' : '已暂停'}${feedback ? `。${feedback}` : ''}`;
+      el.textContent = `${track.title}，${phase === 'loading' ? '加载中' : phase === 'error' ? '播放失败' : playing ? '正在播放' : '已暂停'}${feedback ? `。${feedback}` : ''}`;
     });
     each('[data-player-restore]', (el) => {
       el.setAttribute(
@@ -191,6 +199,16 @@ if (root && audio && playlist.length) {
     each<HTMLInputElement>('[data-player-volume]', (el) => {
       el.value = String(audio!.volume);
     });
+    each('[data-player-mute]', (el) => {
+      el.setAttribute('aria-pressed', String(audio!.muted));
+      el.setAttribute('aria-label', audio!.muted ? '恢复声音' : '静音');
+    });
+    if ('mediaSession' in navigator)
+      navigator.mediaSession.playbackState = playing
+        ? 'playing'
+        : phase === 'idle'
+          ? 'none'
+          : 'paused';
     each<HTMLSelectElement>('[data-player-mode-select]', (el) => {
       el.value = mode;
     });
@@ -241,7 +259,7 @@ if (root && audio && playlist.length) {
       resume = 0;
     }
     index = selected;
-    pending = true;
+    phase = 'loading';
     status('');
     const retrying = loadedId === current().id && Boolean(audio!.error);
     if (loadedId !== current().id || retrying) {
@@ -264,6 +282,7 @@ if (root && audio && playlist.length) {
     } catch (error) {
       if (token !== generation || (error instanceof DOMException && error.name === 'AbortError'))
         return;
+      phase = 'error';
       status(
         error instanceof DOMException && error.name === 'NotAllowedError'
           ? '浏览器暂停了播放，请再按一次播放按钮。'
@@ -271,7 +290,8 @@ if (root && audio && playlist.length) {
       );
     } finally {
       if (token === generation) {
-        pending = false;
+        if (phase !== 'error')
+          phase = audio!.ended ? 'ended' : audio!.paused ? 'paused' : 'playing';
         render();
         remember();
       }
@@ -280,7 +300,7 @@ if (root && audio && playlist.length) {
   function cancelPending() {
     remember();
     generation++;
-    pending = false;
+    phase = 'paused';
     audio!.pause();
     resume = audio!.currentTime;
     loadedId = '';
@@ -289,13 +309,14 @@ if (root && audio && playlist.length) {
     render();
   }
   function toggle() {
-    if (pending) cancelPending();
+    if (phase === 'loading') cancelPending();
     else if (audio!.paused) void play();
     else audio!.pause();
   }
   function next(ended = false) {
     const next = nextIndex(index, playlist.length, mode, ended);
     if (next < 0) {
+      phase = 'ended';
       status('歌单已播完。');
       remember();
       render();
@@ -319,6 +340,11 @@ if (root && audio && playlist.length) {
     if (el.matches('[data-player-toggle]')) toggle();
     if (el.matches('[data-player-next]')) next();
     if (el.matches('[data-player-prev]')) previous();
+    if (el.matches('[data-player-mute]')) {
+      audio.muted = !audio.muted;
+      render();
+      remember();
+    }
     if (el.matches('[data-player-minimize]')) setMinimized(true);
     if (el.matches('[data-player-restore]')) setMinimized(false);
     if (el.matches('[data-mini-expand]')) {
@@ -350,10 +376,12 @@ if (root && audio && playlist.length) {
     }
     if (el.matches('[data-player-volume]')) {
       audio.volume = Number(el.value);
+      if (audio.volume > 0) audio.muted = false;
       each<HTMLInputElement>('[data-player-volume]', (input) => {
         if (input !== el) input.value = el.value;
       });
       remember();
+      render();
     }
   });
   document.addEventListener('change', (event) => {
@@ -410,20 +438,52 @@ if (root && audio && playlist.length) {
     }
   });
   audio.addEventListener('loadedmetadata', () => {
+    if (!currentResource()) return;
     if (resume > 0 && Number.isFinite(audio.duration))
       audio.currentTime = resume < audio.duration - 1 ? resume : 0;
     resume = 0;
     progress();
   });
-  audio.addEventListener('timeupdate', progress);
+  audio.addEventListener('timeupdate', () => {
+    if (currentResource()) progress();
+  });
   audio.addEventListener('play', render);
   audio.addEventListener('pause', () => {
+    if (currentResource() && phase !== 'loading' && phase !== 'error')
+      phase = audio.ended ? 'ended' : 'paused';
     render();
     remember();
   });
-  audio.addEventListener('ended', () => next(true));
+  audio.addEventListener('playing', () => {
+    if (!currentResource() || audio.paused) return;
+    phase = 'playing';
+    render();
+  });
+  audio.addEventListener('waiting', () => {
+    if (!currentResource() || audio.paused) return;
+    phase = 'loading';
+    render();
+  });
+  audio.addEventListener('seeking', () => {
+    if (!currentResource() || phase === 'loading' || phase === 'error') return;
+    phase = 'seeking';
+    render();
+  });
+  audio.addEventListener('seeked', () => {
+    if (!currentResource() || phase !== 'seeking') return;
+    phase = audio.paused ? 'paused' : 'playing';
+    render();
+  });
+  audio.addEventListener('volumechange', () => {
+    render();
+    remember();
+  });
+  audio.addEventListener('ended', () => {
+    if (currentResource() && audio.ended) next(true);
+  });
   audio.addEventListener('error', () => {
-    if (loadedId && !pending) {
+    if (currentResource() && audio.error && phase !== 'loading') {
+      phase = 'error';
       status('音频加载失败。请再次按播放重试，或检查文件与网络。');
       render();
     }

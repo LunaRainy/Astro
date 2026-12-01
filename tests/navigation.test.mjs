@@ -34,6 +34,9 @@ function harness() {
       if (selector === '.directory-panel a' && this.link) return this;
       return null;
     }
+    matches(selector) {
+      return selector === 'dialog' && this.dialog === true;
+    }
     focus() {
       document.activeElement = this;
       this.focusCalls++;
@@ -131,4 +134,16 @@ test('client navigation closes the old disclosure and the same handlers find its
   h.dispatch('click', { target: h.directory.link });
   assert.equal(h.directory.open, false);
   for (const callbacks of h.listeners.values()) assert.equal(callbacks.length, 1);
+});
+
+test('opening a native modal dismisses both nonmodal disclosures without stealing focus', () => {
+  const h = harness();
+  h.directory.open = true;
+  h.viewPicker.open = true;
+  h.outside.dialog = true;
+  h.document.activeElement = h.outside;
+  h.dispatch('beforetoggle', { newState: 'open', target: h.outside });
+  assert.equal(h.directory.open, false);
+  assert.equal(h.viewPicker.open, false);
+  assert.equal(h.document.activeElement, h.outside);
 });

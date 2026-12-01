@@ -84,9 +84,35 @@ jobs:
       - run: npm ci
       - run: npm run verify:pages -- --repo=${{ github.repository }}
 
+  browser:
+    name: Browser behavior
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_PATH: /
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e
+      - name: Keep browser failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: browser-failures
+          path: reports/browser
+          retention-days: 7
+
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [build, paths]
+    needs: [build, paths, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

@@ -36,7 +36,7 @@ npm run dev
 
 头像图片放在 `public/images/`，然后修改 `site.ts` 的 `avatar` 路径，例如 `images/my-avatar.webp`。使用自己的插图或照片时，也记得修改替代文字。
 
-当前默认是双侧栏、文章列表和纯色背景。外观按钮里可以试用网格、瀑布流、壁纸、字体和亮暗主题。访客的选择只保存在自己的浏览器；你改了站点默认值后，已经保存的访客设置仍会生效，可以用“恢复站点默认”查看新设置。
+首页默认是双侧栏、文章列表和纯色背景。文章右侧显示目录；音乐台、项目、归档等页面没有无关的文章侧栏。外观按钮里可以试用网格、瀑布流、壁纸、字体和亮暗主题。访客的选择只保存在自己的浏览器；改过站点默认值后，可以用“恢复站点默认”查看新设置。
 
 空栏目不会占用首页分类入口。项目尚未完成真机验证时，使用“待真机验证”状态；没有截图可以留空。
 
@@ -89,7 +89,9 @@ printf("hello\n");
 
 分类和标签可以自行填写。正文从 `##` 开始，页面标题会自动生成。需要组件时可加 `--mdx` 创建 MDX；普通文章用 Markdown 即可。
 
-`first-note` 是文章地址的一部分。发布后修改标题，保留文件名，就能保留原链接。修改正文时可添加 `updatedAt: 2026-12-01`，填写实际修订日期，不改原发布时间。`featured` 是保留字段，当前首页不会据此置顶。
+`first-note` 是文章地址的一部分。发布后修改标题，保留文件名，就能保留原链接。修改正文时可添加 `updatedAt: 2026-12-01`，填写实际修订日期，不改原发布时间。
+
+想把文章放进首页“选读”，添加 `featured: true`。首页最多展示两篇，按发布时间选择；下面的“最近更新”展示另外六篇，不重复选读文章。所有已发布内容仍能从归档找到。
 
 草稿不会生成页面。准备本地预览时，把 `draft` 改为 `false`，保存后访问 `/posts/first-note/`。只在本地修改不会自动发布；提交并推送后才会触发部署。填写未来日期不会延迟发布，暂不发布应保持 `draft: true`。公开仓库中的草稿源文件仍能被查看，私密记录放在仓库外。
 
@@ -150,7 +152,7 @@ git push origin main
 
 如果加了图片，在提交前也执行 `git add src/content/posts/photos/first-note/`。之后发布文章，只需添加改过的文章和图片。推送前看一遍 `git status`，确认没有带入不打算公开的文件。
 
-打开仓库 **Actions → Check, build and deploy Pages**，等待 `build`、`paths` 和 `deploy` 完成。`Formatting advice` 是格式提示；构建、测试和路径错误仍会阻止发布。工作流监听 `main`，使用其他分支时先调整 `.github/workflows/deploy.yml`。
+打开仓库 **Actions → Check, build and deploy Pages**，等待 `build`、`paths`、`Browser behavior` 和 `deploy` 完成。`Formatting advice` 是格式提示；构建、测试、浏览器行为和路径错误会阻止发布。浏览器测试失败时，可以下载该次运行的 `browser-failures` 查看截图和 trace。工作流监听 `main`，使用其他分支时先调整 `.github/workflows/deploy.yml`。
 
 部署成功后，使用 **Settings → Pages** 显示的网址访问。普通项目仓库通常位于 `https://用户名.github.io/仓库名/`；用户主页仓库 `用户名.github.io` 位于根目录。Qing Notes 当前地址是 [lunarainy.github.io/Astro](https://lunarainy.github.io/Astro/)。
 
@@ -177,9 +179,12 @@ git push origin main
 
 ## 需要继续修改时
 
+- 改页面交互后，先运行 `npx playwright install chromium`（首次），再运行 `npm run test:e2e`。它会使用生产构建并自动启动预览，报告保存在 `reports/browser/`；已有 Chrome 时也可设置 `PW_CHANNEL=chrome`。修改后先重新执行 `npm run build`。
+- 测性能时保持 `npm run preview` 运行，在另一个终端执行 `npm run measure:performance`。电脑需有 Chrome；移动端和桌面报告保存在 `reports/performance/`。分数受机器与网络影响，比较时保持测试条件一致。
 - [写作说明](docs/WRITING.md)：字段、Markdown、MDX、图片和琴谱。
 - [布局与外观](docs/LAYOUT.md)：侧栏、文章视图、字体、背景与页脚。
-- [视觉与交互实现](docs/CRAFT.md)：本轮诊断、变量、组件代码位置和验收清单。
+- [界面与交互维护](docs/INTERFACE.md)：当前布局、状态边界、测试与设计取舍。
+- [前一轮视觉记录](docs/CRAFT.md)：去除多余卡片与角色动效的诊断依据。
 - [部署与迁移](docs/DEPLOYMENT.md)：Pages、自定义域名与旧站数据恢复。
 - [终端](docs/TERMINAL.md)：浏览器内的模拟 shell 与命令边界。
 - [音乐](docs/MUSIC.md)、[亚托莉](docs/COMPANIONS.md)、[统计](docs/ANALYTICS.md)：对应功能的维护方法。

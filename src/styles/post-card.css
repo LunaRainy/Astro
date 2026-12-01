@@ -167,17 +167,3 @@
     height: 120px;
   }
 }
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :root:not([data-layout='list']) .post-card {
-    transition:
-      translate var(--duration-normal) var(--ease-out),
-      box-shadow var(--duration-normal),
-      background-color var(--duration-normal),
-      border-color var(--duration-normal);
-  }
-  :root:not([data-layout='list']) .post-card:hover {
-    translate: 0 -2px;
-    box-shadow: var(--shadow-hover);
-  }
-}

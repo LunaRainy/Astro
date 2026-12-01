@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
   selectPublishedPosts,
+  selectHomePosts,
   groupPostsByTaxonomy,
   postsWithNeighbors,
   groupPostsByYear,
@@ -18,6 +19,24 @@ const post = (
   data: { publishedAt: new Date(publishedAt), kind, category, tags, draft },
 });
 const ids = (posts) => posts.map(({ id }) => id);
+
+test('home selects published featured entries, excludes repeats and sorts recent revisions stably', () => {
+  const input = [
+    post('chosen', '2026-10-23'),
+    post('revised', '2026-10-01'),
+    post('new', '2026-10-22'),
+    post('draft', '2026-10-24', { draft: true }),
+  ];
+  input[0].data.featured = true;
+  input[1].data.updatedAt = new Date('2026-11-01');
+  input[3].data.featured = true;
+  const home = selectHomePosts(input);
+  assert.deepEqual(ids(home.selected), ['chosen']);
+  assert.deepEqual(ids(home.recent), ['revised', 'new']);
+  assert.deepEqual(ids(selectHomePosts([...input].reverse()).recent), ['revised', 'new']);
+  assert.deepEqual(selectHomePosts([]), { selected: [], recent: [] });
+  assert.deepEqual(ids(input), ['chosen', 'revised', 'new', 'draft']);
+});
 
 test('publication order is stable for same-day entries and leaves the input unchanged', () => {
   const input = Object.freeze([

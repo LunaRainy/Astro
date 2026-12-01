@@ -1,4 +1,17 @@
 export type PlayMode = 'sequence' | 'repeat-one' | 'shuffle';
+export type PlaybackPhase =
+  'idle' | 'loading' | 'playing' | 'paused' | 'seeking' | 'ended' | 'error';
+
+/** Media events can be queued after src changes; only the selected resource may update UI. */
+export function matchesMediaSource(actual: string, expected: string) {
+  if (!actual) return false;
+  try {
+    const source = new URL(actual, 'https://media.invalid/');
+    return source.href === new URL(expected, source).href;
+  } catch {
+    return false;
+  }
+}
 export interface Track {
   id: string;
   title: string;
@@ -19,6 +32,7 @@ export interface PlayerPreference {
   id: string;
   position: number;
   volume: number;
+  muted: boolean;
   mode: PlayMode;
 }
 export const playModes: PlayMode[] = ['sequence', 'repeat-one', 'shuffle'];
@@ -37,7 +51,13 @@ export function parsePreference(
   raw: string | null,
   playlist?: readonly Pick<Track, 'id'>[],
 ): PlayerPreference {
-  const fallback: PlayerPreference = { id: '', position: 0, volume: 0.55, mode: 'sequence' };
+  const fallback: PlayerPreference = {
+    id: '',
+    position: 0,
+    volume: 0.55,
+    muted: false,
+    mode: 'sequence',
+  };
   try {
     const value = JSON.parse(raw || 'null');
     if (!value || typeof value !== 'object') return fallback;
@@ -50,6 +70,7 @@ export function parsePreference(
         ? Math.max(0, Math.min(1, value.volume))
         : fallback.volume,
       mode: playModes.includes(value.mode) ? value.mode : fallback.mode,
+      muted: value.muted === true,
     };
   } catch {
     return fallback;

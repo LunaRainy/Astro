@@ -22,6 +22,7 @@ import '../styles/analytics.css';
 import '../styles/avatar.css';
 interface Props extends SeoProps {
   section?: string;
+  auxiliary?: 'index' | 'none';
 }
 const {
   title,
@@ -36,6 +37,8 @@ const readingKey = `shijian:${import.meta.env.BASE_URL}:reading-v1`;
 const appearanceKey = `shijian:${import.meta.env.BASE_URL}:appearance-v1`;
 const isPost = ogType === 'article';
 const isHome = Astro.url.pathname === withBase();
+const auxiliary = Astro.props.auxiliary ?? (isHome ? 'index' : 'none');
+const hasRightSidebar = auxiliary === 'index' || Astro.slots.has('sidebar-right');
 const fontCss = presentation.fonts
   .filter((font) => font.source)
   .map(
@@ -47,7 +50,7 @@ const pageMotion = {
   old: { name: 'page-leave', duration: '0ms', easing: 'ease-out', fillMode: 'both' },
   new: {
     name: 'page-enter',
-    duration: '240ms',
+    duration: '120ms',
     easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
     fillMode: 'both',
   },
@@ -114,6 +117,7 @@ const pageMotion = {
     <div
       class="site-layout shell"
       data-page-kind={isPost ? 'post' : 'page'}
+      data-has-right={String(hasRightSidebar)}
       data-tablet-sidebar={presentation.sidebar.tablet}
     >
       <aside class="layout-sidebar sidebar-left" aria-label="个人资料与小站导航">
@@ -130,16 +134,18 @@ const pageMotion = {
       >
         <slot />
       </main>
-      <aside
-        class="layout-sidebar sidebar-right"
-        aria-label={isPost ? '文章目录与辅助信息' : '分类与最近更新'}
-      >
-        <div class="sidebar-stack">
-          <slot name="sidebar-right">
-            <Sidebar side="right" />
-          </slot>
-        </div>
-      </aside>
+      {hasRightSidebar && (
+        <aside
+          class="layout-sidebar sidebar-right"
+          aria-label={isPost ? '文章目录与辅助信息' : '分类与最近更新'}
+        >
+          <div class="sidebar-stack">
+            <slot name="sidebar-right">
+              <Sidebar side="right" />
+            </slot>
+          </div>
+        </aside>
+      )}
     </div>
     <Footer />
     <Player />

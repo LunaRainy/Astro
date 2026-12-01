@@ -64,6 +64,15 @@ const scores = await publishedScores();
           </div>
           <div class="full-options">
             <PlayerMode id="room-play-mode" describedBy="room-mode-hint" />
+            <button
+              class="icon-button"
+              type="button"
+              data-player-mute
+              aria-label="静音"
+              aria-pressed="false"
+            >
+              <Icon name="volume" size={16} />
+            </button>
             <label>
               <Icon name="volume" size={15} />
               音量
