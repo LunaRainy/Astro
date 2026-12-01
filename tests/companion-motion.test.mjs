@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import { createContext, runInContext } from 'node:vm';
-import { advanceTap, reactionFor } from '../src/lib/companion-reactions.ts';
+import { advanceTap, reactionFor, placementReaction } from '../src/lib/companion-reactions.ts';
 
 const source = stripTypeScriptTypes(
   await readFile(new URL('../src/scripts/companion-motion.ts', import.meta.url), 'utf8'),
@@ -61,8 +61,8 @@ test('ATRI has varied, finite responses and a personal petting line', () => {
     assert(pet.line?.length > 0);
     for (let i = 0; i < 15; i++) {
       const plan = reactionFor(id, i, 'tap', i + 1);
-      assert(plan.duration <= 1200 && plan.duration > 0);
-      assert(plan.particles <= 12 && plan.frames.length >= 2);
+      assert(plan.duration <= 460 && plan.duration > 0);
+      assert(plan.particles <= 3 && plan.frames.length >= 2);
       assert(plan.frames.every((frame) => typeof frame.transform === 'string'));
     }
   }
@@ -86,7 +86,7 @@ test('new clicks replace the previous animation batch, and stale completion cann
   await settle();
   assert(first.every((x) => x.result.canceled));
   assert.equal(app.root.dataset.reaction, 'cheer');
-  assert.equal(app.effects.children.length, 6);
+  assert.equal(app.effects.children.length, reactionFor('atri', 1).particles);
   const second = app.batches.slice(first.length);
   assert(second.every((x) => Number.isFinite(x.options.duration) && !x.options.iterations));
   for (const animation of second) animation.result.finish();
@@ -99,11 +99,27 @@ test('quiet/reduced-motion fallback creates no effects, and interruption cancels
   assert.equal(app.motion.play(reactionFor('atri', 0, 'pet'), false), false);
   assert.equal(app.batches.length, 0);
   app.motion.play(reactionFor('atri', 0, 'tap', 3), true);
-  assert.equal(app.effects.children.length, 12);
+  assert.equal(app.effects.children.length, reactionFor('atri', 0, 'tap', 3).particles);
   app.motion.stop();
   await settle();
   assert(app.batches.every((x) => x.result.canceled));
   assert.equal(app.effects.children.length, 0);
   assert.equal(app.root.dataset.reaction, undefined);
   assert.equal(mount(false).motion.play(reactionFor('atri', 0), true), false);
+});
+
+test('release and reset use the same cancellable, quiet-aware motion lifecycle', async () => {
+  const app = mount();
+  assert.equal(app.motion.play(placementReaction('reset'), false), false);
+  assert.equal(app.batches.length, 0);
+  app.motion.play(placementReaction('release'), true);
+  const first = app.batches.slice();
+  app.motion.play(placementReaction('reset'), true);
+  await settle();
+  assert(first.every((x) => x.result.canceled));
+  assert.equal(app.root.dataset.reaction, 'reset');
+  assert.equal(app.effects.children.length, 0);
+  app.motion.stop();
+  await settle();
+  assert.equal(app.root.dataset.reaction, undefined);
 });

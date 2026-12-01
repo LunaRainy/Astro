@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import PostCard from './PostCard.astro';
 import { presentation } from '../config/presentation';
+import Icon from './Icon.astro';
 interface Props {
   posts: CollectionEntry<'posts'>[];
   heading?: 'h2' | 'h3';
@@ -12,33 +13,42 @@ const { posts, heading = 'h2' } = Astro.props;
 <div class="feed-toolbar">
   <div class="feed-summary">
     <slot name="heading" />
-    <span class="count">{posts.length} 篇文档</span>
+    <span class="count">{posts.length} 篇</span>
   </div>
   <div class="feed-actions">
     <slot name="actions" />
-    <div class="layout-options" role="group" aria-label="文章布局" data-layout-controls hidden>
-      <button
-        type="button"
-        data-layout-choice="list"
-        aria-pressed={(presentation.posts.defaultMode as string) === 'list'}
-      >
-        列表
-      </button>
-      <button
-        type="button"
-        data-layout-choice="grid"
-        aria-pressed={(presentation.posts.defaultMode as string) === 'grid'}
-      >
-        网格
-      </button>
-      <button
-        type="button"
-        data-layout-choice="masonry"
-        aria-pressed={(presentation.posts.defaultMode as string) === 'masonry'}
-      >
-        瀑布流
-      </button>
-    </div>
+    <details class="feed-view-picker" data-layout-picker>
+      <summary>
+        视图 <span data-layout-label>列表</span>
+        <Icon name="chevron" size={14} />
+      </summary>
+      <div class="layout-options" role="group" aria-label="文章布局" data-layout-controls hidden>
+        <button
+          type="button"
+          data-layout-choice="list"
+          aria-label="列表视图"
+          aria-pressed={(presentation.posts.defaultMode as string) === 'list'}
+        >
+          列表
+        </button>
+        <button
+          type="button"
+          data-layout-choice="grid"
+          aria-label="网格视图"
+          aria-pressed={(presentation.posts.defaultMode as string) === 'grid'}
+        >
+          网格
+        </button>
+        <button
+          type="button"
+          data-layout-choice="masonry"
+          aria-label="瀑布流视图"
+          aria-pressed={(presentation.posts.defaultMode as string) === 'masonry'}
+        >
+          瀑布流
+        </button>
+      </div>
+    </details>
   </div>
 </div>
 <div

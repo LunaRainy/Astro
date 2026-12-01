@@ -1,5 +1,10 @@
 import { createDialogController } from '../lib/dialog';
-import { advanceTap, reactionFor, type TapMemory } from '../lib/companion-reactions';
+import {
+  advanceTap,
+  reactionFor,
+  placementReaction,
+  type TapMemory,
+} from '../lib/companion-reactions';
 import { createCompanionMotion } from './companion-motion';
 import {
   parseCompanions,
@@ -23,7 +28,10 @@ if (element && catalog.length) {
   } catch {
     /* Optional persistence. */
   }
-  const state = parseCompanionPreference(stored, catalog, matchMedia('(max-width: 40rem)').matches);
+  const narrow = matchMedia('(max-width: 40rem)');
+  const state = parseCompanionPreference(stored, catalog, narrow.matches);
+  let expandedOnNarrow = false;
+  let placementAnimation: Animation | undefined;
   const full = root.querySelector<HTMLElement>('[data-companion-full]')!;
   const pocket = root.querySelector<HTMLButtonElement>('[data-companion-expand]')!;
   const avatar = root.querySelector<HTMLButtonElement>('[data-companion-greet]')!;
@@ -104,18 +112,31 @@ if (element && catalog.length) {
     if (!frame && !drag) frame = requestAnimationFrame(() => position());
   }
   function resetPosition() {
+    placementAnimation?.cancel();
+    const from = { ...current };
     state.position = null;
     save();
     position();
+    picker.close();
+    if (!state.quiet && !reducedMotion.matches && typeof root.animate === 'function')
+      placementAnimation = root.animate(
+        [
+          { transform: `translate(${from.x - current.x}px, ${from.y - current.y}px)` },
+          { transform: 'translate(0,0)' },
+        ],
+        { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' },
+      );
+    respondToPlacement('reset');
   }
   function render() {
     const item = catalog.find((entry) => entry.id === state.id)!;
     root.hidden = state.hidden;
     root.dataset.quiet = String(state.quiet);
-    root.dataset.compact = String(state.compact);
-    full.hidden = state.compact;
-    full.inert = state.compact;
-    pocket.hidden = !state.compact;
+    const compact = state.compact || (narrow.matches && !expandedOnNarrow);
+    root.dataset.compact = String(compact);
+    full.hidden = compact;
+    full.inert = compact;
+    pocket.hidden = !compact;
     avatar.setAttribute('aria-label', `和${item.name}互动`);
     root.querySelector('[data-companion-pet]')?.setAttribute('aria-label', `摸摸${item.name}的头`);
     pocket.setAttribute('aria-label', `展开小伙伴：${item.name}`);
@@ -140,6 +161,14 @@ if (element && catalog.length) {
     bubble.hidden = false;
     motion.play(plan, !state.quiet && !reducedMotion.matches && !document.hidden);
     messageTimer = window.setTimeout(dismissMessage, 4500);
+  }
+  function respondToPlacement(kind: 'release' | 'reset') {
+    dismissMessage();
+    const plan = placementReaction(kind);
+    bubble.textContent = plan.line || '';
+    bubble.hidden = false;
+    motion.play(plan, !state.quiet && !reducedMotion.matches && !document.hidden);
+    messageTimer = window.setTimeout(dismissMessage, 3200);
   }
   document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
@@ -167,6 +196,7 @@ if (element && catalog.length) {
       render();
       pocket.focus({ preventScroll: true });
     } else if (button === pocket) {
+      expandedOnNarrow = true;
       state.compact = false;
       save();
       render();
@@ -192,6 +222,7 @@ if (element && catalog.length) {
   avatar.addEventListener('pointerdown', (event) => {
     if (!event.isPrimary || event.button !== 0) return;
     suppressClick = false;
+    placementAnimation?.cancel();
     drag = {
       id: event.pointerId,
       start: { x: event.clientX, y: event.clientY },
@@ -218,24 +249,34 @@ if (element && catalog.length) {
     root.classList.add('is-dragging');
     position({ x: drag.origin.x + dx, y: drag.origin.y + dy });
   });
-  function endDrag() {
+  function endDrag(event?: PointerEvent) {
     if (!drag) return;
     clearTimeout(holdTimer);
     suppressClick = drag.moved || drag.held;
-    if (drag.moved) {
+    const moved = drag.moved;
+    if (moved) {
       state.position = normalizePosition(current, size(), viewport());
       save();
     }
     drag = null;
     root.classList.remove('is-dragging');
     schedulePosition();
+    if (moved && event?.type === 'pointerup') respondToPlacement('release');
   }
   avatar.addEventListener('pointerup', endDrag);
   avatar.addEventListener('pointercancel', endDrag);
   avatar.addEventListener('lostpointercapture', endDrag);
   avatar.addEventListener('contextmenu', (event) => event.preventDefault());
   reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches) motion.stop();
+    if (reducedMotion.matches) {
+      motion.stop();
+      placementAnimation?.cancel();
+    }
+  });
+  narrow.addEventListener('change', () => {
+    expandedOnNarrow = false;
+    dismissMessage();
+    render();
   });
   avatar.addEventListener('keydown', (event) => {
     if (event.key === 'Home') {
@@ -266,11 +307,14 @@ if (element && catalog.length) {
   document.addEventListener('visibilitychange', () => {
     root.classList.toggle('is-away', document.hidden);
     if (document.hidden) dismissMessage();
+    if (document.hidden) placementAnimation?.cancel();
   });
   document.addEventListener('astro:before-swap', () => {
     taps = null;
     dismissMessage();
     endDrag();
+    placementAnimation?.cancel();
+    expandedOnNarrow = false;
     picker.close(false);
   });
   document.addEventListener('astro:page-load', render);

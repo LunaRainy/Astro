@@ -115,6 +115,11 @@ function initReading() {
     heading.append(anchor);
   });
   const headings = [...body.querySelectorAll<HTMLHeadingElement>('h2,h3')];
+  // Match native anchor landing so a jump below the sticky TOC selects its chapter.
+  const anchorOffset =
+    (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
+    (headings[0] ? parseFloat(getComputedStyle(headings[0]).scrollMarginTop) || 0 : 0) +
+    2;
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
   const current = article.querySelector<HTMLElement>('[data-current-heading]');
   let activeHeading: HTMLHeadingElement | undefined;
@@ -132,7 +137,7 @@ function initReading() {
       bar.style.transform = `scaleX(${percent})`;
       let active = headings[0];
       for (const heading of headings) {
-        if (heading.getBoundingClientRect().top <= 110) active = heading;
+        if (heading.getBoundingClientRect().top <= anchorOffset) active = heading;
         else break;
       }
       if (active !== activeHeading) {

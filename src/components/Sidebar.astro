@@ -13,6 +13,11 @@ const { side } = Astro.props;
 const posts = await publishedPosts();
 const categories = groupPostsByTaxonomy(posts, 'category');
 const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length - a.posts.length);
+const recentlyUpdated = [...posts].sort(
+  (a, b) =>
+    (b.data.updatedAt || b.data.publishedAt).getTime() -
+    (a.data.updatedAt || a.data.publishedAt).getTime(),
+);
 ---
 
 {side === 'left' ? (
@@ -37,16 +42,10 @@ const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length -
       </div>
       <div class="profile-counts">
         <a href={withBase('archive/')}>
-          <strong>{posts.length}</strong>篇文档
+          <strong>{posts.length}</strong> 篇
         </a>
-        <a href={withBase('projects/')}>
-          <Icon name="code" size={20} />
-          项目
-        </a>
-        <a href={withBase('music/')}>
-          <Icon name="music" size={20} />
-          音乐台
-        </a>
+        <a href={withBase('projects/')}>项目</a>
+        <a href={withBase('music/')}>音乐台</a>
       </div>
       <nav class="profile-socials" aria-label="社交链接">
         {site.social.map((link) => (
@@ -107,11 +106,11 @@ const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length -
     </section>
     <section class="sidebar-card recent-widget">
       <h2>最近更新</h2>
-      {posts.slice(0, 4).map((post) => (
+      {recentlyUpdated.slice(0, 3).map((post) => (
         <a href={postPath(post.id)}>
           <span>{post.data.title}</span>
-          <time datetime={post.data.publishedAt.toISOString()}>
-            {formatDate(post.data.publishedAt)}
+          <time datetime={(post.data.updatedAt || post.data.publishedAt).toISOString()}>
+            {formatDate(post.data.updatedAt || post.data.publishedAt)}
           </time>
         </a>
       ))}

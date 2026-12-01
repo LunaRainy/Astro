@@ -17,6 +17,45 @@ function mountFeeds() {
     frame = 0;
   let observer: ResizeObserver | null = null;
   let observing = false;
+  let previousMode = '';
+  let motionFrame = 0;
+  let animations: Animation[] = [];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function stopMotion() {
+    cancelAnimationFrame(motionFrame);
+    motionFrame = 0;
+    animations.forEach((animation) => animation.cancel());
+    animations = [];
+  }
+  function reveal() {
+    stopMotion();
+    if (!active || reducedMotion.matches) return;
+    // Only the first visible group moves. Content below the fold stays present;
+    // a long index never accumulates an ever-growing entrance delay.
+    for (const feed of feeds) {
+      cards
+        .get(feed)!
+        .filter((card) => card.getBoundingClientRect().top < innerHeight)
+        .slice(0, 6)
+        .forEach((card, index) => {
+          if (typeof card.animate !== 'function') return;
+          animations.push(
+            card.animate(
+              [
+                { opacity: 0.35, transform: 'translateY(4px)' },
+                { opacity: 1, transform: 'translateY(0)' },
+              ],
+              {
+                duration: 200,
+                delay: index * 28,
+                easing: 'cubic-bezier(.22,1,.36,1)',
+                fill: 'backwards',
+              },
+            ),
+          );
+        });
+    }
+  }
   function reset() {
     for (const feed of feeds) {
       if (!feed.dataset.masonryReady) continue;
@@ -57,6 +96,9 @@ function mountFeeds() {
     if (active && !frame) frame = requestAnimationFrame(layout);
   }
   function configure() {
+    const mode = document.documentElement.dataset.layout || 'list';
+    const changed = previousMode !== mode;
+    previousMode = mode;
     if (document.documentElement.dataset.layout === 'masonry') {
       if (!observing) {
         observing = true;
@@ -78,7 +120,14 @@ function mountFeeds() {
       frame = 0;
       reset();
     }
+    if (changed) {
+      stopMotion();
+      // This follows the scheduled masonry measurement, so animation never
+      // competes with a position/height measurement.
+      if (!reducedMotion.matches) motionFrame = requestAnimationFrame(reveal);
+    }
   }
+  reducedMotion.addEventListener('change', stopMotion);
   document.addEventListener('shijian:display-change', configure);
   document.fonts?.ready.then(() => {
     if (active && observing) schedule();
@@ -88,6 +137,8 @@ function mountFeeds() {
     active = false;
     observer?.disconnect();
     cancelAnimationFrame(frame);
+    stopMotion();
+    reducedMotion.removeEventListener('change', stopMotion);
     window.removeEventListener('resize', schedule);
     document.removeEventListener('shijian:display-change', configure);
   };

@@ -6,31 +6,41 @@ body {
   --glass: var(--paper);
   --glass-edge: var(--line);
 }
+
 .site-scene {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse at 14% 8%, #d7eefd, transparent 55%),
-    radial-gradient(ellipse at 85% 40%, #e8edf9, transparent 60%), #edf7ff;
+  background: var(--bg);
+  transition: background-color var(--duration-normal);
+}
+.scene-picture {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-size: cover;
+  background-position: 50% 45%;
+  transition: opacity var(--duration-normal) var(--ease-out);
 }
 .site-scene::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(var(--scene-veil), var(--scene-veil)), var(--scene-darken);
+  background: var(--scene-veil);
+  transition: background-color var(--duration-normal);
 }
-:root[data-scene='paper'] .site-scene {
-  background: var(--bg);
+:root:is([data-wallpaper='solid'], [data-wallpaper='banner']) .site-scene::after {
+  background: transparent;
 }
 :root[data-scene='paper'] .site-scene::after {
-  background: none;
+  background: transparent;
+}
+:root[data-scene='mist'] .site-scene {
+  background: #dbe7ec;
 }
 :root[data-theme='dark'][data-scene='mist'] .site-scene {
-  background:
-    radial-gradient(ellipse at 0 0, #244d75, transparent 65%),
-    radial-gradient(ellipse at 100% 80%, #293b60, transparent 65%), #10243b;
+  background: #20343f;
 }
 .glass-card {
   border: 1px solid var(--glass-edge);
@@ -88,7 +98,7 @@ body {
   min-height: 44px;
   gap: var(--space-2);
   padding-inline: var(--space-3);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--radius-control);
   cursor: pointer;
   list-style: none;
@@ -233,7 +243,7 @@ body {
 main > .shell:not(.home-dashboard):not(.article-layout) {
   margin-top: var(--space-5);
   padding: 0 var(--space-6) var(--space-6);
-  border: 1px solid var(--glass-edge);
+  border: 0;
   border-radius: var(--radius-lg);
   background: var(--reading-paper);
   box-shadow: var(--shadow-card);

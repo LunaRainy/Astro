@@ -37,6 +37,47 @@ function initSearch() {
     const compact = root.dataset.compact === 'true';
     const controller = new AbortController();
     const options = { signal: controller.signal };
+    function activate(link: HTMLAnchorElement) {
+      for (const item of results.querySelectorAll<HTMLAnchorElement>('a'))
+        item.dataset.active = String(item === link);
+    }
+    function focusResult(link: HTMLAnchorElement) {
+      activate(link);
+      link.focus({ preventScroll: true });
+      const behavior =
+        typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth';
+      if (compact && typeof results.scrollBy === 'function') {
+        const box = results.getBoundingClientRect(),
+          item = link.getBoundingClientRect();
+        const delta =
+          item.top < box.top + 8
+            ? item.top - box.top - 8
+            : item.bottom > box.bottom - 8
+              ? item.bottom - box.bottom + 8
+              : 0;
+        if (delta) results.scrollBy({ top: delta, behavior });
+      } else link.scrollIntoView?.({ block: 'nearest', behavior });
+    }
+    results.addEventListener(
+      'focusin',
+      (event) => {
+        const link = [...results.querySelectorAll<HTMLAnchorElement>('a')].find(
+          (item) => item === event.target,
+        );
+        if (link) activate(link);
+      },
+      options,
+    );
+    input.addEventListener(
+      'focus',
+      () => {
+        for (const link of results.querySelectorAll<HTMLAnchorElement>('a'))
+          link.dataset.active = 'false';
+      },
+      options,
+    );
     let page = 1,
       sequence = 0,
       composing = false;
@@ -94,6 +135,7 @@ function initSearch() {
         if (seq !== sequence || controller.signal.aborted) return;
         const found = searchEntries(entries, query, kind.value);
         results.replaceChildren();
+        if (page === 1) results.scrollTop = 0;
         for (const row of found.slice(0, compact ? 6 : page * 20)) {
           const article = document.createElement('article');
           article.className = 'search-result';
@@ -256,18 +298,22 @@ function initSearch() {
         }
         if (event.target === input && event.key === 'ArrowDown' && links[0]) {
           event.preventDefault();
-          links[0].focus();
+          focusResult(links[0]);
         }
         const at = links.indexOf(event.target as HTMLAnchorElement);
         if (at < 0) return;
         if (event.key === 'ArrowDown') {
           event.preventDefault();
-          links[Math.min(at + 1, links.length - 1)]?.focus();
+          focusResult(links[Math.min(at + 1, links.length - 1)]);
         }
         if (event.key === 'ArrowUp') {
           event.preventDefault();
           if (at === 0) input.focus();
-          else links[at - 1]?.focus();
+          else focusResult(links[at - 1]);
+        }
+        if (event.key === 'Home' || event.key === 'End') {
+          event.preventDefault();
+          focusResult(event.key === 'Home' ? links[0] : links[links.length - 1]);
         }
       },
       options,
@@ -328,6 +374,8 @@ function init() {
   modal = createDialogController(dialog, {
     initialFocus: () => dialog?.querySelector<HTMLInputElement>('[data-search-input]'),
     onOpen: () => {
+      const results = dialog?.querySelector<HTMLElement>('[data-search-results]');
+      if (results) results.scrollTop = 0;
       // A later query can retry if this speculative request fails.
       void searchIndex.load().catch(() => {});
     },

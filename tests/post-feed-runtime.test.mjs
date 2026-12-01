@@ -7,16 +7,37 @@ import { masonryPositions } from '../src/lib/layout-preferences.ts';
 const source = stripTypeScriptTypes(
   readFileSync(new URL('../src/scripts/post-feed.ts', import.meta.url), 'utf8'),
 ).replace(/^import[\s\S]*?from ['"][^'"]+['"];?\s*/gm, '');
-function harness(mode = 'grid') {
+function harness(mode = 'grid', { reduced = false, count = 3 } = {}) {
   const handlers = new Map(),
     frames = new Map(),
-    observers = [];
+    observers = [],
+    animations = [],
+    motionHandlers = new Set();
+  const motion = {
+    matches: reduced,
+    addEventListener: (_type, fn) => motionHandlers.add(fn),
+    removeEventListener: (_type, fn) => motionHandlers.delete(fn),
+  };
   let sequence = 0;
   class HTMLElement {
     dataset = {};
     children = [];
     clientWidth = 600;
     offsetHeight = 200;
+    getBoundingClientRect() {
+      return { top: 100 };
+    }
+    animate(_frames, options) {
+      const animation = {
+        options,
+        canceled: false,
+        cancel() {
+          this.canceled = true;
+        },
+      };
+      animations.push(animation);
+      return animation;
+    }
     style = {
       removeProperty(name) {
         delete this[name];
@@ -25,7 +46,7 @@ function harness(mode = 'grid') {
   }
   const feed = new HTMLElement();
   feed.dataset = { columnWidth: '280', cardGap: '20' };
-  feed.children = [new HTMLElement(), new HTMLElement(), new HTMLElement()];
+  feed.children = Array.from({ length: count }, () => new HTMLElement());
   let hasFeed = true;
   const document = {
     documentElement: { dataset: { layout: mode } },
@@ -56,6 +77,8 @@ function harness(mode = 'grid') {
     document,
     HTMLElement,
     ResizeObserver,
+    matchMedia: () => motion,
+    innerHeight: 900,
     masonryPositions,
     requestAnimationFrame: (callback) => {
       frames.set(++sequence, callback);
@@ -68,6 +91,11 @@ function harness(mode = 'grid') {
   return {
     feed,
     observers,
+    animations,
+    reduce(value) {
+      motion.matches = value;
+      motionHandlers.forEach((fn) => fn());
+    },
     get frames() {
       return frames.size;
     },
@@ -88,14 +116,37 @@ function harness(mode = 'grid') {
     },
   };
 }
-test('default CSS grid and list create no ResizeObserver and schedule no layout frames', () => {
+test('CSS grid and list use a finite entrance frame without observing or writing layout geometry', () => {
   const app = harness();
   assert.equal(app.observers.length, 0);
+  assert.equal(app.frames, 1);
+  app.flush();
   assert.equal(app.frames, 0);
   app.mode('list');
   app.mode('grid');
   assert.equal(app.observers.length, 0);
+  app.flush();
   assert.equal(app.frames, 0);
+  assert.equal(app.feed.children[0].style.width, undefined);
+});
+
+test('entrance is bounded and reduced motion cancels current and future decorative work', () => {
+  const app = harness('grid', { count: 10 });
+  app.flush();
+  assert.equal(app.animations.length, 6);
+  assert(
+    app.animations.every(
+      (animation) => animation.options.duration + animation.options.delay <= 360,
+    ),
+  );
+  app.reduce(true);
+  assert(app.animations.every((animation) => animation.canceled));
+  app.mode('list');
+  app.flush();
+  assert.equal(app.animations.length, 6);
+  const quiet = harness('grid', { reduced: true });
+  assert.equal(quiet.frames, 0);
+  assert.equal(quiet.animations.length, 0);
 });
 test('masonry observes only while selected, resets inline geometry, and releases everything on navigation', () => {
   const app = harness();

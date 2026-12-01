@@ -45,10 +45,11 @@
   gap: var(--space-4);
 }
 .statistics-grid > section {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--soft);
-  padding: var(--space-5);
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding: var(--space-3) var(--space-5);
 }
 .statistics-grid h2 {
   font-size: var(--text-sm);
@@ -88,9 +89,8 @@
   align-items: center;
   min-height: 44px;
   gap: var(--space-4);
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
   font-size: var(--text-sm);
 }
 .statistics-content a strong {

@@ -33,9 +33,6 @@
 .companion.is-reacting .companion-figure {
   will-change: transform;
 }
-.companion[data-reaction='twirl'] .companion-figure {
-  transform-origin: 50% 55%;
-}
 .companion-effects {
   position: absolute;
   inset: 0;
@@ -47,9 +44,9 @@
   position: absolute;
   left: 50%;
   top: 62%;
-  font: 600 21px/1 var(--sans);
+  font: 500 14px/1 var(--sans);
   color: var(--accent);
-  text-shadow: 0 1px 4px var(--paper);
+  text-shadow: none;
 }
 .companion-particle[data-tone='rose'] {
   color: var(--ribbon);
@@ -177,10 +174,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--soft);
+  padding: var(--space-4) 0;
+  border: 0;
+  background: transparent;
 }
 .atri-identity .companion-thumbnail {
   width: 72px;
@@ -246,16 +242,6 @@
   .companion-bubble:not([hidden]) {
     animation: companion-hello 240ms var(--ease-out) both;
   }
-  .companion[data-quiet='false']:not(.is-dragging):not(.is-away) .companion-avatar img {
-    animation: companion-sway 3.6s ease-in-out infinite;
-    animation-play-state: paused;
-  }
-  body:has(.player-root.is-playing)
-    .companion[data-quiet='false']:not(.is-dragging):not(.is-away)
-    .companion-avatar
-    img {
-    animation-play-state: running;
-  }
 }
 .companion[data-quiet='true'] .companion-avatar:hover img {
   rotate: none;
@@ -268,15 +254,6 @@
   to {
     opacity: 1;
     translate: 0 0;
-  }
-}
-@keyframes companion-sway {
-  0%,
-  100% {
-    transform: rotate(-1.5deg);
-  }
-  50% {
-    transform: rotate(1.5deg);
   }
 }
 @media (max-width: 40rem) {

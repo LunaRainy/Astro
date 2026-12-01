@@ -186,6 +186,8 @@
   animation: player-pulse 1s ease-in-out infinite alternate;
 }
 .queue-dialog {
+  interpolate-size: allow-keywords;
+  height: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--paper);
@@ -195,12 +197,20 @@
   max-height: calc(100dvh - var(--space-6));
   padding: var(--space-5);
   box-shadow: var(--shadow-float);
-  overflow-y: auto;
+  overflow: hidden;
   overscroll-behavior: contain;
 }
 .queue-dialog::backdrop {
   background: #102c4885;
-  backdrop-filter: blur(4px);
+}
+dialog.queue-dialog[open] {
+  height: fit-content;
+}
+@starting-style {
+  dialog.queue-dialog[open] {
+    height: 0;
+    opacity: 0;
+  }
 }
 .queue-heading {
   display: flex;
@@ -280,6 +290,7 @@
 .queue-tracks {
   max-height: 42dvh;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   margin-bottom: var(--space-5);
 }
 .player-feedback {
@@ -457,6 +468,48 @@
   background: var(--paper);
   box-shadow: var(--shadow-float);
 }
+.player-level {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 0;
+  height: 14px;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    width var(--duration-normal) var(--ease-out),
+    opacity var(--duration-normal);
+}
+.player-level i {
+  display: block;
+  flex-shrink: 0;
+  width: 2px;
+  height: 9px;
+  background: var(--accent);
+}
+.player-root.is-playing .player-level {
+  width: 12px;
+  opacity: 0.75;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .player-root.is-playing .player-level i {
+    animation: player-level 960ms var(--ease-press) infinite alternate;
+  }
+  .player-level i:nth-child(2) {
+    animation-delay: -320ms !important;
+  }
+  .player-level i:nth-child(3) {
+    animation-delay: -640ms !important;
+  }
+}
+@keyframes player-level {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
 .capsule-cover,
 .player-capsule .player-play {
   width: var(--control-size);
@@ -507,7 +560,10 @@
   translate: 0 0;
   transition:
     opacity var(--duration-normal) var(--ease-out),
-    translate var(--duration-normal) var(--ease-out);
+    translate var(--duration-normal) var(--ease-out),
+    background-color var(--duration-normal),
+    border-color var(--duration-normal),
+    color var(--duration-normal);
 }
 [data-player-panel][hidden],
 [data-player-capsule][hidden] {
@@ -520,6 +576,9 @@
     transition:
       opacity var(--duration-normal) var(--ease-out),
       translate var(--duration-normal) var(--ease-out),
+      background-color var(--duration-normal),
+      border-color var(--duration-normal),
+      color var(--duration-normal),
       display var(--duration-normal) allow-discrete;
   }
 }

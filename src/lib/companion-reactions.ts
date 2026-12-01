@@ -1,5 +1,5 @@
 export type ReactionName =
-  'bounce' | 'sway' | 'twirl' | 'shy' | 'cheer' | 'bow' | 'pet' | 'celebrate';
+  'bounce' | 'sway' | 'tilt' | 'cheer' | 'bow' | 'pet' | 'celebrate' | 'settle' | 'reset';
 export interface TapMemory {
   count: number;
   at: number;
@@ -13,134 +13,63 @@ export interface ReactionPlan {
   tone: 'mint' | 'rose' | 'gold';
   line?: string;
 }
-interface Personality {
-  sequence: readonly ReactionName[];
-  symbols: readonly string[];
-  tone: ReactionPlan['tone'];
-  pet: string;
-  celebrate: string;
+const rest = 'translate(0, 0) rotate(0deg)';
+const poses: Record<ReactionName, string[]> = {
+  bounce: [
+    rest,
+    'translateY(2px) rotate(-1deg)',
+    'translateY(-4px) rotate(1deg)',
+    'translateY(1px) rotate(-.3deg)',
+    rest,
+  ],
+  cheer: [rest, 'translateY(-4px) rotate(-3deg)', 'translateY(1px) rotate(1deg)', rest],
+  tilt: [rest, 'rotate(-4deg)', 'rotate(1.5deg)', 'rotate(-.5deg)', rest],
+  sway: [rest, 'translateX(-2px) rotate(-3deg)', 'translateX(1px) rotate(1deg)', rest],
+  bow: [rest, 'translateY(3px) rotate(-2deg)', 'translateY(-1px) rotate(.5deg)', rest],
+  pet: [rest, 'translateY(2px) rotate(-3deg)', 'rotate(2deg)', 'rotate(-1deg)', rest],
+  celebrate: [
+    rest,
+    'translateY(-5px) rotate(-4deg)',
+    'translateY(1px) rotate(2deg)',
+    'translateY(-1px) rotate(-.5deg)',
+    rest,
+  ],
+  settle: ['rotate(-3deg)', 'translateY(1px) rotate(1.2deg)', 'rotate(-.4deg)', rest],
+  reset: ['translateX(-3px) rotate(-2deg)', 'translateX(1px) rotate(.8deg)', rest],
+};
+function plan(name: ReactionName, line?: string): ReactionPlan {
+  return {
+    name,
+    duration: name === 'pet' ? 440 : name === 'celebrate' ? 460 : 340,
+    frames: poses[name].map((transform) => ({ transform })),
+    symbols: name === 'pet' ? ['♡'] : ['✧', '♡'],
+    particles: name === 'celebrate' ? 3 : name === 'pet' ? 1 : 0,
+    tone: name === 'pet' ? 'rose' : 'mint',
+    line,
+  };
 }
-const personalities: Record<string, Personality> = {
-  atri: {
-    sequence: ['bounce', 'cheer', 'twirl', 'sway', 'bow'],
-    symbols: ['✦', '✧'],
-    tone: 'mint',
-    pet: '充电完成！再摸一下也可以哦。',
-    celebrate: '收到好多喜欢！元气满满地出发～',
-  },
-};
-const motions: Record<ReactionName, { duration: number; frames: Keyframe[] }> = {
-  bounce: {
-    duration: 850,
-    frames: [
-      { transform: 'translateY(0) scale(1)' },
-      { transform: 'translateY(3px) scale(1.06, .93)', offset: 0.18 },
-      { transform: 'translateY(-19px) scale(.97, 1.04)', offset: 0.42 },
-      { transform: 'translateY(0) scale(1.05, .95)', offset: 0.65 },
-      { transform: 'translateY(-7px) scale(1)', offset: 0.82 },
-      { transform: 'translateY(0) scale(1)' },
-    ],
-  },
-  sway: {
-    duration: 900,
-    frames: [
-      { transform: 'rotate(0deg)' },
-      { transform: 'translateX(-5px) rotate(-10deg)', offset: 0.23 },
-      { transform: 'translateX(5px) rotate(9deg)', offset: 0.5 },
-      { transform: 'translateX(-2px) rotate(-4deg)', offset: 0.76 },
-      { transform: 'rotate(0deg)' },
-    ],
-  },
-  twirl: {
-    duration: 1050,
-    frames: [
-      { transform: 'translateY(0) rotate(0deg)' },
-      { transform: 'translateY(-4px) rotate(-12deg)', offset: 0.15 },
-      { transform: 'translateY(-13px) rotate(180deg)', offset: 0.52 },
-      { transform: 'translateY(-3px) rotate(367deg)', offset: 0.86 },
-      { transform: 'translateY(0) rotate(360deg)' },
-    ],
-  },
-  shy: {
-    duration: 1000,
-    frames: [
-      { transform: 'translate(0, 0) scale(1)' },
-      { transform: 'translate(-6px, 7px) rotate(-7deg) scale(.92)', offset: 0.28 },
-      { transform: 'translate(-2px, 6px) rotate(-3deg) scale(.94)', offset: 0.48 },
-      { transform: 'translate(-6px, 7px) rotate(-6deg) scale(.94)', offset: 0.66 },
-      { transform: 'translate(0, 0) scale(1)' },
-    ],
-  },
-  cheer: {
-    duration: 1000,
-    frames: [
-      { transform: 'translate(0, 0) rotate(0deg)' },
-      { transform: 'translate(-5px, -13px) rotate(-9deg)', offset: 0.24 },
-      { transform: 'translate(0, 0) rotate(0deg)', offset: 0.43 },
-      { transform: 'translate(5px, -15px) rotate(9deg)', offset: 0.68 },
-      { transform: 'translate(0, 0) rotate(0deg)' },
-    ],
-  },
-  bow: {
-    duration: 850,
-    frames: [
-      { transform: 'scale(1) rotate(0deg)' },
-      { transform: 'translateY(6px) scale(1.03, .9) rotate(-4deg)', offset: 0.42 },
-      { transform: 'translateY(6px) scale(1.03, .9) rotate(-4deg)', offset: 0.62 },
-      { transform: 'scale(1) rotate(0deg)' },
-    ],
-  },
-  pet: {
-    duration: 1100,
-    frames: [
-      { transform: 'scale(1) rotate(0deg)' },
-      { transform: 'translateY(4px) scale(1.03, .95) rotate(-5deg)', offset: 0.22 },
-      { transform: 'translateY(3px) scale(1.02, .96) rotate(5deg)', offset: 0.45 },
-      { transform: 'translateY(4px) scale(1.03, .95) rotate(-4deg)', offset: 0.68 },
-      { transform: 'scale(1) rotate(0deg)' },
-    ],
-  },
-  celebrate: {
-    duration: 1150,
-    frames: [
-      { transform: 'translateY(0) scale(1)' },
-      { transform: 'translateY(3px) scale(1.08, .92)', offset: 0.12 },
-      { transform: 'translate(-4px, -22px) rotate(-10deg) scale(1.04)', offset: 0.34 },
-      { transform: 'translateY(0) scale(1.05, .95)', offset: 0.54 },
-      { transform: 'translate(4px, -14px) rotate(9deg)', offset: 0.75 },
-      { transform: 'translateY(0) scale(1)' },
-    ],
-  },
-};
-
 export function advanceTap(previous: TapMemory | null, now: number): TapMemory {
   return {
     count: previous && now >= previous.at && now - previous.at <= 900 ? previous.count + 1 : 1,
     at: now,
   };
 }
-
+/** Original site dialogue, guided by ATRI's curiosity and pride in being high-performance. */
 export function reactionFor(
-  id: string,
+  _id: string,
   step: number,
   kind: 'tap' | 'pet' = 'tap',
   taps = 1,
 ): ReactionPlan {
-  const profile = Object.hasOwn(personalities, id) ? personalities[id] : personalities.atri;
-  const celebration = kind === 'tap' && taps >= 3 && taps % 3 === 0;
+  if (kind === 'pet') return plan('pet', '摸头也不会让我变得更高性能……不过，再一下也可以。');
+  if (taps >= 3 && taps % 3 === 0)
+    return plan('celebrate', '连续呼叫三次！哼哼，高性能的我当然都收到了。');
+  const sequence: ReactionName[] = ['bounce', 'cheer', 'tilt', 'sway', 'bow'];
   const index = Number.isFinite(step) ? Math.max(0, Math.trunc(step)) : 0;
-  const name =
-    kind === 'pet'
-      ? 'pet'
-      : celebration
-        ? 'celebrate'
-        : profile.sequence[index % profile.sequence.length];
-  return {
-    name,
-    ...motions[name],
-    symbols: kind === 'pet' ? ['♡', '♥'] : celebration ? ['♡', '✦', '✧'] : profile.symbols,
-    particles: celebration ? 12 : kind === 'pet' ? 9 : 6,
-    tone: kind === 'pet' ? 'rose' : profile.tone,
-    line: kind === 'pet' ? profile.pet : celebration ? profile.celebrate : undefined,
-  };
+  return plan(sequence[index % sequence.length]);
+}
+export function placementReaction(kind: 'release' | 'reset'): ReactionPlan {
+  return kind === 'release'
+    ? plan('settle', '着陆成功！这种程度的平衡，当然难不倒我。')
+    : plan('reset', '回到原位了。高性能的导航可不会迷路！');
 }

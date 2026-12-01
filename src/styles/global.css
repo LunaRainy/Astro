@@ -158,14 +158,14 @@ main:focus {
   text-underline-offset: 0.25em;
 }
 .text-link svg {
-  transition: transform var(--duration-fast);
+  transition: color var(--duration-fast);
 }
 .text-link:hover {
   color: var(--accent);
   text-decoration: underline;
 }
 .text-link:hover svg {
-  transform: translateX(3px);
+  color: var(--accent);
 }
 .button {
   display: inline-flex;
@@ -247,6 +247,7 @@ main:focus {
   gap: var(--space-2);
   color: var(--muted);
   font-size: var(--text-xs);
+  letter-spacing: 0.025em;
   line-height: 1.6;
 }
 .post-meta > span:first-child {
@@ -307,11 +308,12 @@ main:focus {
   background: var(--paper);
   transition:
     border-color var(--duration-fast),
-    box-shadow var(--duration-fast);
+    box-shadow var(--duration-normal),
+    translate var(--duration-normal) var(--ease-out),
+    background-color var(--duration-normal);
 }
 .project-card:hover {
   border-color: var(--muted);
-  background: var(--soft);
 }
 .project-card > .project-card-link {
   display: block;
@@ -343,13 +345,7 @@ main:focus {
   font-size: var(--text-xs);
 }
 .project-status::before {
-  content: '';
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-right: 7px;
-  border-radius: 50%;
-  background: var(--accent);
+  content: none;
 }
 .project-card-top .project-status {
   padding: var(--space-1) var(--space-2);
@@ -411,19 +407,17 @@ main:focus {
 .pill {
   display: inline-flex;
   align-items: center;
-  min-height: var(--control-size);
-  max-width: 100%;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  color: var(--muted);
   font-size: var(--text-sm);
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  transition: background-color var(--duration-fast);
+  border: 0;
+  background: transparent;
+  text-underline-offset: 0.3em;
 }
 .pill:hover,
 .pill[aria-current] {
-  background: var(--soft);
+  text-decoration: underline;
   color: var(--accent);
 }
 .filter-links {
@@ -452,6 +446,17 @@ main:focus {
   text-underline-offset: 0.25em;
 }
 @media (max-width: 40rem) {
+  :root:has(.player-root:not([hidden])) body::after {
+    content: '';
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    height: calc(var(--player-clearance) - 16px);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    z-index: 50;
+    pointer-events: none;
+  }
   :root:has(.player-root:not([hidden])) {
     --player-clearance: 224px;
   }
@@ -483,6 +488,27 @@ main:focus {
 :root:has(.player-root.is-minimized:not([hidden])) {
   --player-clearance: 96px;
 }
+
+time,
+.count,
+.read-time,
+.article-info,
+.library-meta,
+.queue-track > span:first-child,
+.visit-count {
+  font-variant-numeric: tabular-nums;
+}
+time,
+.read-time {
+  font-family: var(--mono);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-card:hover {
+    translate: 0 -2px;
+    box-shadow: var(--shadow-hover);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

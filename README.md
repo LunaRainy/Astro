@@ -1,272 +1,187 @@
-# Qing Notes · 红叶清雨的个人博客
+# Qing Notes
 
-红叶清雨的个人网站，以中文阅读、Markdown 写作和音乐为中心。使用 Astro 7、TypeScript、Content Collections 与 MDX，支持 GitHub Pages。由原版拾间渐进迁移，保留视觉语言、明确标记的示例内容与旧数据恢复入口。
+红叶清雨的个人小站。这里放嵌入式与 Linux 笔记、项目、生活记录和口琴谱。音乐手动播放，亚托莉在角落陪伴。
 
-2026-11-27 参照 [Firefly](https://github.com/CuteLeaf/Firefly) 的布局思路，调整为双侧栏与自适应文章网格。支持列表 / 网格 / 瀑布流、左右侧栏配置、字体、三态主题、四种背景与色相调节。默认配置集中在 `src/config/presentation.ts`，访客选择仅保存在其浏览器。配置方法、参考依据和本轮验收见 [布局与外观](docs/LAYOUT.md)。此前的 XHBlogs 视觉来源仍见 [改版说明](docs/XHBLOGS-REFERENCE.md)。
+[访问小站](https://lunarainy.github.io/Astro/) · [写作说明](docs/WRITING.md) · [部署说明](docs/DEPLOYMENT.md)
 
-2026-11-28 加入文章阅读量、站点与今日访问统计，页面小伙伴仅保留亚托莉，组件统一为海蓝与银白配色。同步精简角色资源、横幅图片、默认网格观察器与背景绘制。统计边界、故障行为和性能依据见 [访问统计与 ATRI 主题](docs/ANALYTICS.md)。
+用自己的仓库搭建时，按下面六步操作。这个项目使用 Astro、TypeScript 和 Markdown，直接发布到 GitHub Pages。
 
-## 开始使用
+## 1. 把项目跑起来
 
-推荐 Node 24（最低 22.23.4），在项目根目录执行：
+准备 Node.js 24、Git 和一个编辑器，例如 VS Code。项目最低支持 Node 22.23.4，CI 使用 Node 24。
 
-```bash
-npm ci
-npm run dev
-```
-
-打开终端给出的 HTTP 地址，默认端口 4173。开发和预览服务器使用同一端口，请分别运行。
-
-```bash
-npm run check
-npm run check:architecture
-npm test
-npm run build
-npm run test:built
-npm run preview
-```
-
-一次执行日常检查：`npm run verify`（类型与内容、架构、测试、构建、成品）。格式检查独立提供建议，不阻断发布；文章目录不交给 Prettier 重排。可选 `npm run format:check` 或 `npm run verify:strict`。首次发布或修改路径逻辑后，再执行 `npm run verify:pages -- --repo=LunaRainy/Astro`，分别构建根目录、项目子目录与自定义域名，检查链接、字体、SEO、RSS、歌单与草稿隔离；临时成品在同盘的 `.astro/` 中生成并自动清理，现有 `dist/` 保持不变。
-
-## 发布到 GitHub Pages
-
-已指定源码仓库 [LunaRainy/Astro](https://github.com/LunaRainy/Astro)，预计 GitHub Pages 地址为 `https://lunarainy.github.io/Astro/`。源码上传不代表 Pages 已部署成功；上线状态以 Actions 的 deploy 结果和返回的网址为准。完整源码需位于仓库根目录，不能只上传 ZIP，也不需要手动上传 dist。
-
-1. 下载源码、解压并完成本地检查。
-2. 将完整源码提交推送到 `LunaRainy/Astro` 的 `main` 分支。
-3. 在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
-4. 在 Actions 中运行 **Check, build and deploy Pages**，分支选 `main`，等待 build、paths、deploy 都成功。
-5. 打开 deploy 任务输出的真实网址，按 [上线验收步骤](docs/DEPLOYMENT.md#上线后验收) 检查阅读、搜索和音乐。
-
-只允许 `main` 发布正式站点；PR 和手动选择其他分支时只执行检查。连续提交会等待正在进行的正式部署完成。工作流汇总页提供构建目标和检查结果。
-
-首次 Git 提交、常见失败与后续域名迁移的详细操作见 [部署说明](docs/DEPLOYMENT.md)。本地配置保留根路径 `/` 便于预览；Actions 会根据 `LunaRainy/Astro` 自动推导 `/Astro/`，无需改写每个页面。
-
-## 写作与发布文章
-
-文章保存在 `src/content/posts/`，日常写作用 UTF-8 编码的 `.md` 文件。文件名会成为文章地址的一部分，例如 `uart-notes.md` 上线后对应 `/Astro/posts/uart-notes/`。建议用小写英文、数字和连字符命名。更新已上线的文章时，编辑原文件以保留访问地址。
-
-### 1. 新建文章
-
-第一次在这台电脑上写作，可以先克隆仓库并安装依赖。已有本地仓库时，在项目根目录开始，先同步 `main` 再编辑。
+搭建自己的站，先在 GitHub 点 **Fork**。从你的仓库 **Code** 菜单复制 HTTPS 地址，替换下方的仓库地址；维护当前 Qing Notes 时可以直接使用下面的地址。
 
 ```bash
 git clone https://github.com/LunaRainy/Astro.git
 cd Astro
 npm ci
+npm run dev
 ```
 
-用 VS Code 打开项目，在项目根目录运行下面的命令生成草稿。生活随笔使用 `--kind=life`，日志使用 `--kind=log`，阅读笔记使用 `--kind=reading`。也可以手动创建同名文件并使用下一节的模板。
+打开终端显示的地址，默认是 `http://localhost:4173/`。保持终端运行，修改文件后浏览器会更新。停止服务按 `Ctrl+C`。
+
+## 2. 换成你的小站
+
+先改名字、头像和链接，再调整外观。
+
+| 想改什么                                  | 打开哪个文件                 |
+| ----------------------------------------- | ---------------------------- |
+| 站名、网名、简介、兴趣、导航、GitHub 链接 | `src/config/site.ts`         |
+| 默认侧栏、文章视图、字体、背景、色相      | `src/config/presentation.ts` |
+| 项目名称、状态、仓库与截图                | `src/data/projects.json`     |
+| 随记                                      | `src/data/notes.json`        |
+| 歌单                                      | `src/data/music.json`        |
+| 整站颜色、字号、间距和动效时间            | `src/styles/tokens.css`      |
+
+头像图片放在 `public/images/`，然后修改 `site.ts` 的 `avatar` 路径，例如 `images/my-avatar.webp`。使用自己的插图或照片时，也记得修改替代文字。
+
+当前默认是双侧栏、文章列表和纯色背景。外观按钮里可以试用网格、瀑布流、壁纸、字体和亮暗主题。访客的选择只保存在自己的浏览器；你改了站点默认值后，已经保存的访客设置仍会生效，可以用“恢复站点默认”查看新设置。
+
+空栏目不会占用首页分类入口。项目尚未完成真机验证时，使用“待真机验证”状态；没有截图可以留空。
+
+`config/deployment.json` 用于本地构建的站点地址和 base。GitHub 工作流会根据你的仓库自动计算 Pages 地址和子路径，通常不需要手动填仓库名。自定义域名按[部署说明](docs/DEPLOYMENT.md)配置。
+
+## 3. 写第一篇文章
+
+在项目根目录运行：
 
 ```bash
-npm run new:post -- "串口联调笔记" --kind=tech --slug=uart-notes
+npm run new:post -- "第一篇学习记录" --kind=tech --slug=first-note
 ```
 
-### 2. 填写文章信息和正文
-
-下面是一篇可完整复制的草稿。将开头的 `---` 放在文件首行，两个分隔线之间填写 YAML 文章信息（frontmatter），结束分隔线下方留一行，再写 Markdown 正文。
+打开生成的 `src/content/posts/first-note.md`。上方两个 `---` 之间是文章信息，下方写正文。可以从这个例子开始：
 
 ````markdown
 ---
-title: '串口联调笔记'
-description: '记录 STM32 与 ESP32 串口联调时检查的参数和会话流程。'
-publishedAt: 2026-11-26
+title: '第一篇学习记录'
+description: '记录一个问题的现象、验证和结论。'
+publishedAt: 2026-12-01
 kind: tech
-category: 嵌入式
-tags: [STM32, ESP32, UART]
+category: 学习笔记
+tags: [C, 调试]
 draft: true
-featured: false
 ---
 
-先确认两块板的串口参数一致，再观察启动时的收发日志。
+先写这次要解决的问题，以及目前已经确认的结论。
 
-## 检查串口参数
+## 验证过程
 
-- 检查波特率、数据位和停止位。
-- 检查两块板是否共地。
+写清输入、环境、改动和实际输出。多行代码使用代码块：
 
-### 观察会话日志
-
-收到 `READY` 后开始发送后续指令。
-
-```text
-STM32 → ESP32: HELLO
-ESP32 → STM32: READY
+```c
+printf("hello\n");
 ```
+
+## 结果
+
+保留有效的做法和未解决的部分，方便下次复现。
 ````
 
-| 字段          | 填法                                                                     |
-| ------------- | ------------------------------------------------------------------------ |
-| `title`       | 必填，页面标题，最多 150 字。正文可从 `##` 开始。                        |
-| `description` | 必填，列表页和搜索引擎使用的摘要，最多 300 字。                          |
-| `publishedAt` | 必填，填实际发布日期，格式为 `YYYY-MM-DD`。日期用于显示与排序。          |
-| `kind`        | 必填，`tech` 进入技术栏目，`life` 进入生活栏目，`log` 进入日志栏目，`reading` 进入阅读笔记栏目。 |
-| `category`    | 必填，文章的主分类，例如 `嵌入式`。                                      |
-| `tags`        | 可选，用英文方括号和逗号列出标签，例如 `[STM32, UART]`。                 |
-| `draft`       | `true` 保持草稿，`false` 随部署公开。省略时默认为 `true`。               |
-| `featured`    | 设为 `true` 时优先参与首页精选，默认为 `false`。                         |
-| `updatedAt`   | 可选，用于标记文章更新日期，须晚于或等于 `publishedAt`。                 |
+这里的日期是例子，发布时换成实际日期。生成器会填写当天日期。`title`、`description`、`publishedAt`、`kind` 和 `category` 必填；布尔值写 `true` / `false`，不要加引号。
 
-YAML 使用英文冒号，冒号后留空格。布尔值写 `true` / `false`，给它们加引号会变成字符串。含冒号的标题或摘要建议用引号包起来。草稿标记只控制站点是否生成页面，公开仓库仍可读取已提交的草稿源码。
+| 文章类型 | 命令参数         | 栏目地址    |
+| -------- | ---------------- | ----------- |
+| 技术     | `--kind=tech`    | `/tech/`    |
+| 生活     | `--kind=life`    | `/life/`    |
+| 日志     | `--kind=log`     | `/log/`     |
+| 阅读笔记 | `--kind=reading` | `/reading/` |
 
-### 3. 写 Markdown 和添加图片
+分类和标签可以自行填写。正文从 `##` 开始，页面标题会自动生成。需要组件时可加 `--mdx` 创建 MDX；普通文章用 Markdown 即可。
 
-| 想显示的内容             | 在正文中输入                                                 |
-| ------------------------ | ------------------------------------------------------------ |
-| 二级、三级标题           | `## 调试过程`、`### 第一次上电`                              |
-| 加粗、行内代码           | `**重点**`、`` `READY` ``                                    |
-| 无序列表、有序列表       | 每行用 `- ` 或 `1. ` 开头                                    |
-| 引用                     | 行首写 `> `                                                  |
-| 链接                     | `[项目源码](https://github.com/LunaRainy/embedded-smart-home)` |
-| 图片                     | `![串口联调日志](./photos/uart-notes/terminal.png)`          |
-| 行内公式、单独成行的公式 | `$E=mc^2$`、`$$E=mc^2$$`                                     |
+`first-note` 是文章地址的一部分。发布后修改标题，保留文件名，就能保留原链接。修改正文时可添加 `updatedAt: 2026-12-01`，填写实际修订日期，不改原发布时间。`featured` 是保留字段，当前首页不会据此置顶。
 
-自然段之间空一行。多行代码用三个反引号围起来，在开头的反引号后加语言名，例如 `c`、`bash` 或 `text`。表格的第二行写列分隔线，例如 `| --- | --- |`。
+草稿不会生成页面。准备本地预览时，把 `draft` 改为 `false`，保存后访问 `/posts/first-note/`。只在本地修改不会自动发布；提交并推送后才会触发部署。填写未来日期不会延迟发布，暂不发布应保持 `draft: true`。公开仓库中的草稿源文件仍能被查看，私密记录放在仓库外。
 
-上表的图片路径相对于文章文件。把图片保存为 `src/content/posts/photos/uart-notes/terminal.png`，与文章一起提交。需要封面时，在 frontmatter 加上 `cover: "./photos/uart-notes/terminal.png"` 和 `coverAlt: "串口联调日志"`。
+## 4. 加图片、琴谱或音乐
 
-### 4. 本地检查并发布
+文章图片可以与正文放在一起：
 
-1. 写完后把 `draft` 改为 `false`，运行 `npm run dev`，打开终端显示的网址，再进入 `/posts/uart-notes/`。检查标题、图片、代码块和链接。
-2. 结束预览后运行 `npm run verify`。检查通过后提交文章。若添加了图片，也要将图片文件加入同一次提交。
+```text
+src/content/posts/first-note.md
+src/content/posts/photos/first-note/terminal.png
+```
+
+正文引用：
+
+```markdown
+![终端实际输出](./photos/first-note/terminal.png)
+```
+
+Astro 会处理本地图片。少量公共图片也可以放入 `public/images/`；组件中使用 `withBase('images/文件名.webp')`，避免把 `/Astro/` 写死到路径里。
+
+琴谱同样是一篇文章，在文章信息中加 `format: score`，把原谱放进 `text` 代码块，保留分行和符号。它会自动进入口琴谱目录。需要文本下载时，把相同内容放到 `public/scores/`。具体写法见[琴谱说明](docs/WRITING.md#上传琴谱)。
+
+音乐文件放在 `public/music/`，在 `src/data/music.json` 填写曲名、作者、文件路径和封面。只加入已经确认可播放的完整文件。默认不自动播放，站内切页保留同一个播放器；刷新后要手动开始。格式和字段示例见[音乐维护](docs/MUSIC.md)。
+
+## 5. 检查一遍再提交
+
+结束开发服务后运行：
 
 ```bash
 npm run verify
-git add -- src/content/posts/uart-notes.md
-# 添加了图片时，再执行下一行
-# git add -- src/content/posts/photos/uart-notes/
-git diff --cached
-git commit -m "发布串口联调笔记"
+npm run preview
+```
+
+第一条命令会检查类型、内容字段、客户端依赖、测试、生产构建和生成链接。第二条打开生产预览，仍使用 4173 端口，不能与开发服务同时运行。
+
+在预览中打开新文章，检查正文、代码、图片和目录，再搜索一次标题。用手机宽度看一下有没有横向溢出。搜索快捷键是 `Ctrl+K` / `⌘K`，方向键浏览结果，回车打开，Esc 关闭。
+
+格式检查只给建议，文章不会被 Prettier 自动重排。需要单独检查代码格式时，运行 `npm run format:check`。首次搭建或修改部署路径后，可以再运行：
+
+```bash
+npm run verify:pages -- --repo=LunaRainy/Astro
+```
+
+把参数换成你的 `用户名/仓库名`。它会检查根目录、项目子路径和自定义域名三种部署方式。
+
+## 6. 发布到 GitHub Pages
+
+在你的 GitHub 仓库进入 **Settings → Pages → Build and deployment → Source**，选择 **GitHub Actions**。仓库已有部署工作流，无需再添加 Jekyll 模板。这个选项的位置也可对照 [GitHub 官方说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow)。
+
+预览确认后按 `Ctrl+C` 停止服务，检查并提交本次修改：
+
+```bash
+git status
+git add src/config/site.ts src/config/presentation.ts src/content/posts/first-note.md
+git commit -m "发布第一篇学习记录"
 git push origin main
 ```
 
-3. 打开 [GitHub Actions](https://github.com/LunaRainy/Astro/actions/workflows/deploy.yml)，找到这次提交的 **Check, build and deploy Pages**，等 `deploy` 任务成功后打开文章网址检查。走 PR 流程时，合并到 `main` 后才会发布。
+如果加了图片，在提交前也执行 `git add src/content/posts/photos/first-note/`。之后发布文章，只需添加改过的文章和图片。推送前看一遍 `git status`，确认没有带入不打算公开的文件。
 
-### 只用 GitHub 网页发布
+打开仓库 **Actions → Check, build and deploy Pages**，等待 `build`、`paths` 和 `deploy` 完成。`Formatting advice` 是格式提示；构建、测试和路径错误仍会阻止发布。工作流监听 `main`，使用其他分支时先调整 `.github/workflows/deploy.yml`。
 
-1. 打开仓库，选择 `main`，进入 [文章目录](https://github.com/LunaRainy/Astro/tree/main/src/content/posts)。
-2. 已有 `.md` 文件时，点 **Add file → Upload files** 上传。直接在网页写时，点 **Add file → Create new file**，输入文件名（如 `uart-notes.md`），粘贴完整文章。图片按正文引用的路径上传。
-3. 检查 `draft: false`，点 **Commit changes**。有权限时可提交到 `main`，也可以创建分支并开 PR，再合并到 `main`。按上节查看部署结果。[GitHub 添加文件说明](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository)
+部署成功后，使用 **Settings → Pages** 显示的网址访问。普通项目仓库通常位于 `https://用户名.github.io/仓库名/`；用户主页仓库 `用户名.github.io` 位于根目录。Qing Notes 当前地址是 [lunarainy.github.io/Astro](https://lunarainy.github.io/Astro/)。
 
-如果部署成功却找不到文章，先核对源码里是否写了 `draft: false`，再检查 URL 的文件名和 `/Astro/` 前缀。构建失败时，打开 Actions 里失败的任务，优先查看报错的文件路径、YAML 字段和图片链接。
+最后打开新文章、搜索标题并查看 RSS。到这一步，文章才完成了从本地文件到线上页面的发布。
 
-## 其他日常修改
+### 下一篇怎么发
 
-| 内容                                                     | 文件                                |
-| -------------------------------------------------------- | ----------------------------------- |
-| 标题、作者、头像、导航、社交、兴趣、成长经历、主题默认值 | `src/config/site.ts`                |
-| 技术文章与生活随笔                                       | `src/content/posts/**/*.{md,mdx}`   |
-| 项目名称、技术栈、状态、截图和详情                       | `src/data/projects.json`            |
-| 随记                                                     | `src/data/notes.json`               |
-| 歌单信息                                                 | `src/data/music.json`               |
-| 音频文件                                                 | `public/music/`                     |
-| 域名与子路径                                             | `config/deployment.json` 或环境变量 |
-| 设计变量与样式                                           | `src/styles/`、组件内样式           |
+开始前运行 `git pull --ff-only` 同步仓库。新建或修改文章，本地预览，通过 `npm run verify`，再 `git add`、`git commit`、`git push`。后续不需要重复配置 Pages。
 
-完整说明：[架构与边界](docs/ARCHITECTURE.md)、[设计系统](docs/DESIGN.md)、[开发与交付](CONTRIBUTING.md)、[写作指南](docs/WRITING.md)、[音乐管理](docs/MUSIC.md)、[部署与迁移](docs/DEPLOYMENT.md)、[阶段验收](docs/ACCEPTANCE.md)。
+也可以在 GitHub 网页编辑 `src/content/posts/` 中的文件，提交到 `main` 后会自动检查和部署。网页方式省去本地环境，复杂排版仍建议先本地预览。
 
-## 项目结构
+## 遇到问题时
 
-```text
-src/
-  components/          共享导航、卡片、播放器、图片与组件
-  layouts/             全站外壳、文章展示与文章列表
-  pages/               首页、文章、栏目、项目、音乐、搜索、RSS、404
-  content/posts/       Markdown / MDX 与草稿
-  content.config.ts    文章、项目、随记的类型与校验
-  config/site.ts       统一站点配置
-  data/                项目、随记和歌单
-  lib/                 路径、内容查询、搜索与播放逻辑
-  scripts/             必要的浏览器交互
-  styles/              设计变量、正文与播放器样式
-public/                静态资源、音频、旧版恢复页面
-scripts/               新建文章、迁移、部署与构建检查
-tests/                 逻辑测试
-docs/                  中文说明
-legacy/                原版源码、工具与说明
-.github/workflows/     检查部署、手动 Lighthouse 审计
-```
+| 现象               | 先检查什么                                                                      |
+| ------------------ | ------------------------------------------------------------------------------- |
+| 本地启动失败       | `node --version` 是否满足要求，是否在含 `package.json` 的目录运行过 `npm ci`    |
+| 4173 端口被占用    | 关闭另一份开发或预览服务，再启动当前服务                                        |
+| 文章没有出现       | `draft` 是否为 `false`，文件扩展名是否为 `.md` / `.mdx`，构建有没有报告字段错误 |
+| 标题或图片语法报错 | YAML 英文冒号后有空格；带冒号的标题加引号；图片文件名和大小写一致               |
+| 线上图片或链接 404 | 检查 base 路径和资源地址，不要硬编码域名根路径                                  |
+| 推送后页面没变     | 查看对应提交的 Astro 工作流与 `deploy`，再确认访问的是 Pages 地址               |
+| 统计显示 `—`       | 本地预览不计数；线上计数服务暂不可用时也保留 `—`，不会伪造浏览量                |
+| 亚托莉隐藏后找不到 | 从页脚“亚托莉”重新唤回；方向键可移动，`Home` 回到默认位置                       |
 
-## 可用功能
+## 需要继续修改时
 
-- 首页个人简介、精选/最新文章、真实公开项目、随记与音乐入口。
-- 技术与生活栏目、分类、标签、归档，标题/正文/标签/项目搜索。
-- Markdown / MDX、发布与更新日期、Shiki 高亮、代码复制、自动目录、阅读进度、图片、GFM 表格、引用与 KaTeX 公式。
-- 生活文章使用更舒展的衬线排版，支持封面。项目截图可选，没有真实截图时不显示伪造界面。
-- 音乐页与全站迷你播放器，进度、音量、播放列表、顺序/单曲/随机、键盘交互、偏好与进度记忆。
-- 浅色/深色、手机/平板布局、跳到正文、键盘焦点、减少动画偏好。
-- SEO、Open Graph、文章结构化数据、RSS、Sitemap、robots 与 404。
+- [写作说明](docs/WRITING.md)：字段、Markdown、MDX、图片和琴谱。
+- [布局与外观](docs/LAYOUT.md)：侧栏、文章视图、字体、背景与页脚。
+- [视觉与交互实现](docs/CRAFT.md)：本轮诊断、变量、组件代码位置和验收清单。
+- [部署与迁移](docs/DEPLOYMENT.md)：Pages、自定义域名与旧站数据恢复。
+- [终端](docs/TERMINAL.md)：浏览器内的模拟 shell 与命令边界。
+- [音乐](docs/MUSIC.md)、[亚托莉](docs/COMPANIONS.md)、[统计](docs/ANALYTICS.md)：对应功能的维护方法。
 
-## 阅读与查找 · v3.1
-
-- 点击导航搜索，或按 `Ctrl / ⌘ K`、非输入状态下按 `/`，在当前页面打开快捷搜索。方向键浏览结果，Enter 打开，Esc 关闭；音乐继续播放。独立搜索页与弹窗共享索引、排序、范围筛选和安全高亮。
-- 文章顶部提供 16 / 18 / 20px 正文字号与桌面宽屏阅读，设置保存在当前浏览器。标题、代码与导航保持各自排版。
-- 手机目录固定在阅读区域顶部，显示当前章节；点击条目自动收起。桌面目录随滚动定位，章节旁的 `#` 可直接链接到该节。
-- 正文图片和生活封面支持点击放大，Esc、关闭按钮或背景退出，焦点返回原图片。已有链接的图片保留原链接行为。
-- 文章链接可一键复制，代码与表格支持键盘横向滚动；手机菜单按 Esc 关闭后恢复焦点，主题按钮随模式显示月亮或太阳。
-
-设计参考、取舍和自行测试步骤见 [体验改进记录](docs/EXPERIENCE.md)。没有增加客户端框架或新依赖；站点仍为可部署至 GitHub Pages 的静态 Astro 项目。
-
-## 架构选择
-
-### 展示层与设计系统 · 2026-11-13
-
-参考 wdxtub.com 实际页面的紧凑导航、阅读宽度和内容层级，保留拾间既有配色与内容。`tokens.css` 集中管理布局、字号、间距和控件；首页、文章卡片与全局壳分别拥有样式。文章路由只组装数据，`PostLayout` 负责阅读展示，桌面和手机目录共用 `TocLinks`。
-
-首页、文章、栏目、关于、归档、项目和随记使用统一对齐规则；文章先保证正文宽度，再显示侧目录和宽阅读按钮。播放器与浮层采用 44px 操作区，窄屏换行和错误状态预留空间。成品检查新增阅读结构、目录目标、卡片标题与封面的回归约束，设计依据和维护规则见 [设计系统](docs/DESIGN.md)。
-
-### 规则与工程门禁 · 2026-11-12
-
-内容读取、纯查询、页面元信息和客户端状态各有边界。文章的公开过滤、同日稳定顺序、栏目、标签、邻篇与归档使用共享查询；日期显示和归档统一到上海时区。`SeoHead` 与 Sitemap 共用索引政策，搜索和写作工具页可访问，但不进入 Sitemap。
-
-主题控制器区分会话偏好和浏览器存储，存储失败时切页仍保留手动选择；跟随系统时响应系统变化。搜索、图片、项目速览共用原生弹层控制器，统一能力降级、互斥、背景边界和焦点恢复。音频继续由 Base 内的唯一持久播放器持有。
-
-`npm run check:architecture` 使用 TypeScript AST 检查客户端运行时依赖，阻止构建侧内容、配置或 Node API 进入浏览器；具体检查范围和限制见架构文档。`verify` 已包含该门禁。CI 分别执行日常检查与三种部署路径验证，两者通过后才允许部署；成品检查同时校验 Sitemap/noindex 一致和每页单个持久播放器。修改与交付流程见 [CONTRIBUTING](CONTRIBUTING.md)。
-
-### 项目浏览与搜索条件 · 2026-10-28
-
-项目卡片将真实进度、摘要和技术栈分层展示。点击主链接进入完整项目；“快速了解”可在当前列表打开速览，桌面使用侧边抽屉，手机使用全宽对话框。Esc 或关闭按钮退出后返回原入口，列表位置保留；没有 JavaScript 时完整详情链接仍可用。
-
-快捷搜索与独立搜索页提供可见的范围按钮、当前关键词与范围条件，条件可以分别移除，“清除全部”同时重置两者。项目还可通过 `embedded-console` 等 ID 检索。中文输入法、方向键、错误重试和快捷搜索不改文章地址的行为继续保留。
-
-本轮未增加客户端框架或后端。相册将在有真实照片后继续实现，不生成虚构内容。实现与新一轮验收见 [体验记录](docs/EXPERIENCE.md) 和 [阶段验收](docs/ACCEPTANCE.md)。
-
-**静态优先。** 页面在构建时生成 HTML，只为主题、搜索、阅读辅助、导航和音乐发送必要脚本。没有 React/Vue 运行时或数据库。
-
-**组件 CSS 与设计变量。** 当前规模不需要额外 UI 套件；统一色彩、字号、间距与边框。中文使用系统字体，不依赖大体积远程字体。
-
-**内容与展示分离。** Content Collections 负责数据结构与查询，以后可以更换 CMS/API loader，继续使用文章组件与布局。MDX 是受信任的仓库代码，不应直接执行陌生投稿。
-
-**音乐单实例。** 使用 ClientRouter 与 transition:persist 保留共享播放器和音频节点；控制器只绑定一次。阅读观察器在离开页面时清理。首次播放由用户触发；刷新、跨站跳转和系统暂停仍可能停止播放，下次手动播放可恢复保存的进度。
-
-**统一路径。** GitHub Actions 根据仓库自动推导用户 Pages 或项目子路径。自定义域名可以覆盖 SITE_URL 与 BASE_PATH。组件不要写死部署域名。
-
-## 内容与迁移
-
-2026-11-22 新增三篇项目实践文章与一篇音乐随笔，并保留用户在 GitHub 新增的《日志1》。四篇原有示例文章、三条示例随记都明确标记为示例。一份未发布草稿用于验证隔离，不生成页面。正式歌单仅保留 5 首用户提供的完整音乐，试听片段已经全部移除；专辑封面与来源见 [音乐管理](docs/MUSIC.md)。原合成示例已移除。
-
-项目资料来自 LunaRainy/linux-device-manager 和 LunaRainy/embedded-smart-home 的公开 README 与验证文档。后者保留“待真机验证”状态。没有填入虚构的成长经历、联系方式或截图。
-
-旧数据未被自动删除。进入原站同一网址的 legacy/ 页面，导出 JSON 完整备份，再执行：
-
-```bash
-npm run import:backup -- 备份.json 新暂存目录
-```
-
-脚本把文章、媒体和其他记录还原到独立暂存目录，保留草稿状态，供检查后合并。换域名或子路径前必须先在旧网址导出。原版页面是兼容迁移工具，不是新站内容管理后端。
-
-## 验证与边界
-
-检查包含类型、构建、关键逻辑、整站页面/图片/字体链接、Canonical、RSS、Sitemap、草稿隔离与根路径、项目子路径、自定义域名。删除示例文章不会破坏构建检查，Lighthouse 也会自动选择实际发布的文章。准确结果和手动步骤见阶段验收文档。GitHub Actions 已配置；源码上传和配置存在不代表已经上线，实际部署结果应在 [仓库 Actions](https://github.com/LunaRainy/Astro/actions) 核实。
-
-2026-10-27 在 Windows、Node 24.19.0 上完成新一轮检查，修复父目录配置干扰、跨盘预检、搜索异步边界、播放器恢复与重试，以及浅色辅助文字对比度。浏览器已验证根路径和 `/blog/` 的导航、搜索与音乐连续播放；本轮 Lighthouse 使用本机 Chrome 和生产预览，实际条件与结果见 [阶段验收](docs/ACCEPTANCE.md)。本地结果不能替代部署后的网络与真机验收。
-
-以后迁移自有服务器时发布 dist/，配置域名与 404 即可，不需要运行 Node。音乐地址可换成对象存储 URL。可视化 CMS、账号和云存储属于后续功能，当前没有无法运行的占位接口。
-
-### 目录、琴谱与项目 · 2026-11-23
-
-所有视口共用一个默认折叠的站点目录，点击顶栏「目录」展开阅读、音乐与小站入口；「日志」只收录已发布的 `kind: log` 文章，「归档」按时间列出全部已发布文章。原生 details/summary 在无脚本时仍可操作，Escape、点击外部、离开目录焦点与站内导航会关闭面板。
-
-新增 `format: score` 内容类型，琴谱仍沿用文章的校验、草稿策略、布局、搜索和 RSS。`lib/content.ts` 统一派生口琴谱列表，入口位于 `/music/scores/` 与音乐台。第一份《Summer Pockets》保留用户的 21 行简谱，支持复制和纯文本下载。
-
-网名为红叶清雨；智能家居项目已替换旧展示，文档链接集中于项目数据的 resources 字段。旧项目地址保留为不索引的迁移入口。
+旧站导出工具和源码保留在 `legacy/`。迁移旧数据前先导出备份，不要清除原浏览器数据。

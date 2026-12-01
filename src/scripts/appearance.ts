@@ -33,6 +33,15 @@ if (element && !globalThis.__shijianAppearance) {
     const html = document.documentElement;
     for (const name of ['sidebar', 'layout', 'wallpaper', 'scene', 'solid', 'font'] as const)
       html.dataset[name] = String(preference[name]);
+    // Load the photograph only after an image background is requested. Keep the
+    // layer mounted so subsequent mode switches can fade it in and out.
+    if (
+      ['fullscreen', 'transparent'].includes(preference.wallpaper) &&
+      preference.scene === 'coast'
+    )
+      root
+        .querySelector<HTMLElement>('[data-scene-picture]')
+        ?.style.setProperty('background-image', 'var(--wallpaper-image)');
     html.style.setProperty('--theme-hue', String(preference.hue));
     html.style.setProperty(
       '--site-font',
@@ -68,6 +77,9 @@ if (element && !globalThis.__shijianAppearance) {
     document.querySelectorAll<HTMLElement>('[data-layout-controls]').forEach((controls) => {
       controls.hidden = false;
     });
+    document.querySelectorAll<HTMLElement>('[data-layout-label]').forEach((label) => {
+      label.textContent = { list: '列表', grid: '网格', masonry: '瀑布流' }[preference.layout];
+    });
     document.dispatchEvent(new Event('shijian:display-change'));
   }
   function save() {
@@ -95,6 +107,11 @@ if (element && !globalThis.__shijianAppearance) {
     if (postModes.includes(button.dataset.layoutChoice as DisplayPreference['layout'])) {
       preference.layout = button.dataset.layoutChoice as DisplayPreference['layout'];
       save();
+      const picker = button.closest<HTMLDetailsElement>('[data-layout-picker]');
+      if (picker) {
+        picker.open = false;
+        picker.querySelector('summary')?.focus({ preventScroll: true });
+      }
     }
   });
   root.addEventListener('change', (event) => {

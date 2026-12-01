@@ -25,7 +25,7 @@ export function createCompanionMotion(
     animations.push(
       figure.animate(plan.frames, {
         duration: plan.duration,
-        easing: 'cubic-bezier(.22,.7,.3,1)',
+        easing: 'cubic-bezier(.22,.8,.3,1)',
         fill: 'none',
       }),
     );
@@ -36,24 +36,24 @@ export function createCompanionMotion(
       particle.textContent = plan.symbols[index % plan.symbols.length];
       effects.append(particle);
       const side = index % 2 === 0 ? -1 : 1;
-      const x = side * (18 + (index % 4) * 10);
-      const y = -40 - (index % 3) * 20;
+      const x = side * (8 + (index % 2) * 5);
+      const y = -12 - (index % 3) * 4;
       animations.push(
         particle.animate(
           [
             { transform: 'translate(-50%, 0) scale(.35)', opacity: 0 },
             { opacity: 1, offset: 0.18 },
             {
-              transform: `translate(calc(-50% + ${x}px), ${y}px) rotate(${side * 22}deg) scale(1)`,
+              transform: `translate(calc(-50% + ${x}px), ${y}px) rotate(${side * 5}deg) scale(1)`,
               opacity: 0.95,
               offset: 0.7,
             },
             {
-              transform: `translate(calc(-50% + ${x * 1.1}px), ${y - 15}px) rotate(${side * 32}deg) scale(.65)`,
+              transform: `translate(calc(-50% + ${x}px), ${y - 4}px) rotate(${side * 7}deg) scale(.8)`,
               opacity: 0,
             },
           ],
-          { duration: plan.duration + 150, delay: index * 24, easing: 'ease-out', fill: 'both' },
+          { duration: plan.duration + 60, delay: index * 20, easing: 'ease-out', fill: 'both' },
         ),
       );
     }

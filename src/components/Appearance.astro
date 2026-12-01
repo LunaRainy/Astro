@@ -18,7 +18,9 @@ const config = {
     class="site-scene"
     aria-hidden="true"
     style={`--wallpaper-image:url(${JSON.stringify(withBase(presentation.wallpaper.image))})`}
-  ></div>
+  >
+    <div class="scene-picture" data-scene-picture></div>
+  </div>
   <dialog id="appearance-settings" class="appearance-dialog" aria-labelledby="appearance-title">
     <div class="appearance-heading">
       <div>

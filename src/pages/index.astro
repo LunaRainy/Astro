@@ -82,15 +82,16 @@ const latest = posts.length
       </a>
     </header>
     <nav class="library-areas" aria-label="资料分类">
-      {areas.map((area) => (
-        <a href={withBase(area.path)}>
-          <Icon name={area.icon} size={17} />
-          <span>{area.label}</span>
-          <small>
-            {area.count !== null && <strong>{area.count}</strong>} {area.unit}
-          </small>
-        </a>
-      ))}
+      {areas
+        .filter((area) => area.count !== 0)
+        .map((area) => (
+          <a href={withBase(area.path)}>
+            <span>{area.label}</span>
+            <small>
+              {area.count !== null && <strong>{area.count}</strong>} {area.unit}
+            </small>
+          </a>
+        ))}
     </nav>
     <section id="latest" aria-labelledby="latest-heading">
       <PostFeed posts={posts} heading="h3">

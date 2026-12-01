@@ -136,6 +136,11 @@ const first = tracks[0];
         data-player-cover="thumbnail"
       />
     </button>
+    <span class="player-level" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
     <button class="player-play" type="button" data-player-toggle aria-label="播放">
       <span data-play-icon>
         <Icon name="play" size={18} />
@@ -194,7 +199,7 @@ const first = tracks[0];
     </div>
     <p class="player-feedback" data-player-feedback role="status"></p>
     <a class="text-link" href={withBase('music/')}>
-      去音乐房间 <Icon name="arrow" size={15} />
+      打开音乐台
     </a>
   </dialog>
   <span class="sr-only" data-player-announcement role="status" aria-live="polite"></span>

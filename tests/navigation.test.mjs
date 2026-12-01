@@ -10,11 +10,12 @@ const script = stripTypeScriptTypes(
 
 function harness() {
   const listeners = new Map();
-  let directory;
+  let directory, viewPicker;
   const document = {
     activeElement: null,
     body: { dataset: { base: '/Astro/' } },
     querySelector: () => directory,
+    querySelectorAll: () => (viewPicker ? [viewPicker] : []),
     addEventListener(type, callback) {
       const callbacks = listeners.get(type) || [];
       callbacks.push(callback);
@@ -28,7 +29,8 @@ function harness() {
       this.focusCalls = 0;
     }
     closest(selector) {
-      if (selector === '[data-site-directory]') return this.owner;
+      if (selector === '[data-site-directory]') return this.owner === directory ? directory : null;
+      if (selector === '[data-layout-picker]') return this.owner === viewPicker ? viewPicker : null;
       if (selector === '.directory-panel a' && this.link) return this;
       return null;
     }
@@ -48,6 +50,13 @@ function harness() {
     return directory;
   }
   replace();
+  viewPicker = {
+    open: false,
+    contains: (element) => element?.owner === viewPicker,
+    querySelector: () => viewPicker.summary,
+  };
+  viewPicker.summary = new Element(viewPicker);
+  viewPicker.option = new Element(viewPicker);
   runInNewContext(script, {
     document,
     Element,
@@ -58,6 +67,9 @@ function harness() {
     listeners,
     get directory() {
       return directory;
+    },
+    get viewPicker() {
+      return viewPicker;
     },
     outside: new Element(null),
     replace,
@@ -77,6 +89,20 @@ test('the disclosure keeps native summary toggling and closes on links or outsid
   h.directory.open = true;
   h.dispatch('click', { target: h.outside });
   assert.equal(h.directory.open, false);
+});
+
+test('the secondary view picker closes outside and restores its own summary on Escape', () => {
+  const h = harness();
+  h.viewPicker.open = true;
+  h.dispatch('click', { target: h.viewPicker.summary });
+  assert.equal(h.viewPicker.open, true);
+  h.document.activeElement = h.viewPicker.option;
+  h.dispatch('keydown', { key: 'Escape' });
+  assert.equal(h.viewPicker.open, false);
+  assert.equal(h.document.activeElement, h.viewPicker.summary);
+  h.viewPicker.open = true;
+  h.dispatch('click', { target: h.outside });
+  assert.equal(h.viewPicker.open, false);
 });
 
 test('Escape restores focus inside the disclosure; leaving it does not steal focus', () => {
