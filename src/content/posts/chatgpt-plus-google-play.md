@@ -1,5 +1,5 @@
 ---
-title: '我怎样用自己的银行卡，通过 Google Play 订阅 ChatGPT Plus'
+title: '中国大陆用户怎样用自己的银行卡，通过 Google Play 订阅 ChatGPT Plus'
 description: '写给关心大陆支付条件的 Android 用户：从核对地区、绑定银行卡到确认 Plus 到账，以及在哪里关闭续费。'
 publishedAt: 2026-11-26
 kind: tech
@@ -8,11 +8,11 @@ tags: [ChatGPT, Google Play, Android]
 draft: false
 ---
 
-我的 ChatGPT Plus 是在 Android 手机上的官方 ChatGPT 应用里买的。整个过程用自己的 Google 账号和自己的 Mastercard，付款由 Google Play 处理。这里有两个账号要记清楚：**Google 账号用来付款和管理续费，购买时登录的 ChatGPT 账号用来享受 Plus 权益。**
+本人的 ChatGPT Plus 是在 Android 手机上的官方 ChatGPT 应用里买的。整个过程用自己的 Google 账号和自己的 Mastercard，付款由 Google Play 处理。这里有两个账号要记清楚：**Google 账号用来付款和管理续费，购买时登录的 ChatGPT 账号用来享受 Plus 权益。**
 
 ## 在中国大陆能直接照做吗？
 
-可以，但需要改地区，最好网上找一个便宜点的地区，至少要低于美区的20$才划算点。截至 2026 年 11 月 26 日，中国大陆未列入 OpenAI 公布的 ChatGPT 支持地区。OpenAI 提醒，从支持范围之外访问可能导致账号受限或停用。Google Play 还有自己的地区要求：要设置新的商店地区，你需要实际位于当地，并拥有来自当地的付款方式。实际上仅凭当地 IP 或一张支持外币支付的卡，也可以满足这两项条件（甚至ip的要求不太严格，能访问google应该就行）。[OpenAI 支持地区](https://help.openai.com/en/articles/7947663-chatgpt-supported-countries) · [Google Play 地区规则](https://support.google.com/googleplay/answer/7431675?hl=zh-Hans)
+可以，但需要改地区，最好网上找一个便宜点的地区，至少要低于美区的20$才划算点。截至 2026 年 11 月 26 日，中国大陆仍未列入 OpenAI 公布的 ChatGPT 支持地区。OpenAI 提醒，从支持范围之外访问可能导致账号受限或停用。Google Play 还有自己的地区要求：要设置新的商店地区，你需要实际位于当地，并拥有来自当地的付款方式。实际上仅凭当地 IP 或一张支持外币支付的卡，也可以满足这两项条件（甚至ip的要求不太严格，能访问google应该就行）。[OpenAI 支持地区](https://help.openai.com/en/articles/7947663-chatgpt-supported-countries) · [Google Play 地区规则](https://support.google.com/googleplay/answer/7431675?hl=zh-Hans)
 
 如果你正在考虑专门为 Plus 办卡，先核对**自己实际使用服务的地点**和**打算使用的付款方式**。
 
