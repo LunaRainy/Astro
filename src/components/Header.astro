@@ -19,11 +19,11 @@ function currentSection(path: string) {
 <header class="site-header">
   <div class="shell header-inner">
     <a class="brand" href={withBase()} aria-label={`${site.title} 首页`}>
-      <span class="brand-mark">
+      <span class="brand-mark" aria-hidden="true">
         <img
           class={presentation.navbar.logo === site.avatar ? 'avatar-portrait-image' : undefined}
           src={withBase(presentation.navbar.logo)}
-          alt=""
+          alt={presentation.navbar.logo === site.avatar ? `${site.author}的头像` : `${site.title} 标识`}
           width={presentation.navbar.logo === site.avatar ? 384 : 36}
           height={presentation.navbar.logo === site.avatar ? 614 : 36}
           decoding="async"
