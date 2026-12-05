@@ -7,6 +7,17 @@ import {
 } from '../scripts/browser-policy.mjs';
 import { Launcher } from 'chrome-launcher';
 import { readFileSync } from 'node:fs';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { launchDedicatedChrome } from '../scripts/browser-policy.mjs';
+
+async function removeLaunchFixture(directory) {
+  const resolved = path.resolve(directory);
+  assert.equal(path.dirname(resolved), path.resolve(os.tmpdir()));
+  assert.match(path.basename(resolved), /^qing-launch-(?:test|fail-test)-/);
+  await rm(resolved, { recursive: true, force: true });
+}
 
 test('Chromium features are merged into one switch without losing launcher defaults', () => {
   const input = [
@@ -88,4 +99,49 @@ test('browser entry points cannot silently fall back to a fresh Chromium launch'
   assert.match(broker, /Launcher\.defaultFlags\(\)/);
   assert.match(broker, /ignoreDefaultFlags: true/);
   assert.match(broker, /userDataDir: profile/);
+});
+
+test('dedicated profile exists before the launcher writes PID files and is retained', async () => {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), 'qing-launch-test-'));
+  const profile = path.join(temporary, 'profile');
+  class FakeLauncher {
+    constructor(options) {
+      this.options = options;
+    }
+    async launch() {
+      assert.equal((await stat(this.options.userDataDir)).isDirectory(), true);
+    }
+    async kill() {
+      this.killed = true;
+    }
+  }
+  try {
+    const chrome = await launchDedicatedChrome({ userDataDir: profile }, FakeLauncher);
+    await chrome.kill();
+    assert.equal((await stat(profile)).isDirectory(), true);
+  } finally {
+    await removeLaunchFixture(temporary);
+  }
+});
+
+test('a partially started test browser is cleaned up when launch rejects', async () => {
+  const temporary = await mkdtemp(path.join(os.tmpdir(), 'qing-launch-fail-test-'));
+  let killed = false;
+  class FailedLauncher {
+    async launch() {
+      throw new Error('PID write failed after child spawn');
+    }
+    async kill() {
+      killed = true;
+    }
+  }
+  try {
+    await assert.rejects(
+      launchDedicatedChrome({ userDataDir: path.join(temporary, 'profile') }, FailedLauncher),
+      /PID write failed/,
+    );
+    assert.equal(killed, true);
+  } finally {
+    await removeLaunchFixture(temporary);
+  }
 });

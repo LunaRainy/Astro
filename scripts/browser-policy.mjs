@@ -10,6 +10,19 @@ export const securityFile = fileURLToPath(
 );
 export const blockedFeatures = ['AutofillAiWalletPrivatePasses', 'AutofillAmbientAutofill'];
 
+export async function launchDedicatedChrome(options, LauncherType) {
+  await mkdir(options.userDataDir, { recursive: true });
+  const chrome = new LauncherType(options);
+  try {
+    await chrome.launch();
+    return chrome;
+  } catch (error) {
+    // Retain the launcher handle even when startup fails after creating its child process.
+    await chrome.kill();
+    throw error;
+  }
+}
+
 // Chromium's last occurrence can replace earlier switches. Preserve all supplied features.
 export function mergeDisabledFeatures(args) {
   const features = new Set(blockedFeatures);

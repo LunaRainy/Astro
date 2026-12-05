@@ -1,4 +1,4 @@
-import { launch, Launcher } from 'chrome-launcher';
+import { Launcher } from 'chrome-launcher';
 import { chromium } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { mkdir, open, readFile, writeFile, unlink } from 'node:fs/promises';
@@ -8,6 +8,7 @@ import {
   sessionFile,
   assertSecurityWatch,
   mergeDisabledFeatures,
+  launchDedicatedChrome,
 } from './browser-policy.mjs';
 
 await assertSecurityWatch();
@@ -47,14 +48,17 @@ try {
     (process.env.PW_CHANNEL === 'chrome' || process.platform === 'win32'
       ? undefined
       : chromium.executablePath());
-  chrome = await launch({
-    chromePath,
-    userDataDir: profile,
-    ignoreDefaultFlags: true,
-    chromeFlags: args,
-    port: 0,
-    handleSIGINT: false,
-  });
+  chrome = await launchDedicatedChrome(
+    {
+      chromePath,
+      userDataDir: profile,
+      ignoreDefaultFlags: true,
+      chromeFlags: args,
+      port: 0,
+      handleSIGINT: false,
+    },
+    Launcher,
+  );
   await assertSecurityWatch();
   const version = await (await fetch(`http://127.0.0.1:${chrome.port}/json/version`)).json();
   const session = {
