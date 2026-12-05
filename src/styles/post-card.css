@@ -22,6 +22,19 @@
   min-width: 0;
   flex: 1;
 }
+.post-card-cover {
+  width: 100%;
+  aspect-ratio: 16/10;
+  object-fit: cover;
+  order: -1;
+  border-radius: var(--radius-sm);
+}
+:root[data-layout='list'] .post-feed .post-card-cover {
+  width: 7rem;
+  height: 5rem;
+  order: 0;
+  flex: none;
+}
 .post-card-title {
   margin: 0 0 var(--space-2);
   font: 600 1.25rem/1.5 var(--sans);
@@ -33,6 +46,18 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
+}
+.post-card-link:focus-visible {
+  background: var(--soft);
+  border-radius: var(--radius-sm);
+}
+:root:not([data-layout='list']) .post-feed .post-card:not(.journal-entry) {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+:root:not([data-layout='list']) .post-feed .post-card:not(.journal-entry) .post-card-link {
+  padding: var(--space-4);
 }
 .post-card .excerpt {
   display: -webkit-box;
@@ -105,6 +130,11 @@
   color: var(--accent);
 }
 @media (max-width: 40rem) {
+  :root[data-layout='list'] .post-feed .post-card-cover {
+    width: 100%;
+    height: auto;
+    order: -1;
+  }
   :root[data-layout='list'] .post-feed .post-card-link {
     flex-direction: column;
     gap: var(--space-2);

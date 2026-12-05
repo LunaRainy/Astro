@@ -90,6 +90,7 @@ jobs:
     timeout-minutes: 15
     env:
       BASE_PATH: /
+      BROWSER_KEEP_ALIVE: '1'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -102,12 +103,26 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e
-      - name: Keep browser failure evidence
-        if: failure()
+      - name: Start preview for visual and performance review
+        run: npm run preview > reports/preview.log 2>&1 &
+      - name: Capture full-page visual review
+        run: node scripts/visual-review.mjs
+      - name: Measure performance in the same browser
+        run: npm run measure:performance
+      - name: Stop the dedicated test browser
+        if: always()
+        run: npm run browser:stop
+      - name: Keep browser review evidence
+        if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: browser-failures
-          path: reports/browser
+          name: browser-review
+          path: |
+            reports/browser
+            reports/visual-review
+            reports/performance
+            reports/preview.log
+            reports/test-browser/broker.log
           retention-days: 7
 
   deploy:

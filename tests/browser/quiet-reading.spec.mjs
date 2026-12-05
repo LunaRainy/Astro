@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.mjs';
 import { statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 

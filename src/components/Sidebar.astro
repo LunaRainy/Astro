@@ -4,14 +4,18 @@ import { presentation } from '../config/presentation';
 import { publishedPosts } from '../lib/content';
 import { groupPostsByTaxonomy } from '../lib/post-query';
 import { withBase, taxonomyPath } from '../lib/paths';
-import Icon from './Icon.astro';
 interface Props {
   side: 'left' | 'right';
+  section?: string;
+  isHome?: boolean;
 }
-const { side } = Astro.props;
+const { side, section, isHome = false } = Astro.props;
 const posts = await publishedPosts();
 const categories = groupPostsByTaxonomy(posts, 'category');
 const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length - a.posts.length);
+const readingPaths = presentation.navbar.links
+  .flatMap((group) => group.items)
+  .filter((item) => ['tech/', 'life/', 'log/', 'archive/', 'notes/'].includes(item.path));
 ---
 
 {side === 'left' ? (
@@ -34,13 +38,6 @@ const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length -
           <span>{interest}</span>
         ))}
       </div>
-      <div class="profile-counts">
-        <a href={withBase('archive/')}>
-          <strong>{posts.length}</strong> 篇
-        </a>
-        <a href={withBase('projects/')}>项目</a>
-        <a href={withBase('music/')}>音乐台</a>
-      </div>
       <nav class="profile-socials" aria-label="社交链接">
         {site.social.map((link) => (
           <a href={link.url} target="_blank" rel="noopener noreferrer">
@@ -51,31 +48,30 @@ const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length -
       </nav>
     </section>
     <section class="sidebar-card browse-widget">
-      <h2>导航</h2>
-      {presentation.navbar.links.map((group) => (
-        <details class="sidebar-directory">
-          <summary>
-            {group.label}
-            <Icon name="chevron" size={15} />
-          </summary>
-          <nav aria-label={`侧栏${group.label}`}>
-            {group.items.map((item) => (
-              <a
-                href={withBase(item.path)}
-                aria-current={Astro.url.pathname === withBase(item.path) ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </details>
-      ))}
+      <h2>阅读</h2>
+      <nav class="reading-paths" aria-label="阅读栏目">
+        {readingPaths.map((item) => (
+          <a
+            href={withBase(item.path)}
+            aria-current={
+              Astro.url.pathname === withBase(item.path)
+                ? 'page'
+                : section === item.path
+                  ? 'location'
+                  : undefined
+            }
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
     </section>
-    <a class="sidebar-card sidebar-note" href={withBase('music/scores/')}>
-      <strong>Summer Pockets</strong>
-      <span>半音阶口琴谱</span>
-      <Icon name="music" size={24} />
-    </a>
+    {!isHome && (
+      <a class="sidebar-card sidebar-note" href={withBase('music/scores/')}>
+        <strong>Summer Pockets</strong>
+        <span>半音阶口琴谱</span>
+      </a>
+    )}
   </>
 ) : (
   <>

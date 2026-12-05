@@ -1,0 +1,30 @@
+---
+import { site } from '../config/site';
+import { presentation } from '../config/presentation';
+import { withBase } from '../lib/paths';
+---
+
+<header class="home-opening library-heading" data-home-opening="shore">
+  <div class="opening-title">
+    <p class="opening-author">
+      <span class="opening-avatar avatar avatar-portrait" style="--avatar-size:24px">
+        <img src={withBase(site.avatar)} alt="" width="384" height="614" decoding="async" />
+      </span>
+      {site.author}
+      <span>个人手记</span>
+    </p>
+    <h1>{site.title}</h1>
+  </div>
+  <p class="library-intro">{site.homeDescription}</p>
+  <figure class="opening-art">
+    <img
+      src={withBase(presentation.wallpaper.responsive.small)}
+      srcset={`${withBase(presentation.wallpaper.responsive.small)} 800w, ${withBase(presentation.wallpaper.responsive.large)} 1280w`}
+      sizes="(max-width: 640px) 96px, 280px"
+      alt="树荫、绣球与夏日水岸"
+      width="800"
+      height="450"
+      decoding="async"
+    />
+  </figure>
+</header>

@@ -3,7 +3,9 @@ import Base from '../layouts/Base.astro';
 import PostFeed from '../components/PostFeed.astro';
 import PostCard from '../components/PostCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import Icon from '../components/Icon.astro';
+import HomeOpening from '../components/HomeOpening.astro';
+import HomeAside from '../components/HomeAside.astro';
+import { tracks } from '../lib/music';
 import { site } from '../config/site';
 import { withBase } from '../lib/paths';
 import { publishedPosts } from '../lib/content';
@@ -23,13 +25,6 @@ const areas = [
     unit: '篇',
   },
   {
-    label: '日志',
-    path: 'log/',
-    icon: 'clock',
-    count: posts.filter((post) => post.data.kind === 'log').length,
-    unit: '篇',
-  },
-  {
     label: '生活',
     path: 'life/',
     icon: 'book',
@@ -43,6 +38,7 @@ const areas = [
     count: posts.filter((post) => post.data.kind === 'reading').length,
     unit: '篇',
   },
+  { label: '音乐台', path: 'music/', count: tracks.length, unit: '首' },
   {
     label: '口琴谱',
     path: 'music/scores/',
@@ -56,35 +52,17 @@ const areas = [
 ---
 
 <Base description={site.homeDescription}>
+  <Fragment slot="sidebar-right">
+    <HomeAside />
+  </Fragment>
   <div class="home-journal" data-home-dashboard data-library-home>
-    <header class="library-heading">
-      <div class="library-title">
-        <h1>{site.title}</h1>
-      </div>
-      <p class="library-intro">{site.homeDescription}</p>
-      <a
-        class="library-search"
-        href={withBase('search/')}
-        data-search-open
-        aria-label="检索标题、标签、正文"
-        aria-keyshortcuts="Control+k Meta+k"
-      >
-        <Icon name="search" size={18} />
-        <span>搜索文章</span>
-        <kbd data-search-shortcut aria-hidden="true">
-          Ctrl K
-        </kbd>
-      </a>
-    </header>
+    <HomeOpening />
     <nav class="library-areas" aria-label="资料分类">
       {areas
         .filter((area) => area.count !== 0)
         .map((area) => (
           <a href={withBase(area.path)}>
             <span>{area.label}</span>
-            <small>
-              {area.count !== null && <strong>{area.count}</strong>} {area.unit}
-            </small>
           </a>
         ))}
     </nav>

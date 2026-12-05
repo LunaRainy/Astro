@@ -481,7 +481,7 @@ main:focus {
   --player-clearance: 320px;
 }
 :root:has(.player-root.is-minimized:not([hidden])) {
-  --player-clearance: 96px;
+  --player-clearance: 88px;
 }
 
 time,

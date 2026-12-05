@@ -1,0 +1,98 @@
+---
+import { tracks } from '../lib/music';
+import { publishedScores } from '../lib/content';
+import { withBase, postPath } from '../lib/paths';
+import { coverPath } from '../lib/player-state';
+const first = tracks[0];
+const scores = await publishedScores();
+---
+
+<section class="home-aside-note" aria-labelledby="home-sound-title">
+  <h2 id="home-sound-title">听与读</h2>
+  {first && (
+    <a class="home-album-link" href={withBase('music/')}>
+      <img
+        src={withBase(coverPath(first, 'thumbnail'))}
+        width="56"
+        height="56"
+        alt={`${first.title} 专辑封面`}
+        decoding="async"
+      />
+      <span>
+        <strong>{first.title}</strong>
+        <small>{first.artist}</small>
+      </span>
+    </a>
+  )}
+  <a class="home-aside-link" href={withBase('music/')}>
+    音乐台 <small>{tracks.length} 首完整曲目</small>
+  </a>
+  {scores.map((score) => (
+    <a class="home-score-link" href={postPath(score.id)}>
+      <span>半音阶口琴谱</span>
+      <strong>{score.data.title}</strong>
+    </a>
+  ))}
+</section>
+<style>
+  .home-aside-note {
+    padding-top: var(--space-2);
+  }
+  h2 {
+    margin-bottom: var(--space-5);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .home-album-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 64px;
+  }
+  img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+  strong {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  small {
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-xs);
+  }
+  .home-aside-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 44px;
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .home-score-link {
+    display: block;
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-5);
+    margin-top: var(--space-5);
+  }
+  .home-score-link span {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: var(--text-xs);
+    color: var(--muted);
+  }
+  a:hover strong,
+  .home-aside-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { postPath, formatDate } from '../lib/paths';
+import Media from './Media.astro';
 interface Props {
   post: CollectionEntry<'posts'>;
   heading?: 'h2' | 'h3';
@@ -8,12 +9,31 @@ interface Props {
 const { post, heading: Heading = 'h2' } = Astro.props;
 ---
 
-<article class="post-card journal-entry">
+<article
+  class:list={[
+    'post-card',
+    'journal-entry',
+    { 'journal-entry--illustrated': Boolean(post.data.cover) },
+  ]}
+>
   <a class="post-card-link" href={postPath(post.id)}>
-    <time datetime={post.data.publishedAt.toISOString()}>{formatDate(post.data.publishedAt)}</time>
-    <Heading class="post-card-title">{post.data.title}</Heading>
-    <p>{post.data.description}</p>
-    {post.data.demo && <span class="sample-badge">示例</span>}
+    <div class="journal-entry-copy">
+      <time datetime={post.data.publishedAt.toISOString()}>
+        {formatDate(post.data.publishedAt)}
+      </time>
+      <Heading class="post-card-title">{post.data.title}</Heading>
+      <p>{post.data.description}</p>
+      {post.data.demo && <span class="sample-badge">示例</span>}
+    </div>
+    {post.data.cover && (
+      <Media
+        src={post.data.cover}
+        alt={post.data.coverAlt}
+        width={320}
+        height={200}
+        class="journal-entry-image"
+      />
+    )}
   </a>
 </article>
 <style>
@@ -24,6 +44,30 @@ const { post, heading: Heading = 'h2' } = Astro.props;
   .journal-entry .post-card-link {
     display: block;
     padding: var(--space-6) 0;
+  }
+  .journal-entry--illustrated .post-card-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 10rem;
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .journal-entry-copy {
+    min-width: 0;
+  }
+  :global(.journal-entry-image) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16/10;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+  @media (max-width: 40rem) {
+    .journal-entry--illustrated .post-card-link {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :global(.journal-entry-image) {
+      grid-row: 1;
+    }
   }
   time {
     display: block;
