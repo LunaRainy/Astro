@@ -3,6 +3,8 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/browser',
   fullyParallel: false,
+  globalSetup: './scripts/browser-setup.mjs',
+  globalTeardown: './scripts/browser-teardown.mjs',
   workers: 1,
   timeout: 90_000,
   expect: { timeout: 10_000 },
@@ -11,7 +13,6 @@ export default defineConfig({
   use: {
     baseURL: process.env.E2E_URL || 'http://localhost:4173',
     browserName: 'chromium',
-    channel: process.env.PW_CHANNEL || undefined,
     viewport: { width: 1440, height: 900 },
     colorScheme: 'light',
     trace: 'retain-on-failure',

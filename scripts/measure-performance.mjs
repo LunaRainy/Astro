@@ -1,36 +1,42 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import lighthouse from 'lighthouse';
+import desktopConfig from 'lighthouse/core/config/desktop-config.js';
+import {
+  ensureBrowserSession,
+  assertSecurityWatch,
+  connectTestBrowser,
+} from './browser-policy.mjs';
 
 const url = process.argv[2] || 'http://localhost:4173/';
 const output = path.resolve(process.env.PERFORMANCE_OUTPUT || 'reports/performance');
 await mkdir(output, { recursive: true });
-const cli = fileURLToPath(new URL('../node_modules/lighthouse/cli/index.js', import.meta.url));
+const session = await ensureBrowserSession();
+const connection = await connectTestBrowser();
+await connection.close();
 const reports = [];
 // Run sequentially: parallel browser audits would distort CPU measurements.
 for (const mode of ['mobile', 'desktop']) {
   const target = path.join(output, `${mode}.json`);
-  const args = [
-    cli,
+  await assertSecurityWatch();
+  // Node API connects to the existing port; unlike the CLI it never launches a fallback Chrome.
+  const run = await lighthouse(
     url,
-    '--output=json',
-    `--output-path=${target}`,
-    '--only-categories=performance,accessibility,best-practices,seo',
-    '--chrome-flags=--headless',
-    '--quiet',
-  ];
-  if (mode === 'desktop') args.push('--preset=desktop');
-  await new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, args, { stdio: 'inherit', windowsHide: true });
-    child.on('error', reject);
-    child.on('exit', (code) =>
-      code === 0 ? resolve() : reject(new Error(`Lighthouse exited ${code}`)),
-    );
-  });
-  const result = JSON.parse(await readFile(target, 'utf8'));
+    {
+      port: session.port,
+      hostname: session.host,
+      output: 'json',
+      logLevel: 'error',
+      onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'],
+    },
+    mode === 'desktop' ? desktopConfig : undefined,
+  );
+  const result = run.lhr;
+  await writeFile(target, JSON.stringify(result, null, 2));
   if (result.runtimeError) throw new Error(result.runtimeError.message);
   reports.push({
+    browserPid: session.browserPid,
+    session: session.id,
     mode,
     url: result.finalDisplayedUrl,
     lighthouseVersion: result.lighthouseVersion,

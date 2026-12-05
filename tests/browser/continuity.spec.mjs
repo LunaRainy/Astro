@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures.mjs';
 
 test.beforeEach(async ({ context, page }) => {
   await context.route('**/*', (route) =>

@@ -329,9 +329,9 @@ dialog.queue-dialog[open] {
 }
 .full-player {
   padding: var(--space-6);
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: var(--radius-lg);
-  background: var(--paper);
+  background: var(--music-tint);
   text-align: center;
 }
 .record-art {
@@ -467,11 +467,11 @@ dialog.queue-dialog[open] {
   position: fixed;
   z-index: var(--z-player);
   right: max(var(--space-4), env(safe-area-inset-right, 0px));
-  bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2);
+  gap: var(--space-1);
+  padding: var(--space-1);
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--paper);
@@ -531,8 +531,10 @@ dialog.queue-dialog[open] {
 }
 .capsule-cover img {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 36px;
+  height: 36px;
+  margin: 4px;
+  border-radius: 50%;
   object-fit: cover;
   animation: capsule-record 18s linear infinite;
   animation-play-state: paused;
@@ -615,6 +617,10 @@ dialog.queue-dialog[open] {
 .music-playlist h2 {
   font: 500 var(--text-xl)/1.4 var(--serif);
   margin: 0 0 var(--space-4);
+}
+.music-playlist .queue-track.current-track {
+  background: var(--soft);
+  border-left: 2px solid var(--accent);
 }
 .music-playlist .queue-track {
   border-radius: 0;

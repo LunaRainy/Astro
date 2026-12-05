@@ -27,7 +27,9 @@ if (element && !globalThis.__shijianAppearance) {
   const surface = root.querySelector<HTMLInputElement>('[data-appearance-solid]');
   const hue = root.querySelector<HTMLInputElement>('[data-display-hue]');
   const controller = createDialogController(dialog, {
-    initialFocus: () => dialog?.querySelector('select'),
+    initialFocus: () =>
+      dialog?.querySelector<HTMLElement>('[data-theme-choice][aria-pressed="true"]') ||
+      dialog?.querySelector('select'),
   });
   function render() {
     const html = document.documentElement;

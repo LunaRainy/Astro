@@ -30,104 +30,113 @@ const config = {
         <Icon name="close" />
       </button>
     </div>
-    <fieldset class="appearance-section">
-      <legend>页面布局</legend>
-      <div class="settings-grid">
-        <label>
-          侧边栏
-          <span class="select-wrap">
-            <select data-display-select="sidebar">
-              <option value="both">双侧边栏</option>
-              <option value="left">仅左侧栏</option>
-              <option value="right">仅右侧栏</option>
-              <option value="none">专注内容</option>
-            </select>
-          </span>
-        </label>
-        <label>
-          文章布局
-          <span class="select-wrap">
-            <select data-display-select="layout">
-              <option value="grid">自适应网格</option>
-              <option value="list">单列列表</option>
-              <option value="masonry">瀑布流</option>
-            </select>
-          </span>
-        </label>
-      </div>
-    </fieldset>
-    <fieldset class="appearance-section">
-      <legend>配色</legend>
-      <div class="theme-options" role="group" aria-label="亮暗色模式">
-        <button type="button" data-theme-choice="light" aria-pressed="false">
-          亮色
-        </button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">
-          暗色
-        </button>
-        <button type="button" data-theme-choice="system" aria-pressed="false">
-          跟随系统
-        </button>
-      </div>
-      <label class="hue-label" for="theme-hue">
-        主题色相{' '}
-        <output data-hue-label for="theme-hue">
-          {presentation.hue}°
-        </output>
-      </label>
-      <input
-        class="hue-slider"
-        id="theme-hue"
-        type="range"
-        min="0"
-        max="359"
-        step="1"
-        data-display-hue
-        aria-label="主题色相"
-      />
-    </fieldset>
-    <fieldset class="appearance-section">
-      <legend>字体</legend>
-      <label class="font-label">
-        页面字体
-        <span class="select-wrap">
-          <select data-display-select="font">
-            {presentation.fonts.map((font) => (
-              <option value={font.id}>{font.label}</option>
-            ))}
-          </select>
-        </span>
-      </label>
-      <p class="font-preview">中文字体 ABC abc 0123456789</p>
-    </fieldset>
-    <fieldset class="appearance-section">
-      <legend>背景</legend>
-      <label>
-        壁纸模式
-        <span class="select-wrap">
-          <select data-display-select="wallpaper">
-            <option value="banner">横幅壁纸</option>
-            <option value="fullscreen">全屏壁纸</option>
-            <option value="transparent">全屏透明壁纸</option>
-            <option value="solid">纯色背景</option>
-          </select>
-        </span>
-      </label>
-      <div class="scene-options" role="group" aria-label="背景画面">
-        <button type="button" data-scene-choice="coast" aria-pressed="true">
-          <span class="scene-swatch scene-swatch-coast" aria-hidden="true"></span>海边夏日
-        </button>
-        <button type="button" data-scene-choice="mist" aria-pressed="false">
-          <span class="scene-swatch scene-swatch-mist" aria-hidden="true"></span>云间微光
-        </button>
-        <button type="button" data-scene-choice="paper" aria-pressed="false">
-          <span class="scene-swatch scene-swatch-paper" aria-hidden="true"></span>安静纸页
-        </button>
-      </div>
-      <label class="surface-option">
-        <input type="checkbox" data-appearance-solid /> 使用实色卡片
-      </label>
-    </fieldset>
+    <div class="appearance-body">
+      <fieldset class="appearance-section">
+        <legend>显示</legend>
+        <div class="theme-options" role="group" aria-label="亮暗色模式">
+          <button type="button" data-theme-choice="light" aria-pressed="false">
+            亮色
+          </button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">
+            暗色
+          </button>
+          <button type="button" data-theme-choice="system" aria-pressed="false">
+            跟随系统
+          </button>
+        </div>
+      </fieldset>
+      <fieldset class="appearance-section">
+        <legend>阅读与背景</legend>
+        <div class="settings-grid">
+          <label>
+            页面字体
+            <span class="select-wrap">
+              <select data-display-select="font">
+                {presentation.fonts.map((font) => (
+                  <option value={font.id}>{font.label}</option>
+                ))}
+              </select>
+            </span>
+          </label>
+          <label>
+            壁纸模式
+            <span class="select-wrap">
+              <select data-display-select="wallpaper">
+                <option value="solid">纯色背景</option>
+                <option value="banner">横幅壁纸</option>
+                <option value="fullscreen">全屏壁纸</option>
+                <option value="transparent">全屏透明壁纸</option>
+              </select>
+            </span>
+          </label>
+        </div>
+        <p class="font-preview">中文字体 ABC abc 0123456789</p>
+      </fieldset>
+      <fieldset class="appearance-section">
+        <legend>页面布局</legend>
+        <div class="settings-grid">
+          <label>
+            侧边栏
+            <span class="select-wrap">
+              <select data-display-select="sidebar">
+                <option value="both">双侧边栏</option>
+                <option value="left">仅左侧栏</option>
+                <option value="right">仅右侧栏</option>
+                <option value="none">专注内容</option>
+              </select>
+            </span>
+          </label>
+          <label>
+            文章布局
+            <span class="select-wrap">
+              <select data-display-select="layout">
+                <option value="list">单列列表</option>
+                <option value="grid">自适应网格</option>
+                <option value="masonry">瀑布流</option>
+              </select>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+      <details class="appearance-advanced" data-appearance-advanced>
+        <summary>
+          色相与背景细节 <span data-hue-label>{presentation.hue}°</span>
+        </summary>
+        <fieldset class="appearance-section">
+          <legend>主题色相</legend>
+          <label class="hue-label" for="theme-hue">
+            色相
+            <output data-hue-label for="theme-hue">
+              {presentation.hue}°
+            </output>
+          </label>
+          <input
+            class="hue-slider"
+            id="theme-hue"
+            type="range"
+            min="0"
+            max="359"
+            step="1"
+            data-display-hue
+            aria-label="主题色相"
+          />
+          <div class="scene-options" role="group" aria-label="背景画面">
+            <button type="button" data-scene-choice="coast" aria-pressed="true">
+              <span class="scene-swatch scene-swatch-coast" aria-hidden="true"></span>海边夏日
+            </button>
+            <button type="button" data-scene-choice="mist" aria-pressed="false">
+              <span class="scene-swatch scene-swatch-mist" aria-hidden="true"></span>云间微光
+            </button>
+            <button type="button" data-scene-choice="paper" aria-pressed="false">
+              <span class="scene-swatch scene-swatch-paper" aria-hidden="true"></span>安静纸页
+            </button>
+          </div>
+          <label class="surface-option">
+            <input type="checkbox" data-appearance-solid /> 使用实色卡片
+          </label>
+        </fieldset>
+      </details>
+    </div>
     <div class="appearance-actions">
       <button class="button" type="button" data-display-reset>
         恢复站点默认

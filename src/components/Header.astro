@@ -8,6 +8,9 @@ interface Props {
   section?: string;
 }
 const { section } = Astro.props;
+const locationItem = presentation.navbar.links
+  .flatMap((group) => group.items)
+  .find((item) => item.path && (current === withBase(item.path) || section === item.path));
 function currentSection(path: string) {
   if (current === withBase(path)) return 'page';
   if (path === 'music/' && current.startsWith(withBase('music/scores/'))) return undefined;
@@ -35,6 +38,15 @@ function currentSection(path: string) {
         <span class="brand-name">{presentation.navbar.title}</span>
       </span>
     </a>
+    {locationItem && (
+      <a
+        class="header-context"
+        href={withBase(locationItem.path)}
+        aria-label={`返回${locationItem.label}`}
+      >
+        {locationItem.label}
+      </a>
+    )}
     <div class="header-tools">
       <details class="site-directory" data-site-directory>
         <summary class="directory-toggle">

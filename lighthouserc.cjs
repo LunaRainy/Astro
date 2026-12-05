@@ -1,4 +1,9 @@
 const { readFileSync } = require('node:fs');
+if (process.platform === 'win32') {
+  throw new Error(
+    'Use npm run measure:performance on Windows. It reuses the guarded browser and requires readable Security monitoring.',
+  );
+}
 // Choose real published content so removing the bundled examples remains safe.
 const article = JSON.parse(readFileSync('./dist/search.json', 'utf8')).find(
   (entry) => entry.kind !== 'project',

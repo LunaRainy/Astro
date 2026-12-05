@@ -41,5 +41,14 @@ const { year, month, day } = calendarDate(date);
         </span>
       )}
     </div>
+    {!featured && data.cover && (
+      <Media
+        src={data.cover}
+        alt={data.coverAlt}
+        width={320}
+        height={200}
+        class="post-card-cover"
+      />
+    )}
   </a>
 </article>
