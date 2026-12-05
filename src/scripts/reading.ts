@@ -157,11 +157,33 @@ function initReading() {
   const resize = new ResizeObserver(update);
   resize.observe(article);
   resize.observe(body);
-  article.querySelector('.mobile-toc')?.addEventListener(
+  const mobileToc = article.querySelector<HTMLDetailsElement>('.mobile-toc');
+  mobileToc?.addEventListener(
     'click',
     (event) => {
-      if ((event.target as Element).closest('a'))
-        article.querySelector<HTMLDetailsElement>('.mobile-toc')!.open = false;
+      const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-toc-link]');
+      if (!link) return;
+      mobileToc.open = false;
+      const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (target) {
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+    },
+    options,
+  );
+  article.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        event.key !== 'Escape' ||
+        !mobileToc?.open ||
+        (event.target as Element).closest('dialog[open]')
+      )
+        return;
+      const restore = mobileToc.contains(document.activeElement);
+      mobileToc.open = false;
+      if (restore) mobileToc.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
     },
     options,
   );

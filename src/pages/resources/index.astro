@@ -1,24 +1,46 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { withBase } from '../../lib/paths';
+import { statSync } from 'node:fs';
+import PageHeading from '../../components/PageHeading.astro';
+const filename = 'QuietTranslate-win11-x64-v2.1.zip';
+const bytes = statSync(`public/downloads/${filename}`).size;
+const size = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(
+  bytes / 1024 / 1024,
+);
 ---
 
 <Base title="资源下载" description="软件下载与版本记录。" section="resources/">
   <div class="shell resource-page">
-    <h1>资源下载</h1>
-    <section class="resource-card" aria-labelledby="qingyi-title">
-      <h2 id="qingyi-title">轻译 v2.1</h2>
+    <PageHeading title="资源下载" />
+    <section class="resource-entry" aria-labelledby="qingyi-title">
+      <h2 id="qingyi-title">轻译</h2>
       <p>取词翻译工具，支持本地英文 OCR。</p>
-      <p class="muted">Windows 11 x64 · ZIP · 4.68 MB</p>
+      <dl>
+        <div>
+          <dt>版本</dt>
+          <dd>v2.1</dd>
+        </div>
+        <div>
+          <dt>平台</dt>
+          <dd>Windows 11 x64</dd>
+        </div>
+        <div>
+          <dt>格式</dt>
+          <dd>ZIP</dd>
+        </div>
+        <div>
+          <dt>大小</dt>
+          <dd>
+            <data value={bytes}>{size} MiB</data>
+          </dd>
+        </div>
+      </dl>
       <p>
         完整解压后运行 <code>QuietTranslate.exe</code>。
       </p>
       <div>
-        <a
-          class="button primary"
-          href={withBase('downloads/QuietTranslate-win11-x64-v2.1.zip')}
-          download
-        >
+        <a class="button primary" href={withBase(`downloads/${filename}`)} download>
           下载轻译 v2.1
         </a>
       </div>
@@ -29,17 +51,37 @@ import { withBase } from '../../lib/paths';
 <style>
   .resource-page {
     max-width: var(--layout-content);
-    padding-block: var(--space-7);
   }
 
-  .resource-card {
+  .resource-entry {
     display: grid;
-    gap: var(--space-2);
     margin-top: var(--space-5);
-    padding: var(--space-5);
-    border: 1px solid var(--glass-edge);
-    border-radius: var(--radius-lg);
-    background: var(--reading-paper);
-    box-shadow: var(--shadow-card);
+    gap: var(--space-4);
+  }
+  h2 {
+    font: 500 var(--text-2xl)/1.4 var(--serif);
+  }
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-7);
+    margin: var(--space-3) 0;
+    padding-block: var(--space-5);
+    border-block: 1px solid var(--line);
+  }
+  dt {
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+  dd {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-base);
+    font-variant-numeric: tabular-nums;
+  }
+  .resource-entry > p {
+    color: var(--body);
+  }
+  .resource-entry code {
+    font-family: var(--mono);
   }
 </style>

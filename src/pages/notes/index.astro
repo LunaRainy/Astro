@@ -29,19 +29,15 @@ const notes = await recentNotes();
 </Base>
 <style>
   .notes-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-5);
+    max-width: var(--layout-reading);
   }
   .note-card {
     min-width: 0;
-    padding: var(--space-5);
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    display: flex;
-    flex-direction: column;
-    min-height: 14rem;
+    padding: var(--space-6) 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: var(--space-5);
   }
   .note-card > div {
     display: flex;
@@ -54,9 +50,9 @@ const notes = await recentNotes();
     color: var(--muted);
   }
   .note-card > p {
-    font: var(--text-lg)/var(--leading-reading) var(--serif);
+    font: var(--text-lg)/1.9 var(--serif);
     white-space: pre-line;
-    margin: var(--space-5) 0;
+    margin: 0;
     overflow-wrap: anywhere;
     flex: 1;
   }
@@ -66,5 +62,11 @@ const notes = await recentNotes();
       serif;
     letter-spacing: 1px;
     color: var(--muted);
+  }
+  @media (max-width: 40rem) {
+    .note-card {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3);
+    }
   }
 </style>

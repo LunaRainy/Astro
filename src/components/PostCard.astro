@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { postPath, formatDate, readingMinutes } from '../lib/paths';
 import Icon from './Icon.astro';
 import Media from './Media.astro';
+import { calendarDate } from '../lib/dates';
 import '../styles/post-card.css';
 interface Props {
   post: CollectionEntry<'posts'>;
@@ -13,6 +14,7 @@ interface Props {
 const { post, featured = false, heading: Heading = 'h3', dateMode = 'published' } = Astro.props;
 const { data } = post;
 const date = dateMode === 'updated' ? data.updatedAt || data.publishedAt : data.publishedAt;
+const { year, month, day } = calendarDate(date);
 ---
 
 <article class:list={['post-card', { featured, 'has-cover': featured && Boolean(data.cover) }]}>
@@ -22,31 +24,16 @@ const date = dateMode === 'updated' ? data.updatedAt || data.publishedAt : data.
         <Media src={data.cover} alt={data.coverAlt} width={480} height={360} eager />
       </div>
     )}
+    <time class="post-card-date" datetime={date.toISOString()} aria-label={formatDate(date)}>
+      {year}.{month}.{day}
+    </time>
     <div class="post-card-content">
-      <div class="post-meta">
-        <span class="post-category">
-          <Icon
-            name={data.format === 'score' ? 'music' : data.kind === 'tech' ? 'code' : 'book'}
-            size={14}
-          />
-          {data.category}
-        </span>
-        <span class="meta-dot"></span>
-        <time datetime={date.toISOString()}>{formatDate(date)}</time>
-        {data.demo && <span class="sample-badge">示例</span>}
-      </div>
       <Heading class="post-card-title">{data.title}</Heading>
       <p class="excerpt">{data.description}</p>
       <div class="post-card-tail">
-        <span class="tag-line">
-          {data.tags.slice(0, 2).map((tag) => (
-            <span>#{tag}</span>
-          ))}
-        </span>
-        <span class="read-time">
-          <Icon name="clock" size={13} />
-          {readingMinutes(post.body)} 分钟
-        </span>
+        <span class="post-category">{data.category}</span>
+        <span class="read-time">{readingMinutes(post.body)} 分钟</span>
+        {data.demo && <span class="sample-badge">示例</span>}
       </div>
       {featured && (
         <span class="text-link">

@@ -30,28 +30,21 @@ function mountFeeds() {
   function reveal() {
     stopMotion();
     if (!active || reducedMotion.matches) return;
-    // Only the first visible group moves. Content below the fold stays present;
-    // a long index never accumulates an ever-growing entrance delay.
+    // A view change gets one short fade; reading never waits for staggered entries.
     for (const feed of feeds) {
       cards
         .get(feed)!
         .filter((card) => card.getBoundingClientRect().top < innerHeight)
         .slice(0, 6)
-        .forEach((card, index) => {
+        .forEach((card) => {
           if (typeof card.animate !== 'function') return;
           animations.push(
-            card.animate(
-              [
-                { opacity: 0.35, transform: 'translateY(4px)' },
-                { opacity: 1, transform: 'translateY(0)' },
-              ],
-              {
-                duration: 150,
-                delay: index * 18,
-                easing: 'cubic-bezier(.22,1,.36,1)',
-                fill: 'backwards',
-              },
-            ),
+            card.animate([{ opacity: 0.65 }, { opacity: 1 }], {
+              duration: 140,
+              delay: 0,
+              easing: 'cubic-bezier(.22,1,.36,1)',
+              fill: 'backwards',
+            }),
           );
         });
     }

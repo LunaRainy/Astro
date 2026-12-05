@@ -1,12 +1,12 @@
 :root {
   --reading-font: var(--site-font, var(--sans));
-  --reading-font-size: 17px;
+  --reading-font-size: 1.125rem;
 }
 :root[data-reading-size='small'] {
-  --reading-font-size: 16px;
+  --reading-font-size: 1rem;
 }
 :root[data-reading-size='large'] {
-  --reading-font-size: 20px;
+  --reading-font-size: 1.25rem;
 }
 .article-layout {
   --article-measure: var(--layout-reading);
@@ -17,10 +17,10 @@
 }
 .article-layout > article {
   min-width: 0;
-  padding: var(--space-6);
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-lg);
-  background: var(--reading-paper);
+  border-radius: 0;
+  background: transparent;
   box-shadow: var(--shadow-card);
 }
 .article-back {
@@ -73,7 +73,7 @@
 .article-heading h1 {
   font-family: var(--sans);
   font-size: clamp(1.75rem, 3vw, 2.25rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--leading-title);
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -92,7 +92,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   line-height: var(--leading-body);
   color: var(--muted);
   overflow-wrap: anywhere;
@@ -172,14 +172,14 @@
 }
 .mobile-toc {
   display: block;
-  padding: 0 var(--space-4);
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  padding: 0;
+  background: var(--bg);
+  border-block: 1px solid var(--line);
+  border-radius: 0;
   margin-bottom: var(--space-6);
   font-size: var(--text-sm);
   position: sticky;
-  top: 96px;
+  top: 72px;
   z-index: var(--z-toc);
   box-shadow: none;
 }
@@ -374,7 +374,7 @@
 }
 .prose :not(pre) > code,
 .prose pre code {
-  font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+  font-family: var(--mono);
 }
 .prose :not(pre) > code {
   background: var(--soft);
@@ -385,7 +385,7 @@
 }
 .prose pre {
   position: relative;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   line-height: var(--leading-body);
   padding: calc(var(--control-size) + var(--space-3)) var(--space-5) var(--space-5);
   border: 1px solid var(--line);
@@ -544,6 +544,15 @@
   }
 }
 @media (max-width: 40rem) {
+  :root {
+    --reading-font-size: 1.0625rem;
+  }
+  :root[data-reading-size='small'] {
+    --reading-font-size: 1rem;
+  }
+  :root[data-reading-size='large'] {
+    --reading-font-size: 1.25rem;
+  }
   .site-layout[data-page-kind='post'] {
     margin-top: var(--space-5);
   }

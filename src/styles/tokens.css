@@ -1,15 +1,15 @@
 /* Color, type and motion have one owner. Layout files consume these values. */
 :root {
-  --bg: #f3f7f8;
-  --paper: #fcfefd;
+  --bg: #fafaf7;
+  --paper: #fffffc;
   --floating: var(--paper);
-  --text: #20333b;
-  --body: #42575f;
-  --muted: #5d7078;
-  --line: #d7e1e5;
-  --accent: hsl(var(--theme-hue, 205) 44% 32%);
+  --text: #293438;
+  --body: #455257;
+  --muted: #657176;
+  --line: #dcded9;
+  --accent: hsl(var(--theme-hue, 205) 28% 34%);
   --accent-contrast: #fff;
-  --soft: hsl(var(--theme-hue, 205) 25% 93%);
+  --soft: hsl(var(--theme-hue, 205) 16% 94%);
   --ribbon: #b65c66;
   --sand: #f3e8e3;
   --focus: var(--accent);
@@ -28,12 +28,12 @@
   );
   --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif;
   --mono: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
-  --layout-page: 96rem;
-  --sidebar-width: 13rem;
+  --layout-page: 88rem;
+  --sidebar-width: 12rem;
   --layout-gap: clamp(1.5rem, 2.5vw, 2.5rem);
   --layout-content: 60rem;
-  --layout-reading: 44rem;
-  --layout-reading-wide: 51rem;
+  --layout-reading: 48rem;
+  --layout-reading-wide: 53rem;
   --layout-toc: 13rem;
   --layout-reading-gap: 3rem;
   --page-gutter: clamp(1.125rem, 3vw, 2.5rem);
@@ -55,10 +55,10 @@
   --text-display: clamp(1.875rem, 3vw, 2.25rem);
   --weight-body: 400;
   --weight-medium: 500;
-  --weight-heading: 650;
+  --weight-heading: 600;
   --leading-body: 1.75;
   --leading-title: 1.35;
-  --leading-reading: 1.78;
+  --leading-reading: 1.85;
   --radius-sm: 0.25rem;
   --radius-control: 0.375rem;
   --radius-md: 0.5rem;
@@ -92,13 +92,13 @@
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --bg: #141f28;
-  --paper: #1b2933;
-  --text: #e1eaf0;
-  --body: #c4d2da;
-  --muted: #a1b4c0;
-  --line: #344650;
-  --accent: hsl(var(--theme-hue, 205) 48% 74%);
+  --bg: #1b2125;
+  --paper: #232b30;
+  --text: #e4e8e7;
+  --body: #c8d0d0;
+  --muted: #a3b0b2;
+  --line: #3b464b;
+  --accent: hsl(var(--theme-hue, 205) 33% 74%);
   --accent-contrast: #142832;
   --danger: #eba2ae;
   --soft: hsl(var(--theme-hue, 205) 18% 23%);

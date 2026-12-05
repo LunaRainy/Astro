@@ -378,15 +378,15 @@ main:focus {
 }
 .page-heading h1 {
   margin: 0;
-  font: 650 clamp(1.5rem, 3vw, 1.875rem)/var(--leading-title) var(--sans);
+  font: 600 clamp(1.625rem, 3vw, 2rem)/var(--leading-title) var(--sans);
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 
 .empty-state {
-  padding: var(--space-8) var(--space-5);
+  padding: var(--space-6) 0;
   color: var(--muted);
-  text-align: center;
+  text-align: left;
 }
 .empty-state svg {
   margin-bottom: var(--space-4);

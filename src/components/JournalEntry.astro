@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { postPath, formatDate } from '../lib/paths';
+interface Props {
+  post: CollectionEntry<'posts'>;
+  heading?: 'h2' | 'h3';
+}
+const { post, heading: Heading = 'h2' } = Astro.props;
+---
+
+<article class="post-card journal-entry">
+  <a class="post-card-link" href={postPath(post.id)}>
+    <time datetime={post.data.publishedAt.toISOString()}>{formatDate(post.data.publishedAt)}</time>
+    <Heading class="post-card-title">{post.data.title}</Heading>
+    <p>{post.data.description}</p>
+    {post.data.demo && <span class="sample-badge">示例</span>}
+  </a>
+</article>
+<style>
+  .journal-entry {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .journal-entry .post-card-link {
+    display: block;
+    padding: var(--space-6) 0;
+  }
+  time {
+    display: block;
+    margin-bottom: var(--space-3);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  h2,
+  h3 {
+    margin: 0 0 var(--space-3);
+    font: 500 1.5rem/1.55 var(--serif);
+    overflow-wrap: anywhere;
+  }
+  p {
+    max-width: 42rem;
+    color: var(--body);
+    font-size: var(--text-base);
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+  a:hover :is(h2, h3) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  .sample-badge {
+    display: inline-block;
+    margin-top: var(--space-3);
+  }
+</style>

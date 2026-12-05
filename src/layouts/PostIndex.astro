@@ -9,15 +9,20 @@ interface Props {
   title: string;
   description: string;
   posts: CollectionEntry<'posts'>[];
-  kind?: 'tech' | 'life' | 'log';
+  kind?: 'tech' | 'life' | 'log' | 'reading';
   section?: string;
 }
-const { title, description, posts, section } = Astro.props;
+const { title, description, posts, section, kind = 'tech' } = Astro.props;
 const categories = groupPostsByTaxonomy(posts, 'category');
 ---
 
-<Base title={title} description={description} section={section} auxiliary="index">
-  <div class="post-index">
+<Base
+  title={title}
+  description={description}
+  section={section}
+  auxiliary={kind === 'tech' && posts.length > 0 ? 'index' : 'none'}
+>
+  <div class="post-index" data-content-kind={kind}>
     <div class="index-heading">
       <PageHeading title={title} />
       <nav class="filter-links" aria-label="文章分类">
@@ -32,16 +37,28 @@ const categories = groupPostsByTaxonomy(posts, 'category');
       </nav>
     </div>
     <section aria-label="文章列表">
-      <PostFeed posts={posts} />
+      {posts.length > 0 && (
+        <PostFeed
+          posts={posts}
+          variant={kind === 'reading' ? 'reading' : kind === 'tech' ? 'articles' : 'journal'}
+        />
+      )}
       {posts.length === 0 && (
         <div class="empty-state">
-          <h2>暂无文章</h2>
+          <h2>{kind === 'reading' ? '暂无阅读笔记' : '暂无文章'}</h2>
+          <a class="text-link" href={withBase('archive/')}>
+            查看文章归档
+          </a>
         </div>
       )}
     </section>
   </div>
 </Base>
 <style>
+  .post-index:not([data-content-kind='tech']) {
+    max-width: var(--layout-reading);
+    margin-inline: auto;
+  }
   .index-heading {
     padding: 0;
     margin-bottom: var(--space-5);

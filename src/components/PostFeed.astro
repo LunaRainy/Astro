@@ -3,12 +3,14 @@ import type { CollectionEntry } from 'astro:content';
 import PostCard from './PostCard.astro';
 import { presentation } from '../config/presentation';
 import Icon from './Icon.astro';
+import JournalEntry from './JournalEntry.astro';
 interface Props {
   posts: CollectionEntry<'posts'>[];
   heading?: 'h2' | 'h3';
   dateMode?: 'published' | 'updated';
+  variant?: 'articles' | 'journal' | 'reading';
 }
-const { posts, heading = 'h2', dateMode = 'published' } = Astro.props;
+const { posts, heading = 'h2', dateMode = 'published', variant = 'articles' } = Astro.props;
 ---
 
 <div class="feed-toolbar">
@@ -55,13 +57,18 @@ const { posts, heading = 'h2', dateMode = 'published' } = Astro.props;
 <div
   class="post-feed"
   data-post-feed
+  data-feed-variant={variant}
   data-column-width={presentation.posts.columnWidth}
   data-card-gap={presentation.posts.gap}
   style={`--card-min: ${presentation.posts.columnWidth}px; --card-gap: ${presentation.posts.gap}px`}
 >
-  {posts.map((post) => (
-    <PostCard post={post} heading={heading} dateMode={dateMode} />
-  ))}
+  {posts.map((post) =>
+    variant === 'articles' ? (
+      <PostCard post={post} heading={heading} dateMode={dateMode} />
+    ) : (
+      <JournalEntry post={post} heading={heading} />
+    ),
+  )}
 </div>
 <script>
   import '../scripts/post-feed';

@@ -1,93 +1,58 @@
 .home-journal {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-7);
   container-type: inline-size;
 }
 .library-heading {
-  padding: var(--space-2) 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-5);
+  row-gap: var(--space-3);
+  padding-top: var(--space-3);
 }
 .library-title {
+  grid-column: 1/-1;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-3);
 }
 .library-title h1 {
-  font: 700 var(--text-display)/1.18 var(--sans);
-  letter-spacing: -0.025em;
+  font:
+    500 clamp(2rem, 3.2vw, 2.75rem)/1.15 Georgia,
+    var(--serif);
+  letter-spacing: -0.03em;
 }
 .library-intro {
-  margin-top: var(--space-3);
-  max-width: 42ch;
+  max-width: 42rem;
   color: var(--body);
-  font-size: var(--text-sm);
-}
-.home-selected > h2 {
-  margin-bottom: var(--space-3);
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-}
-.selected-posts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
-}
-.home-selected .post-card {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.home-selected .post-card-link {
-  padding: 0;
-  border-radius: 0;
-}
-.home-selected .post-card-link:hover {
-  background: transparent;
-}
-.home-selected .post-card-title {
-  font-size: var(--text-lg);
-}
-.home-selected .post-card-tail {
-  display: none;
-}
-.library-meta {
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
+  font-size: var(--text-base);
+  line-height: 1.85;
 }
 .library-search {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
-  min-height: 52px;
-  padding: var(--space-3) 0;
-  margin-top: var(--space-5);
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
+  align-self: end;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--body);
   font-size: var(--text-sm);
-  transition:
-    border-color var(--duration-fast),
-    color var(--duration-fast);
+  text-underline-offset: 0.25em;
 }
 .library-search:hover {
-  border-color: var(--accent);
-  color: var(--text);
-}
-.library-search > svg {
   color: var(--accent);
+  text-decoration: underline;
 }
 .library-search kbd {
-  margin-left: auto;
   white-space: nowrap;
 }
 .library-areas {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
+  gap: 0 var(--space-5);
+  padding-block: 0;
+  border-block: 1px solid var(--line);
 }
 .library-areas a {
   display: inline-flex;
@@ -99,6 +64,8 @@
 }
 .library-areas a:hover {
   color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 .library-areas small {
   color: var(--muted);
@@ -108,34 +75,75 @@
 .library-areas strong {
   font-weight: 400;
 }
+.home-selected {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+.home-selected > h2 {
+  margin-bottom: var(--space-5);
+  font: 500 var(--text-xl)/1.4 var(--serif);
+}
+.selected-posts {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: var(--space-6);
+}
+.home-selected .post-card {
+  border: 0;
+}
+.home-selected .post-card-link {
+  display: block;
+  padding: 0;
+}
+.home-selected .post-card-date {
+  display: block;
+  margin-bottom: var(--space-3);
+}
+.home-selected .post-card-title {
+  font-size: var(--text-xl);
+}
+.home-selected .post-card:first-child .post-card-title {
+  font-size: 1.5rem;
+}
+.home-selected .post-card .excerpt {
+  font-size: var(--text-base);
+}
 .home-journal .section-heading {
   margin-bottom: var(--space-4);
 }
 .journal-projects {
-  margin-top: var(--space-5);
   padding-top: var(--space-5);
   border-top: 1px solid var(--line);
 }
 @media (max-width: 40rem) {
-  .selected-posts {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .home-journal {
-    gap: var(--space-5);
+    gap: 1.25rem;
   }
   .library-heading {
+    display: block;
     padding-top: 0;
   }
   .library-title {
     display: block;
   }
-  .library-meta {
-    margin-top: var(--space-2);
+  .library-intro {
+    margin-top: var(--space-3);
+    font-size: 0.9375rem;
   }
-  .library-areas {
-    gap: 0 var(--space-5);
+  .library-search {
+    margin-top: 0;
   }
   .library-search kbd {
     display: none;
+  }
+  .library-areas {
+    gap: 0 var(--space-4);
+  }
+  .selected-posts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+  .home-selected .post-card:first-child .post-card-title {
+    font-size: var(--text-xl);
   }
 }

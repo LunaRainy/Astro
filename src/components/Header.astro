@@ -23,7 +23,9 @@ function currentSection(path: string) {
         <img
           class={presentation.navbar.logo === site.avatar ? 'avatar-portrait-image' : undefined}
           src={withBase(presentation.navbar.logo)}
-          alt={presentation.navbar.logo === site.avatar ? `${site.author}的头像` : `${site.title} 标识`}
+          alt={
+            presentation.navbar.logo === site.avatar ? `${site.author}的头像` : `${site.title} 标识`
+          }
           width={presentation.navbar.logo === site.avatar ? 384 : 36}
           height={presentation.navbar.logo === site.avatar ? 614 : 36}
           decoding="async"
@@ -37,7 +39,7 @@ function currentSection(path: string) {
       <details class="site-directory" data-site-directory>
         <summary class="directory-toggle">
           <Icon name="menu" size={18} />
-          <span>目录</span>
+          <span>导航</span>
         </summary>
         <nav class="directory-panel" aria-label="站点目录">
           {presentation.navbar.links.map(({ label, items }) => (

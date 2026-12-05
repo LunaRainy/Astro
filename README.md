@@ -93,7 +93,7 @@ printf("hello\n");
 
 `first-note` 是文章地址的一部分。发布后修改标题，保留文件名，就能保留原链接。修改正文时可添加 `updatedAt: 2026-12-01`，填写实际修订日期，不改原发布时间。
 
-想把文章放进首页“选读”，添加 `featured: true`。首页最多展示两篇，按发布时间选择；下面的“最近更新”展示另外六篇，不重复选读文章。所有已发布内容仍能从归档找到。
+想把文章放进首页“选读”，添加 `featured: true`。首页先展示六篇最近更新，再展示最多两篇选读，两个区域不重复。所有已发布内容仍能从归档找到。
 
 草稿不会生成页面。准备本地预览时，把 `draft` 改为 `false`，保存后访问 `/posts/first-note/`。只在本地修改不会自动发布；提交并推送后才会触发部署。填写未来日期不会延迟发布，暂不发布应保持 `draft: true`。公开仓库中的草稿源文件仍能被查看，私密记录放在仓库外。
 
@@ -185,7 +185,8 @@ git push origin main
 - 测性能时保持 `npm run preview` 运行，在另一个终端执行 `npm run measure:performance`。电脑需有 Chrome；移动端和桌面报告保存在 `reports/performance/`。分数受机器与网络影响，比较时保持测试条件一致。
 - [写作说明](docs/WRITING.md)：字段、Markdown、MDX、图片和琴谱。
 - [布局与外观](docs/LAYOUT.md)：侧栏、文章视图、字体、背景与页脚。
-- [界面与交互维护](docs/INTERFACE.md)：当前布局、状态边界、测试与设计取舍。
+- [本轮视觉与验收记录](docs/QUIET-DESIGN.md)：页面变化、设计变量和验证边界。
+- [界面与交互维护](docs/INTERFACE.md)：布局、状态边界和此前的设计记录。
 - [前一轮视觉记录](docs/CRAFT.md)：去除多余卡片与角色动效的诊断依据。
 - [部署与迁移](docs/DEPLOYMENT.md)：Pages、自定义域名与旧站数据恢复。
 - [终端](docs/TERMINAL.md)：浏览器内的模拟 shell 与命令边界。

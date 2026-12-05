@@ -243,10 +243,10 @@ body {
 
 main > .shell:not(.home-dashboard):not(.article-layout) {
   margin-top: var(--space-5);
-  padding: 0 var(--space-6) var(--space-6);
+  padding: 0 0 var(--space-6);
   border: 0;
   border-radius: var(--radius-lg);
-  background: var(--reading-paper);
+  background: transparent;
   box-shadow: var(--shadow-card);
 }
 .appearance-dialog {
@@ -373,7 +373,7 @@ main > .shell:not(.home-dashboard):not(.article-layout) {
 }
 @media (max-width: 40rem) {
   main > .shell:not(.home-dashboard):not(.article-layout) {
-    padding-inline: var(--space-4);
+    padding-inline: 0;
   }
   .site-footer {
     padding-inline: var(--space-2);
