@@ -132,6 +132,19 @@ test('resource metadata matches the actual ZIP and download works with keyboard 
   );
   await expect(page.locator('main data')).toHaveAttribute('value', String(disk.size));
   await expect(page.locator('main dl dt')).toHaveCount(4);
+  await expect(page.locator('[data-companion-root]')).toBeVisible();
+  expect(
+    await page
+      .locator('.site-footer > p')
+      .first()
+      .evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        if (box.top < 0 || box.bottom > innerHeight) return true;
+        const hit = document.elementFromPoint(box.left + 2, box.top + box.height / 2);
+        return hit === node || node.contains(hit);
+      }),
+    'visible footer text must not sit behind the companion',
+  ).toBe(true);
   await link.focus();
   const pending = page.waitForEvent('download');
   await page.keyboard.press('Enter');
