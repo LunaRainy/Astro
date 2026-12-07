@@ -50,22 +50,21 @@ body {
 }
 .site-header {
   position: sticky;
-  top: 0;
+  top: var(--space-3);
   z-index: var(--z-header);
-  width: 100%;
-  margin: 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
+  width: min(var(--layout-page), calc(100% - 2 * var(--page-gutter)));
+  margin: var(--space-4) auto 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
   background: var(--glass);
   box-shadow: var(--shadow-card);
 }
 .header-inner {
   display: flex;
   align-items: center;
-  width: min(var(--layout-page), calc(100% - 2 * var(--page-gutter)));
-  min-height: 64px;
-  padding: var(--space-2) 0;
+  width: 100%;
+  min-height: 68px;
+  padding: var(--space-2) var(--space-5);
   gap: var(--space-4);
 }
 .brand {
@@ -136,8 +135,8 @@ body {
 .directory-panel {
   position: absolute;
   top: calc(100% + var(--space-2));
-  right: max(var(--page-gutter), calc((100vw - var(--layout-page)) / 2));
-  width: min(620px, calc(100vw - 2 * var(--page-gutter)));
+  right: var(--space-4);
+  width: min(620px, calc(100vw - 2 * var(--page-gutter) - 2rem));
   max-height: calc(100dvh - 120px);
   overflow: auto;
   display: grid;
@@ -265,10 +264,10 @@ body {
 
 main > .shell:not(.home-dashboard):not(.article-layout) {
   margin-top: var(--space-5);
-  padding: 0 0 var(--space-6);
-  border: 0;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: transparent;
+  background: var(--paper);
   box-shadow: var(--shadow-card);
 }
 .appearance-dialog {
@@ -402,14 +401,14 @@ main > .shell:not(.home-dashboard):not(.article-layout) {
 }
 @media (max-width: 832px) {
   .site-header {
-    top: 0;
-    margin-top: 0;
-    border-radius: 0;
+    top: var(--space-2);
+    margin-top: var(--space-3);
+    border-radius: var(--radius-md);
   }
   .header-inner {
     min-height: 64px;
     gap: var(--space-2);
-    padding-inline: 0;
+    padding-inline: var(--space-4);
   }
   .header-tools {
     margin-left: auto;
@@ -436,7 +435,7 @@ main > .shell:not(.home-dashboard):not(.article-layout) {
 }
 @media (max-width: 40rem) {
   main > .shell:not(.home-dashboard):not(.article-layout) {
-    padding-inline: 0;
+    padding: var(--space-4);
   }
   .site-footer {
     padding-inline: var(--space-2);

@@ -38,7 +38,6 @@ const first = companions[0];
           data-companion-image
         />
       </span>
-      <span class="companion-effects" data-companion-effects aria-hidden="true"></span>
     </button>
     <div class="companion-toolbar">
       <button
@@ -75,7 +74,7 @@ const first = companions[0];
     <span class="companion-thumbnail" aria-hidden="true"></span>
   </button>
   <span id="companion-help" class="sr-only">
-    点击亚托莉会有不同的小动作，连续点三下有彩蛋。长按或点爱心可以摸摸头。拖动角色可移动位置；键盘方向键移动，Home
+    点击亚托莉可对话，连续点三下有彩蛋。长按或点爱心可以摸摸头。拖动角色可移动位置；键盘方向键移动，Home
     键复位。星星按钮可设置安静陪伴、位置复位或隐藏。
   </span>
   <script
@@ -116,5 +115,30 @@ const first = companions[0];
   </dialog>
 </aside>
 <script>
-  import '../scripts/companion';
+  const key = `shijian:${document.body.dataset.base || '/'}:companion-v1`;
+
+  function revealCompanionButton() {
+    document.querySelectorAll<HTMLButtonElement>('[data-companion-show]').forEach((button) => {
+      button.hidden = false;
+    });
+  }
+
+  revealCompanionButton();
+  document.addEventListener('astro:page-load', revealCompanionButton);
+
+  document.addEventListener('click', async (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest<HTMLButtonElement>('[data-companion-show]');
+    if (!button) return;
+    const { showCompanion } = await import('../scripts/companion');
+    if (button.isConnected) showCompanion?.();
+  });
+
+  try {
+    if (JSON.parse(localStorage.getItem(key) || 'null')?.hidden === false) {
+      void import('../scripts/companion');
+    }
+  } catch {
+    /* The footer still offers the companion when preferences are unavailable. */
+  }
 </script>

@@ -30,6 +30,27 @@ async function startMusic(page) {
   return page.locator('audio').getAttribute('data-instance');
 }
 
+test('a cold article visit does not load music or companion resources', async ({ page }) => {
+  const requests = [];
+  page.on('request', (request) => {
+    requests.push(new URL(request.url()).pathname);
+  });
+  await page.goto('/posts/ci-checks-that-matter/');
+  await expect.poll(() => page.evaluate(() => window.__pageLoads)).toBeGreaterThan(0);
+  await expect(page.locator('#article-content')).toBeVisible();
+  await expect(page.locator('#persistent-player')).toBeHidden();
+  await expect(page.locator('#site-companion')).toBeHidden();
+  expect(await page.locator('audio').getAttribute('data-instance')).toBeNull();
+  expect(
+    requests.filter((path) => /\/(?:music|images\/companions)\/|\/_astro\/companion\./.test(path)),
+  ).toEqual([]);
+
+  await directoryNavigation(page, '/music/');
+  await expect(page.locator('#persistent-player')).toHaveAttribute('data-playback-state', 'idle');
+  await directoryNavigation(page, '/tech/');
+  await expect(page.locator('#persistent-player')).toBeHidden();
+});
+
 test('30 client navigations preserve one playing media element and do not duplicate reading controls', async ({
   page,
 }) => {
@@ -143,6 +164,8 @@ test('ATRI drag is not a tap; hiding persists, footer restores, quiet and reduce
   page,
 }) => {
   await page.goto('/');
+  await page.locator('[data-companion-show]').click();
+  await page.keyboard.press('Escape');
   const character = page.locator('[data-companion-greet]');
   await character.click({ clickCount: 3, delay: 80 });
   await expect(page.locator('[data-companion-bubble]')).toContainText('连续呼叫三次');
@@ -170,8 +193,11 @@ test('ATRI drag is not a tap; hiding persists, footer restores, quiet and reduce
   await expect(page.locator('#site-companion')).toBeHidden();
   await page.locator('[data-companion-show]').click();
   await expect(page.locator('#site-companion')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await directoryNavigation(page, '/music/');
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(page.locator('[data-companion-expand]')).toBeVisible();
+  await expect(page.locator('[data-player-capsule]')).toBeVisible();
   const characterBox = await page.locator('#site-companion').boundingBox();
   const playerBox = await page.locator('[data-player-capsule]').boundingBox();
   expect(

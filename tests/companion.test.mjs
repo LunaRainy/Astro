@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { advanceTap } from '../src/lib/companion-reactions.ts';
 import { readFile } from 'node:fs/promises';
 import {
   parseCompanions,
@@ -54,7 +55,8 @@ test('preferences survive valid saves, recover removed characters and respect mo
     parseCompanionPreference(JSON.stringify({ ...saved, id: 'hitori' }), catalog),
     saved,
   );
-  assert.equal(parseCompanionPreference('null', catalog).hidden, false);
+  assert.equal(parseCompanionPreference('null', catalog).hidden, true);
+  assert.equal(parseCompanionPreference('{"hidden":false}', catalog).hidden, false);
   assert.equal(
     parseCompanionPreference('{"id":"removed","compact":"false"}', catalog, true).id,
     'atri',
@@ -66,6 +68,14 @@ test('preferences survive valid saves, recover removed characters and respect mo
   });
   assert.equal(parseCompanionPreference('{"position":{"x":"oops","y":1}}', catalog).position, null);
 });
+test('successive taps accumulate within the interaction window', () => {
+  const first = advanceTap(null, 100);
+  const second = advanceTap(first, 200);
+  assert.deepEqual(advanceTap(second, 260), { count: 3, at: 260 });
+  assert.deepEqual(advanceTap(second, 1200), { count: 1, at: 1200 });
+  assert.deepEqual(advanceTap(second, 90), { count: 1, at: 90 });
+});
+
 test('dragged positions remain reachable after viewport changes', () => {
   assert.deepEqual(
     placeCompanion({ x: -50, y: 9999 }, { width: 128, height: 200 }, { width: 390, height: 844 }),

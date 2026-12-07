@@ -132,6 +132,8 @@ test('resource metadata matches the actual ZIP and download works with keyboard 
   );
   await expect(page.locator('main data')).toHaveAttribute('value', String(disk.size));
   await expect(page.locator('main dl dt')).toHaveCount(4);
+  await page.locator('[data-companion-show]').click();
+  await page.keyboard.press('Escape');
   await expect(page.locator('[data-companion-root]')).toBeVisible();
   expect(
     await page

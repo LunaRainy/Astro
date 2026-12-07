@@ -1,6 +1,6 @@
 .home-journal {
   display: grid;
-  gap: var(--space-7);
+  gap: var(--space-5);
   container-type: inline-size;
 }
 .home-opening {
@@ -9,6 +9,10 @@
   column-gap: var(--space-6);
   row-gap: var(--space-3);
   align-items: start;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
 }
 .opening-title {
   grid-column: 1;
@@ -31,10 +35,8 @@
 }
 .opening-title h1 {
   margin: var(--space-2) 0 0;
-  font:
-    500 clamp(2.25rem, 4vw, 3.25rem)/1.15 Georgia,
-    var(--serif);
-  letter-spacing: -0.04em;
+  font: 650 clamp(2rem, 4vw, 2.75rem)/1.2 var(--sans);
+  letter-spacing: -0.025em;
 }
 .library-intro {
   grid-column: 1;
@@ -72,8 +74,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-5);
-  padding-block: 0;
-  border-block: 1px solid var(--line);
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
 }
 .library-areas a {
   display: inline-flex;
@@ -89,24 +93,23 @@
   text-underline-offset: 0.3em;
 }
 .home-selected {
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--line);
+  padding-top: var(--space-2);
 }
 .home-selected > h2 {
   margin-bottom: var(--space-5);
-  font: 500 var(--text-xl)/1.4 var(--serif);
+  font: 600 var(--text-xl)/1.4 var(--sans);
 }
 .selected-posts {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-6);
 }
 .home-selected .post-card {
-  border: 0;
+  border: 1px solid var(--line);
 }
 .home-selected .post-card-link {
   display: block;
-  padding: 0;
+  padding: var(--space-5);
 }
 .home-selected .post-card-date {
   display: block;
@@ -116,7 +119,7 @@
   font-size: var(--text-xl);
 }
 .home-selected .post-card:first-child .post-card-title {
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
 }
 .home-selected .post-card .excerpt {
   font-size: var(--text-base);
@@ -131,8 +134,7 @@
   font-size: 0.9375rem;
 }
 .journal-projects {
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--line);
+  padding-top: var(--space-2);
 }
 @media (max-width: 40rem) {
   .home-journal {

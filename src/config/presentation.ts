@@ -2,7 +2,7 @@ import { site } from './site';
 
 /** Build-time defaults. Visitor overrides live only in their own browser. */
 export const presentation = {
-  sidebar: { position: 'both' as const, tablet: 'left' as const },
+  sidebar: { position: 'left' as const, tablet: 'left' as const },
   posts: { defaultMode: 'list' as const, columnWidth: 280, gap: 12 },
   wallpaper: {
     mode: 'solid' as const,
@@ -19,8 +19,8 @@ export const presentation = {
   fonts: [
     {
       id: 'system',
-      label: '系统黑体',
-      family: 'system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
+      label: 'Roboto · 系统黑体',
+      family: 'Roboto, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
     },
     {
       id: 'serif',
