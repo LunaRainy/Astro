@@ -1,0 +1,38 @@
+import { getPaginationItems } from '../lib/pagination';
+
+export function setupPagination(feed: HTMLElement, cards: HTMLElement[]) {
+  const nav = feed.nextElementSibling;
+  if (!(nav instanceof HTMLElement)) return;
+  const pageSize = Number(feed.dataset.pageSize) || 5;
+  const total = Math.ceil(cards.length / pageSize);
+  if (!total) return;
+  const url = new URL(location.href);
+  url.hash = feed.id;
+  const page = Math.max(1, Math.min(total, parseInt(url.searchParams.get('page') || '1', 10) || 1));
+  cards.forEach((card, index) => {
+    card.hidden = index < (page - 1) * pageSize || index >= page * pageSize;
+  });
+  function setTarget(node: HTMLAnchorElement, target: number) {
+    const enabled = target >= 1 && target <= total;
+    node.setAttribute('aria-disabled', String(!enabled));
+    if (enabled) {
+      url.searchParams.set('page', String(target));
+      node.href = url.href;
+    } else node.removeAttribute('href');
+  }
+  const [previous, group, next] = nav.children;
+  setTarget(previous as HTMLAnchorElement, page - 1);
+  setTarget(next as HTMLAnchorElement, page + 1);
+  group.replaceChildren();
+  for (const item of getPaginationItems(page, total)) {
+    const node = document.createElement(item === 'ellipsis' ? 'span' : 'a');
+    node.textContent = item === 'ellipsis' ? '…' : String(item);
+    node.className = item === 'ellipsis' ? 'pagination-gap' : 'pagination-page';
+    if (typeof item === 'number') {
+      if (item === page) node.setAttribute('aria-current', 'page');
+      setTarget(node as HTMLAnchorElement, item);
+    }
+    group.append(node);
+  }
+  nav.hidden = false;
+}

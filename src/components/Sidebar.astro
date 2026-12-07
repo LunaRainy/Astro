@@ -81,7 +81,7 @@ const readingPaths = presentation.navbar.links
         {categories.map((group) => (
           <a href={taxonomyPath('categories', group.name)}>
             <span>{group.name}</span>
-            <small>{group.posts.length}</small>
+            <small class="category-count">{group.posts.length}</small>
           </a>
         ))}
       </nav>

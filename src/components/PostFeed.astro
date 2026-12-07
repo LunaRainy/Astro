@@ -4,6 +4,7 @@ import PostCard from './PostCard.astro';
 import { presentation } from '../config/presentation';
 import Icon from './Icon.astro';
 import JournalEntry from './JournalEntry.astro';
+import '../styles/pagination.css';
 interface Props {
   posts: CollectionEntry<'posts'>[];
   heading?: 'h2' | 'h3';
@@ -56,6 +57,8 @@ const { posts, heading = 'h2', dateMode = 'published', variant = 'articles' } = 
 </div>
 <div
   class="post-feed"
+  id="article-list"
+  data-page-size={presentation.posts.pageSize}
   data-post-feed
   data-feed-variant={variant}
   data-column-width={presentation.posts.columnWidth}
@@ -70,6 +73,15 @@ const { posts, heading = 'h2', dateMode = 'published', variant = 'articles' } = 
     ),
   )}
 </div>
+<nav class="pagination" aria-label="文章分页" data-pagination hidden>
+  <a class="pagination-arrow" aria-label="上一页" aria-disabled="true">
+    ‹
+  </a>
+  <div class="pagination-group"></div>
+  <a class="pagination-arrow" aria-label="下一页" aria-disabled="true">
+    ›
+  </a>
+</nav>
 <script>
   import '../scripts/post-feed';
 </script>

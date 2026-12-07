@@ -154,6 +154,12 @@ test('history restores list scroll, hashes locate chapters and code copy control
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/tech/');
   const link = page.locator('main a[href$="/posts/start-with-one-question/"]');
+  if (!(await link.isVisible())) {
+    await page
+      .getByRole('navigation', { name: '文章分页', exact: true })
+      .getByRole('link', { name: '下一页', exact: true })
+      .click();
+  }
   await link.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => scrollY);
   await link.click();
@@ -173,7 +179,7 @@ test('history restores list scroll, hashes locate chapters and code copy control
   await page.goBack();
   await expect(page).not.toHaveURL(/#/);
   await page.goBack();
-  await expect(page).toHaveURL(/\/tech\/$/);
+  await expect(page).toHaveURL(/\/tech\/(?:\?|$)/);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, 0);
   await page.goForward();
   await expect(page.locator('#article-content')).toBeVisible();

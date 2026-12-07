@@ -130,25 +130,16 @@ test('initial CSS layout does not animate; explicit mode changes avoid layout ob
   assert.equal(app.feed.children[0].style.width, undefined);
 });
 
-test('entrance is bounded and reduced motion cancels current and future decorative work', () => {
-  const app = harness('grid', { count: 10 });
-  assert.equal(app.animations.length, 0);
-  app.mode('list');
-  app.flush();
-  assert.equal(app.animations.length, 6);
-  assert(
-    app.animations.every(
-      (animation) => animation.options.duration + animation.options.delay <= 240,
-    ),
-  );
-  app.reduce(true);
-  assert(app.animations.every((animation) => animation.canceled));
-  app.mode('grid');
-  app.flush();
-  assert.equal(app.animations.length, 6);
-  const quiet = harness('grid', { reduced: true });
-  assert.equal(quiet.frames, 0);
-  assert.equal(quiet.animations.length, 0);
+test('view changes keep content still with either motion preference', () => {
+  for (const reduced of [true, false]) {
+    const app = harness('grid', { count: 10, reduced });
+    app.mode('list');
+    app.flush();
+    app.mode('grid');
+    app.flush();
+    assert.equal(app.animations.length, 0);
+    assert.equal(app.frames, 0);
+  }
 });
 test('masonry observes only while selected, resets inline geometry, and releases everything on navigation', () => {
   const app = harness();
