@@ -67,7 +67,7 @@
   padding-top: var(--space-6);
 }
 .project-preview-content h2 {
-  font: 500 var(--text-xl)/var(--leading-title) var(--serif);
+  font: 500 var(--text-xl)/var(--leading-title) var(--sans);
   margin: var(--space-4) 0 var(--space-5);
   overflow-wrap: anywhere;
 }
@@ -80,7 +80,7 @@
 .project-preview-content h3 {
   margin-top: var(--space-6);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 500;
 }
 .project-preview-stack {
   display: flex;

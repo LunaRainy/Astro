@@ -85,7 +85,7 @@ body {
   border-radius: var(--radius-control);
 }
 .brand-name {
-  font: 650 1.125rem/1.2 var(--sans);
+  font: 550 1.125rem/1.2 var(--sans);
   letter-spacing: -0.02em;
 }
 .header-context {

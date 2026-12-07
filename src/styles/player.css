@@ -231,7 +231,7 @@ dialog.queue-dialog[open] {
   min-width: 0;
 }
 .queue-heading h2 {
-  font: 500 1.75rem/1.4 var(--serif);
+  font: 500 1.75rem/1.4 var(--sans);
   margin-top: var(--space-3);
   overflow-wrap: anywhere;
 }
@@ -362,7 +362,7 @@ dialog.queue-dialog[open] {
   border: 10px solid #c8e4f4;
 }
 .full-player h2 {
-  font: 500 1.75rem/1.5 var(--serif);
+  font: 500 1.75rem/1.5 var(--sans);
   overflow-wrap: anywhere;
 }
 .full-player [data-player-artist] {
@@ -615,7 +615,7 @@ dialog.queue-dialog[open] {
   max-width: 4rem;
 }
 .music-playlist h2 {
-  font: 500 var(--text-xl)/1.4 var(--serif);
+  font: 500 var(--text-xl)/1.4 var(--sans);
   margin: 0 0 var(--space-4);
 }
 .music-playlist .queue-track.current-track {

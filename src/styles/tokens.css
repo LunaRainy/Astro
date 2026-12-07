@@ -26,7 +26,6 @@
     'Microsoft YaHei',
     sans-serif
   );
-  --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif;
   --mono: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
   --layout-page: 78rem;
   --sidebar-width: 14rem;
@@ -55,9 +54,9 @@
   --text-display: clamp(1.875rem, 3vw, 2.25rem);
   --weight-body: 400;
   --weight-medium: 500;
-  --weight-heading: 600;
+  --weight-heading: 500;
   --leading-body: 1.75;
-  --leading-title: 1.35;
+  --leading-title: 1.45;
   --leading-reading: 1.85;
   --radius-sm: 0.25rem;
   --radius-control: 0.5rem;
@@ -95,9 +94,9 @@
 :root[data-theme='dark'] {
   --bg: #181e25;
   --paper: #242d37;
-  --text: #e4e8e7;
-  --body: #c8d0d0;
-  --muted: #a3b0b2;
+  --text: #d4d8e0;
+  --body: #c9cfd8;
+  --muted: #8e98a6;
   --line: #3b464b;
   --accent: hsl(var(--theme-hue, 205) 33% 74%);
   --accent-contrast: #142832;

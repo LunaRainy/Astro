@@ -46,18 +46,8 @@ const config = {
         </div>
       </fieldset>
       <fieldset class="appearance-section">
-        <legend>阅读与背景</legend>
-        <div class="settings-grid">
-          <label>
-            页面字体
-            <span class="select-wrap">
-              <select data-display-select="font">
-                {presentation.fonts.map((font) => (
-                  <option value={font.id}>{font.label}</option>
-                ))}
-              </select>
-            </span>
-          </label>
+        <legend>背景</legend>
+        <div>
           <label>
             壁纸模式
             <span class="select-wrap">
@@ -70,7 +60,6 @@ const config = {
             </span>
           </label>
         </div>
-        <p class="font-preview">中文字体 ABC abc 0123456789</p>
       </fieldset>
       <fieldset class="appearance-section">
         <legend>页面布局</legend>

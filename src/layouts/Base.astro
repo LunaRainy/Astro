@@ -39,13 +39,6 @@ const isPost = ogType === 'article';
 const isHome = Astro.url.pathname === withBase();
 const auxiliary = Astro.props.auxiliary ?? (isHome ? 'index' : 'none');
 const hasRightSidebar = auxiliary === 'index' || Astro.slots.has('sidebar-right');
-const fontCss = presentation.fonts
-  .filter((font) => font.source)
-  .map(
-    (font) =>
-      `@font-face{font-family:${JSON.stringify(font.family)};src:url(${JSON.stringify(withBase(font.source!))}) format('woff2');font-display:swap}`,
-  )
-  .join('');
 const pageMotion = {
   old: { name: 'page-leave', duration: '0ms', easing: 'ease-out', fillMode: 'both' },
   new: {
@@ -83,7 +76,6 @@ const pageMotion = {
       is:inline
       set:html={displayBootstrap(appearanceKey, appearanceDefaults, presentation.fonts)}
     />
-    <style is:inline set:html={fontCss} />
     <script is:inline define:vars={{ readingKey }}>
       try {
         const reading = JSON.parse(localStorage.getItem(readingKey) || '{}');

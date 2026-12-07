@@ -19,36 +19,11 @@ export const presentation = {
   fonts: [
     {
       id: 'system',
-      label: 'Roboto · 系统黑体',
-      family: 'Roboto, system-ui, "PingFang SC", "Microsoft YaHei", sans-serif',
+      label: '现代黑体',
+      family:
+        'Inter, MiSans, "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif',
     },
-    {
-      id: 'serif',
-      label: '宋体 · 书页',
-      family: '"Noto Serif SC", "Source Han Serif SC", "Songti SC", SimSun, serif',
-    },
-    {
-      id: 'rounded',
-      label: '圆体 · 轻松',
-      family: '"Yuanti SC", "YouYuan", "Microsoft YaHei", sans-serif',
-    },
-    {
-      id: 'humanist',
-      label: '人文无衬线',
-      family: '"Trebuchet MS", "Segoe UI", "Microsoft YaHei", sans-serif',
-    },
-    {
-      id: 'classic',
-      label: '经典衬线',
-      family: 'Georgia, "Times New Roman", "Songti SC", SimSun, serif',
-    },
-    {
-      id: 'mono',
-      label: '等宽 · 手记',
-      family: '"Cascadia Code", Consolas, "Microsoft YaHei", monospace',
-    },
-    // Add { id, label, family, source: 'fonts/example.woff2' } for a self-hosted font.
-  ] as { id: string; label: string; family: string; source?: string }[],
+  ],
   navbar: {
     logo: site.avatar,
     title: site.title,

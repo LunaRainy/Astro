@@ -38,10 +38,10 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
       await expect(page.locator('.sidebar-left .sidebar-note')).toHaveCount(0);
       if (width <= 390) {
         const opening = await page.locator('[data-home-opening]').boundingBox();
-        expect(opening.height).toBeLessThan(230);
+        expect(opening.height).toBeLessThan(270);
         expect(
           (await page.locator('#latest .post-card-title').first().boundingBox()).y,
-        ).toBeLessThan(600);
+        ).toBeLessThan(650);
       }
       await noOverflow(page);
     }
@@ -79,7 +79,7 @@ for (const width of [390, 1440])
     });
   }
 
-test('saved appearance survives redesign, reload and client navigation', async ({ page }) => {
+test('saved layout survives while retired font choices use the unified typeface', async ({ page }) => {
   const saved = {
     paletteVersion: 2,
     sidebar: 'right',
@@ -98,9 +98,13 @@ test('saved appearance survives redesign, reload and client navigation', async (
   await page.reload();
   await page.locator('.library-areas a[href="/tech/"]').click();
   await expect(page.locator('main h1')).toHaveText('技术资料');
-  for (const key of ['sidebar', 'layout', 'wallpaper', 'scene', 'solid', 'font']) {
+  for (const key of ['sidebar', 'layout', 'wallpaper', 'scene', 'solid']) {
     await expect(page.locator('html')).toHaveAttribute(`data-${key}`, String(saved[key]));
   }
+  await expect(page.locator('html')).toHaveAttribute('data-font', 'system');
+  await expect(page.locator('[data-display-select="font"]')).toHaveCount(0);
+  expect(await page.locator('body').evaluate((node) => getComputedStyle(node).fontFamily))
+    .toContain('Inter');
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem('shijian:/:appearance-v1'))),
   ).toEqual(saved);

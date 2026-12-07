@@ -38,25 +38,21 @@
 | `wallpaper.image`       | 默认本地背景 `images/coastal-summer.webp`                                 |
 | `wallpaper.scene`       | `coast` / `mist` / `paper`，也可由面板切换                                |
 | `hue`                   | 0–359 色相，默认 165；亮暗模式分别使用可读的明度                          |
-| `font` / `fonts`        | 默认字体 id 与可选择的字体目录                                            |
+| `font` / `fonts`        | 固定的现代黑体配置，旧字体偏好自动回到统一字体                                            |
 | `navbar`                | Logo、标题、副标题、分组链接；默认引用站点配置，顶栏和侧栏导航共用        |
 | `footer.replaceDefault` | `true` 时用自定义 HTML 替换默认页脚内容；小伙伴恢复按钮保留               |
 
 三态主题的站点默认值在 `src/config/site.ts` 的 `defaultTheme`，默认 `system`。顶栏月亮 / 太阳按钮继续快捷切换亮暗，面板可以显式选「亮色 / 暗色 / 跟随系统」。
 
-面板位于顶栏调色板按钮，提供即时切换、色相滑块、字体预览和「恢复站点默认」。偏好沿用部署路径隔离的 `appearance-v1` 键，原有 `scene` / `solid` 自动迁入；亮暗主题继续使用独立的 `theme-v3`。旧标签页在部署后需完整刷新以载入新的持久组件。
+面板位于顶栏调色板按钮，提供即时切换、色相滑块和「恢复站点默认」。偏好沿用部署路径隔离的 `appearance-v1` 键，原有 `scene` / `solid` 自动迁入；亮暗主题继续使用独立的 `theme-v3`。旧标签页在部署后需完整刷新以载入新的持久组件。
 
 ## 字体与页脚
 
-内置 6 组设备字库：系统黑体、宋体、圆体、人文无衬线、经典衬线、等宽手记。它们不发起第三方字体请求，缺字库时按声明顺序回退；并非每台设备都安装同样的字体。选择同步影响页面与文章正文，代码和数字谱保持等宽。
+全站使用同一套现代黑体。英文为站内 Inter 可变字体，中文依次使用设备上的 MiSans、鸿蒙黑体、思源黑体、Noto Sans SC、苹方和微软雅黑。具体中文字体由设备可用字库决定。正文为 400 字重，标题与强调文字为 500–550。字体面板已移除，旧宋体、圆体等偏好会回到统一字体。
 
-添加自托管字体：把有使用权限的 WOFF2 文件放进 `public/fonts/`，在 `fonts` 数组加入例如：
+字体栈在 `src/config/presentation.ts`，Inter 的 WOFF2 与 `@font-face` 分别位于 `src/assets/fonts/` 和 `src/styles/global.css`。字体许可证位于 `public/fonts/Inter-OFL.txt`。代码和数字谱继续使用等宽字体。
 
-```ts
-{ id: 'my-font', label: '我的字体', family: 'MyBlogFont', source: 'fonts/my-font.woff2' }
-```
-
-`family` 使用该字体的单一 CSS 名称，`source` 相对 `public/`，不要手写 `/Astro/`。配置生成 `@font-face` 并使用 `font-display: swap`，浏览器只会请求被选中的字体。把 `font` 改成该 id 可设为默认。
+深色模式标题、正文、辅助文字分别采用 `#d4d8e0`、`#c9cfd8`、`#8e98a6`。正文行高 1.85，段落间距 2.5em，二级标题上方留白 3.5rem。
 
 编辑 `src/config/footer.html` 可插入任意仓库维护者信任的 HTML。`footer.replaceDefault: false` 追加在默认页脚后；`true` 替换默认内容。这里是构建模板，访客偏好不会提供 HTML、资源 URL 或任意 CSS。需带部署前缀的站内链接可继续在 `Footer.astro` 使用 `withBase` 生成。
 
