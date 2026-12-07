@@ -150,6 +150,7 @@ if (root && audio && playlist.length) {
     const track = current();
     const pending = phase === 'loading';
     const playing = !audio!.paused && (phase === 'playing' || phase === 'seeking');
+    root!.hidden = !loadedId && !document.querySelector('.full-player');
     root!.dataset.playbackState = phase;
     root!.classList.toggle('is-playing', playing);
     root!.classList.toggle('is-expanded', expanded);

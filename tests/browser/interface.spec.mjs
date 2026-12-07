@@ -45,12 +45,9 @@ for (const [width, height] of sizes)
         );
         expect(overflow, `${name} must not overflow`).toBeLessThanOrEqual(1);
         await expect(page.locator('audio')).toHaveCount(1);
-        if (name === 'article' && width <= 390) {
-          const firstLine = await page.locator('#article-content > p').first().boundingBox();
-          const dock = await page.locator('[data-player-capsule]').boundingBox();
-          expect(firstLine.y + 30, 'first paragraph starts above the mobile dock').toBeLessThan(
-            dock.y,
-          );
+        if (name === 'article') {
+          await expect(page.locator('#persistent-player')).toBeHidden();
+          await expect(page.locator('#site-companion')).toBeHidden();
         }
         expect(await page.locator('audio').evaluate((audio) => audio.paused)).toBe(true);
         await page.screenshot({ path: info.outputPath(`${name}.png`) });
@@ -197,6 +194,8 @@ test('reduced motion, corrupt preferences, fixed theme and system changes', asyn
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('[data-companion-show]').click();
+  await page.keyboard.press('Escape');
   await page.locator('[data-companion-greet]').click();
   expect(
     await page.locator('[data-companion-figure]').evaluate((node) => node.getAnimations().length),

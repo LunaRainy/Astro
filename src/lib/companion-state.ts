@@ -71,7 +71,7 @@ export function parseCompanionPreference(
   return {
     id: catalog.find((item) => item.id === saved.id)?.id || catalog[0]?.id || '',
     compact: typeof saved.compact === 'boolean' ? saved.compact : mobile,
-    hidden: saved.hidden === true,
+    hidden: saved.hidden !== false,
     quiet: saved.quiet === true,
     position:
       point && Number.isFinite(point.x) && Number.isFinite(point.y)

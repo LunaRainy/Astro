@@ -13,7 +13,7 @@ const first = tracks[0];
   class="player-root is-minimized"
   transition:persist="shijian-player"
   aria-label="音乐播放器"
-  hidden={!first}
+  hidden
 >
   <audio id="journal-audio" preload="none" aria-label="当前音频"></audio>
   <script
@@ -37,6 +37,7 @@ const first = tracks[0];
         alt=""
         width="44"
         height="44"
+        loading="lazy"
         data-player-cover="thumbnail"
       />
     </button>
@@ -141,6 +142,7 @@ const first = tracks[0];
         alt=""
         width="44"
         height="44"
+        loading="lazy"
         data-player-cover="thumbnail"
       />
     </button>
@@ -212,6 +214,3 @@ const first = tracks[0];
   </dialog>
   <span class="sr-only" data-player-announcement role="status" aria-live="polite"></span>
 </section>
-<script>
-  import '../scripts/player';
-</script>

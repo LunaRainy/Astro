@@ -155,6 +155,8 @@ for (const width of [360, 390]) {
       'data-playback-state',
       'playing',
     );
+    await page.locator('[data-companion-show]').click();
+    await page.keyboard.press('Escape');
     const instance = await page.locator('audio').getAttribute('data-instance');
     const before = await page.locator('audio').evaluate((audio) => audio.currentTime);
     await page.locator('.brand').click();
