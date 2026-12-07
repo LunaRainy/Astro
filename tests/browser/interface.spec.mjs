@@ -154,15 +154,26 @@ test('history restores list scroll, hashes locate chapters and code copy control
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/tech/');
   const link = page.locator('main a[href$="/posts/start-with-one-question/"]');
+  const pagination = page.getByRole('navigation', { name: '文章分页', exact: true });
+  await expect(pagination).toBeVisible();
   if (!(await link.isVisible())) {
-    await page
-      .getByRole('navigation', { name: '文章分页', exact: true })
-      .getByRole('link', { name: '下一页', exact: true })
-      .click();
+    await pagination.getByRole('link', { name: '下一页', exact: true }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(pagination.locator('[aria-current="page"]')).toHaveText('2');
   }
-  await link.scrollIntoViewIfNeeded();
-  const before = await page.evaluate(() => scrollY);
+  await expect(link).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await link.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const departure = page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        document.addEventListener('astro:before-preparation', () => resolve(scrollY), {
+          once: true,
+        });
+      }),
+  );
   await link.click();
+  const before = await departure;
   await expect(page.locator('#article-content')).toBeVisible();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.locator('.mobile-toc summary').click();
@@ -178,6 +189,7 @@ test('history restores list scroll, hashes locate chapters and code copy control
   expect(top).toBeLessThan(220);
   await page.goBack();
   await expect(page).not.toHaveURL(/#/);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.goBack();
   await expect(page).toHaveURL(/\/tech\/(?:\?|$)/);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, 0);

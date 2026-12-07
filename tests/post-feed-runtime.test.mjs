@@ -75,6 +75,7 @@ function harness(mode = 'grid', { reduced = false, count = 3 } = {}) {
   }
   runInNewContext(source, {
     document,
+    location: { href: 'https://example.test/tech/' },
     HTMLElement,
     ResizeObserver,
     matchMedia: () => motion,
@@ -87,7 +88,7 @@ function harness(mode = 'grid', { reduced = false, count = 3 } = {}) {
     cancelAnimationFrame: (id) => frames.delete(id),
     window: { addEventListener() {}, removeEventListener() {} },
   });
-  const emit = (type) => handlers.get(type)?.forEach((handler) => handler());
+  const emit = (type, event) => handlers.get(type)?.forEach((handler) => handler(event));
   return {
     feed,
     observers,
@@ -110,9 +111,11 @@ function harness(mode = 'grid', { reduced = false, count = 3 } = {}) {
       }
     },
     leave() {
-      emit('astro:before-swap');
       hasFeed = false;
-      emit('astro:page-load');
+      emit('astro:before-swap', {
+        newDocument: document,
+        to: { href: 'https://example.test/posts/example/' },
+      });
     },
   };
 }

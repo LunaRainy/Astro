@@ -1,9 +1,10 @@
+import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { masonryPositions } from '../lib/layout-preferences';
 import { setupPagination } from './pagination';
 let dispose = () => {};
-function mountFeeds() {
+function mountFeeds(root: Document = document, href = location.href) {
   dispose();
-  const feeds = [...document.querySelectorAll<HTMLElement>('[data-post-feed]')];
+  const feeds = [...root.querySelectorAll<HTMLElement>('[data-post-feed]')];
   if (!feeds.length) {
     dispose = () => {};
     return;
@@ -15,7 +16,7 @@ function mountFeeds() {
     ]),
   );
   cards.forEach((children, feed) => {
-    if (feed.dataset.pageSize) setupPagination(feed, children);
+    if (feed.dataset.pageSize) setupPagination(feed, children, href);
   });
   let active = true,
     frame = 0;
@@ -96,6 +97,9 @@ function mountFeeds() {
     document.removeEventListener('shijian:display-change', configure);
   };
 }
-document.addEventListener('astro:before-swap', () => dispose());
-document.addEventListener('astro:page-load', mountFeeds);
+// Filter the incoming document before Astro restores its scroll position.
+document.addEventListener('astro:before-swap', (event) => {
+  const { newDocument, to } = event as TransitionBeforeSwapEvent;
+  mountFeeds(newDocument, to.href);
+});
 mountFeeds();

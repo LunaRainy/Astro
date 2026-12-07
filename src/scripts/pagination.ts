@@ -1,13 +1,13 @@
 import { getPaginationItems } from '../lib/pagination';
 
-export function setupPagination(feed: HTMLElement, cards: HTMLElement[]) {
+export function setupPagination(feed: HTMLElement, cards: HTMLElement[], href: string) {
   const nav = feed.nextElementSibling;
   if (!(nav instanceof HTMLElement)) return;
   const pageSize = Number(feed.dataset.pageSize) || 5;
   const total = Math.ceil(cards.length / pageSize);
   if (!total) return;
-  const url = new URL(location.href);
-  url.hash = feed.id;
+  const url = new URL(href);
+  url.hash = '';
   const page = Math.max(1, Math.min(total, parseInt(url.searchParams.get('page') || '1', 10) || 1));
   cards.forEach((card, index) => {
     card.hidden = index < (page - 1) * pageSize || index >= page * pageSize;
