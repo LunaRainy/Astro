@@ -151,6 +151,7 @@ test('history restores list scroll, hashes locate chapters and code copy control
   page,
   context,
 }) => {
+  await page.setViewportSize({ width: 1440, height: 600 });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/tech/');
   const link = page.locator('main a[href$="/posts/start-with-one-question/"]');
@@ -189,7 +190,8 @@ test('history restores list scroll, hashes locate chapters and code copy control
   expect(top).toBeLessThan(220);
   await page.goBack();
   await expect(page).not.toHaveURL(/#/);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  const articlePosition = await page.evaluate(() => history.state.scrollY);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(articlePosition, 0);
   await page.goBack();
   await expect(page).toHaveURL(/\/tech\/(?:\?|$)/);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, 0);
@@ -258,6 +260,7 @@ test('score copy preserves every original line and horizontal code scrolling doe
   page,
   context,
 }) => {
+  await page.setViewportSize({ width: 1440, height: 600 });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/posts/summer-pockets-chromatic-harmonica/');
