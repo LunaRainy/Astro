@@ -156,7 +156,8 @@ test('history restores list scroll, hashes locate chapters and code copy control
   await link.click();
   await expect(page.locator('#article-content')).toBeVisible();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  const target = page.locator('.toc [data-toc-link]').nth(1);
+  await page.locator('.mobile-toc summary').click();
+  const target = page.locator('.mobile-toc [data-toc-link]').nth(1);
   await target.click();
   await expect(page).toHaveURL(/#/);
   await expect(target).toHaveAttribute('aria-current', 'location');

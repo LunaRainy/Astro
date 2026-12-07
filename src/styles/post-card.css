@@ -1,20 +1,19 @@
 .post-card {
   min-width: 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
 }
 .post-card-link {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   height: 100%;
-  padding: var(--space-5) 0;
+  padding: var(--space-5);
 }
 .post-card-date {
   color: var(--muted);
-  font: var(--text-xs)/1.7 var(--mono);
+  font: var(--text-xs)/1.7 var(--sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -37,8 +36,8 @@
 }
 .post-card-title {
   margin: 0 0 var(--space-2);
-  font: 600 1.25rem/1.5 var(--sans);
-  letter-spacing: -0.015em;
+  font: 600 1.375rem/1.5 var(--sans);
+  letter-spacing: 0;
   overflow-wrap: anywhere;
 }
 .post-card-link:hover .post-card-title {
@@ -86,16 +85,15 @@
   white-space: nowrap;
 }
 :root[data-layout='list'] .post-feed {
-  gap: 0;
+  gap: var(--space-4);
 }
 :root[data-layout='list'] .post-feed .post-card-link {
-  flex-direction: row;
-  gap: var(--space-5);
-  padding: var(--space-5) 0;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
 }
 :root[data-layout='list'] .post-feed .post-card-date {
-  flex: 0 0 6rem;
-  padding-top: 0.25rem;
+  flex: auto;
 }
 .post-card.featured {
   overflow: hidden;

@@ -131,7 +131,7 @@ const first = companions[0];
     const button = event.target.closest<HTMLButtonElement>('[data-companion-show]');
     if (!button) return;
     const { showCompanion } = await import('../scripts/companion');
-    if (button.isConnected) showCompanion?.(button);
+    if (button.isConnected) showCompanion?.();
   });
 
   try {

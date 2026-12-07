@@ -1,12 +1,12 @@
 /* Color, type and motion have one owner. Layout files consume these values. */
 :root {
-  --bg: #fafaf7;
-  --paper: #fffffc;
+  --bg: #f1f4f7;
+  --paper: #ffffff;
   --floating: var(--paper);
-  --text: #293438;
-  --body: #455257;
+  --text: #28343f;
+  --body: #46535f;
   --muted: #657176;
-  --line: #dcded9;
+  --line: #dfe5eb;
   --accent: hsl(var(--theme-hue, 205) 28% 34%);
   --accent-contrast: #fff;
   --soft: hsl(var(--theme-hue, 205) 16% 94%);
@@ -28,15 +28,15 @@
   );
   --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif;
   --mono: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
-  --layout-page: 88rem;
-  --sidebar-width: 12rem;
-  --layout-gap: clamp(1.5rem, 2.5vw, 2.5rem);
+  --layout-page: 78rem;
+  --sidebar-width: 14rem;
+  --layout-gap: 1.5rem;
   --layout-content: 60rem;
-  --layout-reading: 48rem;
-  --layout-reading-wide: 53rem;
+  --layout-reading: 54rem;
+  --layout-reading-wide: 59rem;
   --layout-toc: 13rem;
   --layout-reading-gap: 3rem;
-  --page-gutter: clamp(1.125rem, 3vw, 2.5rem);
+  --page-gutter: clamp(1rem, 3vw, 2.5rem);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -60,9 +60,9 @@
   --leading-title: 1.35;
   --leading-reading: 1.85;
   --radius-sm: 0.25rem;
-  --radius-control: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.625rem;
+  --radius-control: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
   --radius-art: 1.5rem;
   --radius: var(--radius-lg);
   --control-size: 2.75rem;
@@ -93,8 +93,8 @@
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --bg: #1b2125;
-  --paper: #232b30;
+  --bg: #181e25;
+  --paper: #242d37;
   --text: #e4e8e7;
   --body: #c8d0d0;
   --muted: #a3b0b2;

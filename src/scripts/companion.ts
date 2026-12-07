@@ -277,12 +277,12 @@ function setupCompanion(root: HTMLElement) {
   });
   document.addEventListener('astro:page-load', render);
   render();
-  return (button: HTMLButtonElement) => {
+  return () => {
     state.hidden = false;
     state.compact = false;
     save();
     render();
-    picker.open(button);
+    avatar.focus({ preventScroll: true });
   };
 }
 
