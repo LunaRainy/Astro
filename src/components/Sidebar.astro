@@ -1,98 +1,59 @@
 ---
 import { site } from '../config/site';
 import { presentation } from '../config/presentation';
-import { publishedPosts } from '../lib/content';
-import { groupPostsByTaxonomy } from '../lib/post-query';
-import { withBase, taxonomyPath } from '../lib/paths';
+import { withBase } from '../lib/paths';
 interface Props {
-  side: 'left' | 'right';
   section?: string;
-  isHome?: boolean;
 }
-const { side, section, isHome = false } = Astro.props;
-const posts = await publishedPosts();
-const categories = groupPostsByTaxonomy(posts, 'category');
-const tags = groupPostsByTaxonomy(posts, 'tags').sort((a, b) => b.posts.length - a.posts.length);
+const { section } = Astro.props;
 const readingPaths = presentation.navbar.links
   .flatMap((group) => group.items)
   .filter((item) => ['tech/', 'life/', 'log/', 'archive/', 'notes/'].includes(item.path));
 ---
 
-{side === 'left' ? (
-  <>
-    <section class="sidebar-card profile-widget">
-      <a class="profile-link" href={withBase('about/')} aria-label={`${site.author}的头像`}>
-        <span class="avatar avatar-portrait" style="--avatar-size:44px">
-          <img
-            src={withBase(site.avatar)}
-            alt={`${site.author}的头像`}
-            width="384"
-            height="614"
-            decoding="async"
-          />
-        </span>
+<section class="sidebar-card profile-widget">
+  <a class="profile-link" href={withBase('about/')} aria-label={`${site.author}的头像`}>
+    <span class="avatar avatar-portrait" style="--avatar-size:44px">
+      <img
+        src={withBase(site.avatar)}
+        alt={`${site.author}的头像`}
+        width="384"
+        height="614"
+        decoding="async"
+      />
+    </span>
+  </a>
+  <h2>{site.author}</h2>
+  <div class="profile-topics">
+    {site.interests.map((interest) => (
+      <span>{interest}</span>
+    ))}
+  </div>
+  <nav class="profile-socials" aria-label="社交链接">
+    {site.social.map((link) => (
+      <a href={link.url} target="_blank" rel="noopener noreferrer">
+        {link.label}
       </a>
-      <h2>{site.author}</h2>
-      <div class="profile-topics">
-        {site.interests.map((interest) => (
-          <span>{interest}</span>
-        ))}
-      </div>
-      <nav class="profile-socials" aria-label="社交链接">
-        {site.social.map((link) => (
-          <a href={link.url} target="_blank" rel="noopener noreferrer">
-            {link.label}
-          </a>
-        ))}
-        <a href={withBase('rss.xml')}>RSS</a>
-      </nav>
-    </section>
-    <section class="sidebar-card browse-widget">
-      <h2>阅读</h2>
-      <nav class="reading-paths" aria-label="阅读栏目">
-        {readingPaths.map((item) => (
-          <a
-            href={withBase(item.path)}
-            aria-current={
-              Astro.url.pathname === withBase(item.path)
-                ? 'page'
-                : section === item.path
-                  ? 'location'
-                  : undefined
-            }
-          >
-            {item.label}
-          </a>
-        ))}
-      </nav>
-    </section>
-    {!isHome && (
-      <a class="sidebar-card sidebar-note" href={withBase('music/scores/')}>
-        <strong>Summer Pockets</strong>
-        <span>半音阶口琴谱</span>
+    ))}
+    <a href={withBase('rss.xml')}>RSS</a>
+  </nav>
+</section>
+<section class="sidebar-card browse-widget">
+  <h2>阅读</h2>
+  <nav class="reading-paths" aria-label="阅读栏目">
+    {readingPaths.map((item) => (
+      <a
+        href={withBase(item.path)}
+        aria-current={
+          Astro.url.pathname === withBase(item.path)
+            ? 'page'
+            : section === item.path
+              ? 'location'
+              : undefined
+        }
+      >
+        {item.label}
       </a>
-    )}
-  </>
-) : (
-  <>
-    <section class="sidebar-card">
-      <h2>分类索引</h2>
-      <nav class="category-widget" aria-label="侧栏文章分类">
-        {categories.map((group) => (
-          <a href={taxonomyPath('categories', group.name)}>
-            <span>{group.name}</span>
-            <small class="category-count">{group.posts.length}</small>
-          </a>
-        ))}
-      </nav>
-    </section>
-    <section class="sidebar-card">
-      <h2>主题标签</h2>
-      <nav class="tag-widget" aria-label="侧栏文章标签">
-        {tags.slice(0, 12).map((group) => (
-          <a href={taxonomyPath('tags', group.name)}>#{group.name}</a>
-        ))}
-      </nav>
-    </section>
-  </>
-)}
+    ))}
+  </nav>
+</section>

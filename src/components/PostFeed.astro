@@ -2,7 +2,6 @@
 import type { CollectionEntry } from 'astro:content';
 import PostCard from './PostCard.astro';
 import { presentation } from '../config/presentation';
-import Icon from './Icon.astro';
 import JournalEntry from './JournalEntry.astro';
 import '../styles/pagination.css';
 interface Props {
@@ -19,41 +18,11 @@ const { posts, heading = 'h2', dateMode = 'published', variant = 'articles' } = 
     <slot name="heading" />
     <span class="count">{posts.length} 篇</span>
   </div>
-  <div class="feed-actions">
-    <slot name="actions" />
-    <details class="feed-view-picker" data-layout-picker>
-      <summary>
-        视图 <span data-layout-label>列表</span>
-        <Icon name="chevron" size={14} />
-      </summary>
-      <div class="layout-options" role="group" aria-label="文章布局" data-layout-controls hidden>
-        <button
-          type="button"
-          data-layout-choice="list"
-          aria-label="列表视图"
-          aria-pressed={(presentation.posts.defaultMode as string) === 'list'}
-        >
-          列表
-        </button>
-        <button
-          type="button"
-          data-layout-choice="grid"
-          aria-label="网格视图"
-          aria-pressed={(presentation.posts.defaultMode as string) === 'grid'}
-        >
-          网格
-        </button>
-        <button
-          type="button"
-          data-layout-choice="masonry"
-          aria-label="瀑布流视图"
-          aria-pressed={(presentation.posts.defaultMode as string) === 'masonry'}
-        >
-          瀑布流
-        </button>
-      </div>
-    </details>
-  </div>
+  {Astro.slots.has('actions') && (
+    <div class="feed-actions">
+      <slot name="actions" />
+    </div>
+  )}
 </div>
 <div
   class="post-feed"
@@ -61,9 +30,6 @@ const { posts, heading = 'h2', dateMode = 'published', variant = 'articles' } = 
   data-page-size={presentation.posts.pageSize}
   data-post-feed
   data-feed-variant={variant}
-  data-column-width={presentation.posts.columnWidth}
-  data-card-gap={presentation.posts.gap}
-  style={`--card-min: ${presentation.posts.columnWidth}px; --card-gap: ${presentation.posts.gap}px`}
 >
   {posts.map((post) =>
     variant === 'articles' ? (
@@ -74,13 +40,13 @@ const { posts, heading = 'h2', dateMode = 'published', variant = 'articles' } = 
   )}
 </div>
 <nav class="pagination" aria-label="文章分页" data-pagination hidden>
-  <a class="pagination-arrow" aria-label="上一页" aria-disabled="true">
+  <button class="pagination-arrow" type="button" aria-label="上一页" aria-disabled="true" disabled>
     ‹
-  </a>
+  </button>
   <div class="pagination-group"></div>
-  <a class="pagination-arrow" aria-label="下一页" aria-disabled="true">
+  <button class="pagination-arrow" type="button" aria-label="下一页" aria-disabled="true" disabled>
     ›
-  </a>
+  </button>
 </nav>
 <script>
   import '../scripts/post-feed';

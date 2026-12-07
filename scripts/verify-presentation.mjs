@@ -109,7 +109,8 @@ export function verifyPresentation(html, { article = false, label = 'page' } = {
         node.tag === 'nav' &&
         nodes.some((parent) => hasClass(parent, 'mobile-toc') && inside(node, parent)),
     );
-    assert(desktop.length <= 1 && mobile.length <= 1, `TOC surfaces must be unique: ${label}`);
+    assert.equal(desktop.length, 0, `A separate desktop TOC is retired: ${label}`);
+    assert(mobile.length <= 1, `Inline TOC must be unique: ${label}`);
     const sequence = (nav) => {
       if (!nav) return [];
       return nodes
@@ -138,18 +139,26 @@ export function verifyPresentation(html, { article = false, label = 'page' } = {
           return id;
         });
     };
-    const desktopIds = sequence(desktop[0]),
-      mobileIds = sequence(mobile[0]);
-    assert.deepEqual(mobileIds, desktopIds, `Mobile and desktop TOC order must match: ${label}`);
-    if (desktopIds.length)
-      assert.equal(desktop.length + mobile.length, 2, `Both TOC surfaces must exist: ${label}`);
+    const mobileIds = sequence(mobile[0]);
+    const headingIds = nodes
+      .filter(
+        (node) =>
+          ['h2', 'h3'].includes(node.tag) && inside(node, content) && node.attributes.has('id'),
+      )
+      .map((node) => node.attributes.get('id'));
+    assert.equal(
+      mobile.length,
+      headingIds.length ? 1 : 0,
+      `Inline TOC must match the article outline: ${label}`,
+    );
+    assert.deepEqual(mobileIds, headingIds, `TOC order must match the article headings: ${label}`);
     const unowned = nodes.filter(
       (node) =>
         node.attributes.has('data-toc-link') &&
         ![...desktop, ...mobile].some((nav) => inside(node, nav)),
     );
     assert.equal(unowned.length, 0, `TOC links must belong to a TOC surface: ${label}`);
-    tocLinks = desktopIds.length;
+    tocLinks = mobileIds.length;
   }
   const cards = nodes.filter((node) => node.tag === 'article' && hasClass(node, 'post-card'));
   for (const card of cards) {

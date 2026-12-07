@@ -1,9 +1,9 @@
 import { site } from './site';
 
-/** Build-time defaults. Visitor overrides live only in their own browser. */
+/** Fixed left/list layout. Other appearance choices are local to each visitor. */
 export const presentation = {
   sidebar: { position: 'left' as const, tablet: 'left' as const },
-  posts: { defaultMode: 'list' as const, columnWidth: 280, gap: 12, pageSize: 5 },
+  posts: { defaultMode: 'list' as const, pageSize: 5 },
   wallpaper: {
     mode: 'solid' as const,
     scene: 'coast' as const,

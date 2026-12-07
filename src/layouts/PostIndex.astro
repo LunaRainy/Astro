@@ -16,12 +16,7 @@ const { title, description, posts, section, kind = 'tech' } = Astro.props;
 const categories = groupPostsByTaxonomy(posts, 'category');
 ---
 
-<Base
-  title={title}
-  description={description}
-  section={section}
-  auxiliary={kind === 'tech' && posts.length > 0 ? 'index' : 'none'}
->
+<Base title={title} description={description} section={section}>
   <div class="post-index" data-content-kind={kind}>
     <div class="index-heading">
       <PageHeading title={title} />
@@ -55,10 +50,6 @@ const categories = groupPostsByTaxonomy(posts, 'category');
   </div>
 </Base>
 <style>
-  .post-index:not([data-content-kind='tech']) {
-    max-width: var(--layout-reading);
-    margin-inline: auto;
-  }
   .index-heading {
     padding: 0;
     margin-bottom: var(--space-5);

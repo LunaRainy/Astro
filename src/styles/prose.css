@@ -183,7 +183,7 @@
   margin-bottom: var(--space-6);
   font-size: var(--text-sm);
   position: sticky;
-  top: 72px;
+  top: var(--sticky-offset);
   z-index: var(--z-toc);
   box-shadow: none;
 }

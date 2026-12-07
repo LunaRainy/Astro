@@ -37,13 +37,9 @@ const { post, heading: Heading = 'h2' } = Astro.props;
   </a>
 </article>
 <style>
-  .journal-entry {
-    border: 0;
-    border-bottom: 1px solid var(--line);
-  }
   .journal-entry .post-card-link {
     display: block;
-    padding: var(--space-6) 0;
+    padding: var(--entry-inset);
   }
   .journal-entry--illustrated .post-card-link {
     display: grid;

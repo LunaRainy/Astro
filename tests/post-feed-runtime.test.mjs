@@ -3,163 +3,74 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { runInNewContext } from 'node:vm';
-import { masonryPositions } from '../src/lib/layout-preferences.ts';
 const source = stripTypeScriptTypes(
   readFileSync(new URL('../src/scripts/post-feed.ts', import.meta.url), 'utf8'),
 ).replace(/^import[\s\S]*?from ['"][^'"]+['"];?\s*/gm, '');
-function harness(mode = 'grid', { reduced = false, count = 3 } = {}) {
-  const handlers = new Map(),
-    frames = new Map(),
-    observers = [],
-    animations = [],
-    motionHandlers = new Set();
-  const motion = {
-    matches: reduced,
-    addEventListener: (_type, fn) => motionHandlers.add(fn),
-    removeEventListener: (_type, fn) => motionHandlers.delete(fn),
-  };
-  let sequence = 0;
-  class HTMLElement {
-    dataset = {};
-    children = [];
-    clientWidth = 600;
-    offsetHeight = 200;
-    getBoundingClientRect() {
-      return { top: 100 };
+function harness() {
+  class Element {
+    constructor(paginated = false) {
+      this.dataset = paginated ? { pageSize: '5' } : {};
+      this.children = [];
     }
-    animate(_frames, options) {
-      const animation = {
-        options,
-        canceled: false,
-        cancel() {
-          this.canceled = true;
-        },
-      };
-      animations.push(animation);
-      return animation;
-    }
-    style = {
-      removeProperty(name) {
-        delete this[name];
-      },
-    };
   }
-  const feed = new HTMLElement();
-  feed.dataset = { columnWidth: '280', cardGap: '20' };
-  feed.children = Array.from({ length: count }, () => new HTMLElement());
-  let hasFeed = true;
+  const first = new Element(true);
+  first.children = [new Element(), {}, new Element()];
+  const calls = [],
+    handlers = new Map();
   const document = {
-    documentElement: { dataset: { layout: mode } },
-    querySelectorAll: () => (hasFeed ? [feed] : []),
-    addEventListener(type, handler) {
-      if (!handlers.has(type)) handlers.set(type, new Set());
-      handlers.get(type).add(handler);
-    },
-    removeEventListener(type, handler) {
-      handlers.get(type)?.delete(handler);
+    querySelectorAll: () => [first],
+    addEventListener: (name, callback) => {
+      assert(!handlers.has(name));
+      handlers.set(name, callback);
     },
   };
-  class ResizeObserver {
-    targets = [];
-    stopped = false;
-    constructor(callback) {
-      this.callback = callback;
-      observers.push(this);
-    }
-    observe(target) {
-      this.targets.push(target);
-    }
-    disconnect() {
-      this.stopped = true;
-    }
-  }
   runInNewContext(source, {
     document,
-    location: { href: 'https://example.test/tech/' },
-    HTMLElement,
-    ResizeObserver,
-    matchMedia: () => motion,
-    innerHeight: 900,
-    masonryPositions,
-    requestAnimationFrame: (callback) => {
-      frames.set(++sequence, callback);
-      return sequence;
-    },
-    cancelAnimationFrame: (id) => frames.delete(id),
-    window: { addEventListener() {}, removeEventListener() {} },
-  });
-  const emit = (type, event) => handlers.get(type)?.forEach((handler) => handler(event));
-  return {
-    feed,
-    observers,
-    animations,
-    reduce(value) {
-      motion.matches = value;
-      motionHandlers.forEach((fn) => fn());
-    },
-    get frames() {
-      return frames.size;
-    },
-    mode(value) {
-      document.documentElement.dataset.layout = value;
-      emit('shijian:display-change');
-    },
-    flush() {
-      for (const [id, callback] of [...frames]) {
-        frames.delete(id);
-        callback();
+    location: { href: 'https://example.test/tech/?page=2' },
+    HTMLElement: Element,
+    setupPagination: (feed, cards, href) => calls.push({ feed, cards, href }),
+    ResizeObserver: class {
+      constructor() {
+        throw Error('A fixed list must not measure columns');
       }
     },
-    leave() {
-      hasFeed = false;
-      emit('astro:before-swap', {
-        newDocument: document,
-        to: { href: 'https://example.test/posts/example/' },
-      });
+    requestAnimationFrame: () => {
+      throw Error('Pagination must be ready before scroll restoration');
     },
+  });
+  return {
+    first,
+    calls,
+    Element,
+    swap: (feeds, url) =>
+      handlers.get('astro:before-swap')({
+        newDocument: { querySelectorAll: () => feeds },
+        to: { href: url },
+      }),
   };
 }
-test('initial CSS layout does not animate; explicit mode changes avoid layout observers or geometry writes', () => {
+test('initial list paginates in document order without geometry observers', () => {
   const app = harness();
-  assert.equal(app.observers.length, 0);
-  assert.equal(app.frames, 0);
-  app.flush();
-  assert.equal(app.frames, 0);
-  app.mode('list');
-  app.mode('grid');
-  assert.equal(app.observers.length, 0);
-  app.flush();
-  assert.equal(app.frames, 0);
-  assert.equal(app.feed.children[0].style.width, undefined);
+  assert.equal(app.calls.length, 1);
+  assert.equal(app.calls[0].cards.length, 2);
+  assert.equal(app.calls[0].href, 'https://example.test/tech/?page=2');
+  assert.equal(app.calls[0].cards[0], app.first.children[0]);
 });
-
-test('view changes keep content still with either motion preference', () => {
-  for (const reduced of [true, false]) {
-    const app = harness('grid', { count: 10, reduced });
-    app.mode('list');
-    app.flush();
-    app.mode('grid');
-    app.flush();
-    assert.equal(app.animations.length, 0);
-    assert.equal(app.frames, 0);
-  }
+test('incoming list uses the destination URL before Astro restores history scroll', () => {
+  const app = harness(),
+    incoming = new app.Element(true);
+  incoming.children = [new app.Element()];
+  app.swap([incoming], 'https://example.test/?page=1');
+  assert.equal(app.calls.at(-1).feed, incoming);
+  assert.equal(app.calls.at(-1).href, 'https://example.test/?page=1');
+  assert.equal(app.calls[0].cards.length, 2);
 });
-test('masonry observes only while selected, resets inline geometry, and releases everything on navigation', () => {
-  const app = harness();
-  app.mode('masonry');
-  assert.equal(app.observers.length, 1);
-  assert.equal(app.observers[0].targets.length, 4);
-  app.flush();
-  assert.equal(app.feed.dataset.masonryReady, 'true');
-  assert.equal(app.feed.children[0].style.width, '290px');
-  app.mode('list');
-  assert.equal(app.observers[0].stopped, true);
-  assert.equal(app.feed.dataset.masonryReady, undefined);
-  assert.equal(app.feed.children[0].style.width, undefined);
-  app.mode('masonry');
-  assert.equal(app.observers.length, 2);
-  app.leave();
-  assert.equal(app.observers[1].stopped, true);
-  assert.equal(app.frames, 0);
-  assert.equal(app.observers.length, 2);
+test('repeated navigation initializes each incoming paginated list once and tolerates pages without feeds', () => {
+  const app = harness(),
+    one = new app.Element(true),
+    plain = new app.Element(false);
+  for (let i = 0; i < 20; i++) app.swap([one, plain], `https://example.test/?page=${(i % 2) + 1}`);
+  app.swap([], 'https://example.test/about/');
+  assert.equal(app.calls.length, 21);
+  assert(app.calls.slice(1).every((call) => call.feed === one));
 });

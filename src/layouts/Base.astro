@@ -22,7 +22,6 @@ import '../styles/analytics.css';
 import '../styles/avatar.css';
 interface Props extends SeoProps {
   section?: string;
-  auxiliary?: 'index' | 'none';
 }
 const {
   title,
@@ -37,8 +36,6 @@ const readingKey = `shijian:${import.meta.env.BASE_URL}:reading-v1`;
 const appearanceKey = `shijian:${import.meta.env.BASE_URL}:appearance-v1`;
 const isPost = ogType === 'article';
 const isHome = Astro.url.pathname === withBase();
-const auxiliary = Astro.props.auxiliary ?? (isHome ? 'index' : 'none');
-const hasRightSidebar = auxiliary === 'index' || Astro.slots.has('sidebar-right');
 const pageMotion = {
   old: { name: 'page-leave', duration: '0ms', easing: 'ease-out', fillMode: 'both' },
   new: {
@@ -110,12 +107,10 @@ const pageMotion = {
       class="site-layout shell"
       data-page-kind={isPost ? 'post' : 'page'}
       data-page-context={isHome ? 'home' : isPost ? 'article' : 'index'}
-      data-has-right={String(hasRightSidebar)}
-      data-tablet-sidebar={presentation.sidebar.tablet}
     >
       <aside class="layout-sidebar sidebar-left" aria-label="个人资料与小站导航">
         <div class="sidebar-stack">
-          <Sidebar side="left" section={section} isHome={isHome} />
+          <Sidebar section={section} />
         </div>
       </aside>
       <main
@@ -127,18 +122,6 @@ const pageMotion = {
       >
         <slot />
       </main>
-      {hasRightSidebar && (
-        <aside
-          class="layout-sidebar sidebar-right"
-          aria-label={isPost ? '文章目录与辅助信息' : isHome ? '音乐与琴谱' : '分类与最近更新'}
-        >
-          <div class="sidebar-stack">
-            <slot name="sidebar-right">
-              <Sidebar side="right" />
-            </slot>
-          </div>
-        </aside>
-      )}
     </div>
     <Footer />
     <Player />

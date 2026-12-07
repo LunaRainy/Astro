@@ -33,7 +33,7 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
       await expect(page.locator('main h1')).toHaveText('Qing Notes');
       await expect(page.locator('.library-areas a')).toHaveCount(6);
       await expect(page.locator('.library-areas a[href="/music/"]')).toBeVisible();
-      await expect(page.locator('.home-aside-note')).toContainText('5 首完整曲目');
+      await expect(page.locator('.sidebar-right, .home-aside-note')).toHaveCount(0);
       await expect(page.locator('.sidebar-right .category-widget')).toHaveCount(0);
       await expect(page.locator('.sidebar-left .sidebar-note')).toHaveCount(0);
       if (width <= 390) {
@@ -50,36 +50,37 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
 
 for (const width of [390, 1440])
   for (const theme of ['light', 'dark']) {
-    test(`all sidebar and wallpaper combinations ${width} ${theme}`, async ({ page }) => {
+    test(`fixed layout across wallpaper choices ${width} ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       await page.goto('/');
-      for (const sidebar of ['both', 'left', 'right', 'none']) {
-        for (const wallpaper of ['solid', 'banner', 'fullscreen', 'transparent']) {
-          await openSettings(page);
-          await page.locator('[data-display-select="sidebar"]').selectOption(sidebar);
-          await page.locator('[data-display-select="wallpaper"]').selectOption(wallpaper);
-          await done(page);
-          await expect(page.locator('html')).toHaveAttribute('data-sidebar', sidebar);
-          await expect(page.locator('html')).toHaveAttribute('data-wallpaper', wallpaper);
-          if (wallpaper === 'solid') await expect(page.locator('.opening-art')).toBeVisible();
-          else await expect(page.locator('.opening-art')).toBeHidden();
-          const bannerHeight = (await page.locator('.wallpaper-banner').boundingBox())?.height || 0;
-          expect(bannerHeight > 0).toBe(wallpaper === 'banner');
-          if (width === 1440) {
-            for (const side of ['left', 'right']) {
-              if (sidebar === 'both' || sidebar === side)
-                await expect(page.locator(`.sidebar-${side}`)).toBeVisible();
-              else await expect(page.locator(`.sidebar-${side}`)).toBeHidden();
-            }
-          }
-          await noOverflow(page);
-        }
+      for (const wallpaper of ['solid', 'banner', 'fullscreen', 'transparent']) {
+        await openSettings(page);
+        await expect(
+          page.locator(
+            '[data-display-select="sidebar"], [data-display-select="layout"], [data-layout-picker]',
+          ),
+        ).toHaveCount(0);
+        await page.locator('[data-display-select="wallpaper"]').selectOption(wallpaper);
+        await done(page);
+        await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'left');
+        await expect(page.locator('html')).toHaveAttribute('data-layout', 'list');
+        await expect(page.locator('.sidebar-right')).toHaveCount(0);
+        if (wallpaper === 'solid') await expect(page.locator('.opening-art')).toBeVisible();
+        else await expect(page.locator('.opening-art')).toBeHidden();
+        expect(((await page.locator('.wallpaper-banner').boundingBox())?.height || 0) > 0).toBe(
+          wallpaper === 'banner',
+        );
+        if (width === 1440) await expect(page.locator('.sidebar-left')).toBeVisible();
+        else await expect(page.locator('.sidebar-left')).toBeHidden();
+        await noOverflow(page);
       }
     });
   }
 
-test('saved layout survives while retired font choices use the unified typeface', async ({ page }) => {
+test('saved layout survives while retired font choices use the unified typeface', async ({
+  page,
+}) => {
   const saved = {
     paletteVersion: 2,
     sidebar: 'right',
@@ -98,13 +99,16 @@ test('saved layout survives while retired font choices use the unified typeface'
   await page.reload();
   await page.locator('.library-areas a[href="/tech/"]').click();
   await expect(page.locator('main h1')).toHaveText('技术资料');
-  for (const key of ['sidebar', 'layout', 'wallpaper', 'scene', 'solid']) {
+  for (const key of ['wallpaper', 'scene', 'solid']) {
     await expect(page.locator('html')).toHaveAttribute(`data-${key}`, String(saved[key]));
   }
   await expect(page.locator('html')).toHaveAttribute('data-font', 'system');
   await expect(page.locator('[data-display-select="font"]')).toHaveCount(0);
-  expect(await page.locator('body').evaluate((node) => getComputedStyle(node).fontFamily))
-    .toContain('Inter');
+  await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'left');
+  await expect(page.locator('html')).toHaveAttribute('data-layout', 'list');
+  expect(
+    await page.locator('body').evaluate((node) => getComputedStyle(node).fontFamily),
+  ).toContain('Inter');
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem('shijian:/:appearance-v1'))),
   ).toEqual(saved);

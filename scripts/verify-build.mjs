@@ -111,22 +111,25 @@ for (const file of pages) {
     `Shared column shell missing: ${file}`,
   );
   assert.equal((html.match(/\bclass="layout-sidebar sidebar-left"/g) || []).length, 1);
-  const auxiliary = html.match(
-    /<div\b[^>]*class="site-layout shell"[^>]*data-has-right="(true|false)"/,
-  );
-  assert(auxiliary, `The shell must declare whether auxiliary content exists: ${file}`);
   assert.equal(
     (html.match(/\bclass="layout-sidebar sidebar-right"/g) || []).length,
-    auxiliary[1] === 'true' ? 1 : 0,
-    `Only pages with auxiliary content may render a right sidebar: ${file}`,
+    0,
+    `The fixed layout must not render a right sidebar: ${file}`,
+  );
+  assert.match(html, /<html\b[^>]*\bdata-sidebar="left"/, `Expected a fixed left sidebar: ${file}`);
+  assert.match(html, /<html\b[^>]*\bdata-layout="list"/, `Expected a fixed list: ${file}`);
+  assert(!html.includes('data-layout-picker'), `Retired view picker rendered: ${file}`);
+  assert(
+    !html.includes('data-display-select="sidebar"'),
+    `Retired sidebar selector rendered: ${file}`,
   );
   const displayConfig = html.match(
     /<script\b[^>]*\bdata-display-config\b[^>]*>([\s\S]*?)<\/script>/,
   );
   assert(displayConfig, `Missing validated display configuration: ${file}`);
   const display = JSON.parse(displayConfig[1]);
-  assert(['both', 'left', 'right', 'none'].includes(display.defaults.sidebar));
-  assert(['grid', 'list', 'masonry'].includes(display.defaults.layout));
+  assert.equal(display.defaults.sidebar, 'left');
+  assert.equal(display.defaults.layout, 'list');
   assert(display.fonts.some((font) => font.id === display.defaults.font));
   if (path === '') {
     assert.equal(
