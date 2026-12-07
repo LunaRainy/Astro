@@ -94,18 +94,14 @@ test('the disclosure keeps native summary toggling and closes on links or outsid
   assert.equal(h.directory.open, false);
 });
 
-test('the secondary view picker closes outside and restores its own summary on Escape', () => {
+test('site navigation no longer registers the retired view picker', () => {
+  assert.equal(script.includes('data-layout-picker'), false);
   const h = harness();
-  h.viewPicker.open = true;
-  h.dispatch('click', { target: h.viewPicker.summary });
-  assert.equal(h.viewPicker.open, true);
-  h.document.activeElement = h.viewPicker.option;
+  h.directory.open = true;
+  h.document.activeElement = h.directory.link;
   h.dispatch('keydown', { key: 'Escape' });
-  assert.equal(h.viewPicker.open, false);
-  assert.equal(h.document.activeElement, h.viewPicker.summary);
-  h.viewPicker.open = true;
-  h.dispatch('click', { target: h.outside });
-  assert.equal(h.viewPicker.open, false);
+  assert.equal(h.directory.open, false);
+  assert.equal(h.document.activeElement, h.directory.summary);
 });
 
 test('Escape restores focus inside the disclosure; leaving it does not steal focus', () => {
@@ -136,14 +132,12 @@ test('client navigation closes the old disclosure and the same handlers find its
   for (const callbacks of h.listeners.values()) assert.equal(callbacks.length, 1);
 });
 
-test('opening a native modal dismisses both nonmodal disclosures without stealing focus', () => {
+test('opening a native modal dismisses navigation without stealing focus', () => {
   const h = harness();
   h.directory.open = true;
-  h.viewPicker.open = true;
   h.outside.dialog = true;
   h.document.activeElement = h.outside;
   h.dispatch('beforetoggle', { newState: 'open', target: h.outside });
   assert.equal(h.directory.open, false);
-  assert.equal(h.viewPicker.open, false);
   assert.equal(h.document.activeElement, h.outside);
 });

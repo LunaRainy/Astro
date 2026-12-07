@@ -101,7 +101,7 @@
 }
 .selected-posts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
 }
 .home-selected .post-card {
@@ -109,7 +109,7 @@
 }
 .home-selected .post-card-link {
   display: block;
-  padding: var(--space-5);
+  padding: var(--entry-inset);
 }
 .home-selected .post-card-date {
   display: block;

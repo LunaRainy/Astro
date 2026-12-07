@@ -28,7 +28,7 @@
   );
   --mono: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
   --layout-page: 78rem;
-  --sidebar-width: 14rem;
+  --sidebar-width: 13rem;
   --layout-gap: 1.5rem;
   --layout-content: 60rem;
   --layout-reading: 54rem;
@@ -36,6 +36,8 @@
   --layout-toc: 13rem;
   --layout-reading-gap: 3rem;
   --page-gutter: clamp(1rem, 3vw, 2.5rem);
+  --sticky-offset: 6.25rem;
+  --entry-inset: clamp(1rem, 2vw, 1.5rem);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;

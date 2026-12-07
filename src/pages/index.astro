@@ -4,7 +4,6 @@ import PostFeed from '../components/PostFeed.astro';
 import PostCard from '../components/PostCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import HomeOpening from '../components/HomeOpening.astro';
-import HomeAside from '../components/HomeAside.astro';
 import { tracks } from '../lib/music';
 import { site } from '../config/site';
 import { withBase } from '../lib/paths';
@@ -52,9 +51,6 @@ const areas = [
 ---
 
 <Base description={site.homeDescription}>
-  <Fragment slot="sidebar-right">
-    <HomeAside />
-  </Fragment>
   <div class="home-journal" data-home-dashboard data-library-home>
     <HomeOpening />
     <nav class="library-areas" aria-label="资料分类">

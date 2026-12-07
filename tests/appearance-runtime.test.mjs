@@ -8,7 +8,6 @@ import {
   displayDefaults,
   displayBootstrap,
   sceneModes,
-  postModes,
 } from '../src/lib/layout-preferences.ts';
 
 const script = stripTypeScriptTypes(
@@ -57,7 +56,9 @@ function harness({ blocked = false, stored = null } = {}) {
     output = new Element();
   hue.addEventListener = (type, handler) => listen(rootListeners, 'hue:' + type, handler);
   const scenes = sceneModes.map((scene) => new Element({ sceneChoice: scene }));
-  const layouts = postModes.map((layout) => new Element({ layoutChoice: layout }));
+  const layouts = ['list', 'grid', 'masonry'].map(
+    (layout) => new Element({ layoutChoice: layout }),
+  );
   const open = new Element({}, ['data-appearance-open']);
   const root = {
     querySelector: (selector) =>
@@ -112,7 +113,7 @@ function harness({ blocked = false, stored = null } = {}) {
     },
     parseDisplay,
     sceneModes,
-    postModes,
+
     createDialogController: () => ({ supported: true, open: () => opens++, close: () => closes++ }),
     localStorage: {
       getItem: () => {
@@ -177,7 +178,7 @@ function harness({ blocked = false, stored = null } = {}) {
     },
   };
 }
-test('real appearance controller shares feed buttons and selectors, applies fonts and retains a session with blocked storage', () => {
+test('appearance changes retain the fixed list and session preferences with blocked storage', () => {
   const app = harness({ blocked: true });
   app.change('sidebar', 'right');
   app.change('font', 'book');
@@ -186,16 +187,16 @@ test('real appearance controller shares feed buttons and selectors, applies font
   app.color(359);
   for (let visit = 0; visit < 3; visit++) app.navigate();
   assert.deepEqual(app.state, {
-    sidebar: 'right',
-    layout: 'masonry',
+    sidebar: 'left',
+    layout: 'list',
     wallpaper: 'transparent',
     scene: 'coast',
     solid: 'false',
     font: 'book',
   });
   assert.deepEqual(app.selected, {
-    sidebar: 'right',
-    layout: 'masonry',
+    sidebar: 'left',
+    layout: 'list',
     wallpaper: 'transparent',
     font: 'book',
   });
@@ -210,14 +211,14 @@ test('appearance reset restores configured defaults and other-tab updates pass t
   app.change('font', 'book');
   assert.equal(app.writes.at(-1).key, 'shijian:/Astro/:appearance-v1');
   app.storage('{"sidebar":"none","layout":"masonry","font":"invalid","hue":900}');
-  assert.equal(app.state.sidebar, 'none');
-  assert.equal(app.state.layout, 'masonry');
+  assert.equal(app.state.sidebar, 'left');
+  assert.equal(app.state.layout, 'list');
   assert.equal(app.state.font, 'system');
   assert.equal(app.hue, '359');
   app.storage('{"sidebar":"left"}', 'other-application');
-  assert.equal(app.state.sidebar, 'none');
+  assert.equal(app.state.sidebar, 'left');
   app.click('data-display-reset');
-  assert.equal(app.state.sidebar, 'both');
+  assert.equal(app.state.sidebar, 'left');
   assert.equal(app.state.layout, 'list');
   assert.equal(app.state.scene, 'coast');
   assert.equal(app.hue, '205');

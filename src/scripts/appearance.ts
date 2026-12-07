@@ -1,10 +1,5 @@
 import { createDialogController } from '../lib/dialog';
-import {
-  parseDisplay,
-  sceneModes,
-  postModes,
-  type DisplayPreference,
-} from '../lib/layout-preferences';
+import { parseDisplay, sceneModes, type DisplayPreference } from '../lib/layout-preferences';
 declare global {
   var __shijianAppearance: { key: string; apply: () => void } | undefined;
 }
@@ -65,22 +60,8 @@ if (element && !globalThis.__shijianAppearance) {
           String(button.dataset.sceneChoice === preference.scene),
         ),
       );
-    document
-      .querySelectorAll<HTMLElement>('[data-layout-choice]')
-      .forEach((button) =>
-        button.setAttribute(
-          'aria-pressed',
-          String(button.dataset.layoutChoice === preference.layout),
-        ),
-      );
     document.querySelectorAll<HTMLElement>('[data-appearance-open]').forEach((button) => {
       button.hidden = !controller.supported;
-    });
-    document.querySelectorAll<HTMLElement>('[data-layout-controls]').forEach((controls) => {
-      controls.hidden = false;
-    });
-    document.querySelectorAll<HTMLElement>('[data-layout-label]').forEach((label) => {
-      label.textContent = { list: '列表', grid: '网格', masonry: '瀑布流' }[preference.layout];
     });
     document.dispatchEvent(new Event('shijian:display-change'));
   }
@@ -105,15 +86,6 @@ if (element && !globalThis.__shijianAppearance) {
     if (sceneModes.includes(button.dataset.sceneChoice as DisplayPreference['scene'])) {
       preference.scene = button.dataset.sceneChoice as DisplayPreference['scene'];
       save();
-    }
-    if (postModes.includes(button.dataset.layoutChoice as DisplayPreference['layout'])) {
-      preference.layout = button.dataset.layoutChoice as DisplayPreference['layout'];
-      save();
-      const picker = button.closest<HTMLDetailsElement>('[data-layout-picker]');
-      if (picker) {
-        picker.open = false;
-        picker.querySelector('summary')?.focus({ preventScroll: true });
-      }
     }
   });
   root.addEventListener('change', (event) => {

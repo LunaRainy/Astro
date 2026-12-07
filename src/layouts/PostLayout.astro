@@ -153,16 +153,6 @@ const jsonLd = {
       </nav>
     </article>
   </div>
-  {outline.length > 0 && (
-    <Fragment slot="sidebar-right">
-      <section class="sidebar-card">
-        <nav class="toc" aria-label="文章目录">
-          <h2>文档目录</h2>
-          <TocLinks headings={outline} />
-        </nav>
-      </section>
-    </Fragment>
-  )}
   <ImageViewer />
   <script>
     import '../scripts/reading';

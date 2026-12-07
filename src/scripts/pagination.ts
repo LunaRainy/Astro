@@ -5,7 +5,13 @@ export function setupPagination(feed: HTMLElement, cards: HTMLElement[], href: s
   if (!(nav instanceof HTMLElement)) return;
   const pageSize = Number(feed.dataset.pageSize) || 5;
   const total = Math.ceil(cards.length / pageSize);
-  if (!total) return;
+  if (total <= 1) {
+    cards.forEach((card) => {
+      card.hidden = false;
+    });
+    nav.hidden = true;
+    return;
+  }
   const url = new URL(href);
   url.hash = '';
   const page = Math.max(1, Math.min(total, parseInt(url.searchParams.get('page') || '1', 10) || 1));

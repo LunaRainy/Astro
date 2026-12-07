@@ -25,18 +25,15 @@ const article = `
     <h3 id="细节">细节</h3>
   </div>
 </article>
-<aside class="article-sidebar"><nav class="toc">
-  <a href="#start" data-toc-link>开始</a>
-  <a href="#细节" data-toc-link>细节</a>
-</nav></aside>`;
+`;
 const inspectArticle = (html) =>
   verifyPresentation(html, { article: true, label: 'fixture article' });
 
-test('rendered articles retain reading contracts and matching encoded/unencoded section links; TOC is optional', () => {
+test('rendered articles keep encoded section links and omit the outline only when no headings exist', () => {
   assert.deepEqual(inspectArticle(article), { article: true, postCards: 0, tocLinks: 2 });
   const withoutToc = article
     .replace(/<details[\s\S]*?<\/details>/, '')
-    .replace(/<aside[\s\S]*?<\/aside>/, '');
+    .replace(/<h[23]\b[^>]*>[\s\S]*?<\/h[23]>/g, '');
   assert.equal(inspectArticle(withoutToc).tocLinks, 0);
 });
 
@@ -92,7 +89,7 @@ test('TOC fragments must reach a unique h2/h3 inside the article, including Chin
   );
 });
 
-test('mobile and desktop TOC order and reading hooks cannot silently drift apart', () => {
+test('inline TOC order and reading hooks match the actual article headings', () => {
   const changedOrder = article.replace(
     '<a href="#start" data-toc-link>开始</a>\n    <a href="#%E7%BB%86%E8%8A%82" data-toc-link>细节</a>',
     '<a href="#%E7%BB%86%E8%8A%82" data-toc-link>细节</a><a href="#start" data-toc-link>开始</a>',
@@ -103,8 +100,12 @@ test('mobile and desktop TOC order and reading hooks cannot silently drift apart
     /missing its reading hook/,
   );
   assert.throws(
-    () => inspectArticle(article.replace(/<aside[\s\S]*?<\/aside>/, '')),
-    /TOC order must match/,
+    () => inspectArticle(article.replace(/<details[\s\S]*?<\/details>/, '')),
+    /Inline TOC must match/,
+  );
+  assert.throws(
+    () => inspectArticle(article + '<nav class="toc"></nav>'),
+    /separate desktop TOC is retired/,
   );
 });
 

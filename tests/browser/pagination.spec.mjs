@@ -8,7 +8,7 @@ test.beforeEach(async ({ context }) => {
   );
 });
 
-test('pagination follows links, refresh and browser history in every feed layout', async ({
+test('pagination follows links, refresh and browser history in the fixed list', async ({
   page,
 }) => {
   await page.goto('/');
@@ -23,10 +23,8 @@ test('pagination follows links, refresh and browser history in every feed layout
   await expect(nav.locator('[aria-label="下一页"]')).toHaveAttribute('aria-disabled', 'true');
   await page.reload();
   await expect(visibleCards).toHaveCount(1);
-  await page.locator('[data-layout-picker] summary').click();
-  await page.getByRole('button', { name: '瀑布流视图', exact: true }).click();
-  await expect(page.locator('[data-post-feed]')).toHaveAttribute('data-masonry-ready', 'true');
-  expect(await visibleCards.first().evaluate((node) => parseFloat(node.style.top))).toBe(0);
+  await expect(page.locator('[data-layout-picker]')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('data-layout', 'list');
   await nav.getByRole('link', { name: '上一页', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(visibleCards).toHaveCount(5);
@@ -49,22 +47,18 @@ test('pagination fits narrow screens and category highlighting respects reduced 
   expect(box.x + box.width).toBeLessThanOrEqual(320);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/tech/');
-  await page.locator('[data-appearance-open]').click();
-  await page.locator('[data-display-select="sidebar"]').selectOption('both');
-  await page.locator('.appearance-actions [data-appearance-close]').click();
-  const row = page.locator('.category-widget a').first();
+  await expect(page.locator('.sidebar-right')).toHaveCount(0);
+  const row = page.locator('.reading-paths a').first();
   await row.hover();
   const style = await row.evaluate((node) => ({
     background: getComputedStyle(node, '::before').opacity,
     duration: getComputedStyle(node, '::before').transitionDuration,
-    numbers: getComputedStyle(node.querySelector('.category-count')).fontVariantNumeric,
-    transform: getComputedStyle(node.querySelector('.category-count')).transform,
+    minHeight: getComputedStyle(node).minHeight,
   }));
   expect(style).toEqual({
     background: '1',
     duration: '0s',
-    numbers: 'tabular-nums',
-    transform: 'none',
+    minHeight: '44px',
   });
 });
 

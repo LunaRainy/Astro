@@ -1,12 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
-import {
-  parseDisplay,
-  displayDefaults,
-  displayBootstrap,
-  masonryPositions,
-} from '../src/lib/layout-preferences.ts';
+import { parseDisplay, displayDefaults, displayBootstrap } from '../src/lib/layout-preferences.ts';
 
 const fonts = [
   { id: 'system', family: 'system-ui' },
@@ -42,7 +37,7 @@ test('display preference validation recovers malformed storage and migrates old 
     'book',
   );
 });
-test('every sidebar, post layout and wallpaper combination survives the same before-paint validator', () => {
+test('legacy layout choices normalize before paint while background and font preferences survive', () => {
   for (const sidebar of ['left', 'right', 'both', 'none'])
     for (const layout of ['list', 'grid', 'masonry'])
       for (const wallpaper of ['banner', 'fullscreen', 'transparent', 'solid']) {
@@ -60,7 +55,14 @@ test('every sidebar, post layout and wallpaper combination survives the same bef
         });
         assert.deepEqual(
           { ...document.documentElement.dataset },
-          { sidebar, layout, wallpaper, scene: 'coast', solid: 'false', font: 'book' },
+          {
+            sidebar: 'left',
+            layout: 'list',
+            wallpaper,
+            scene: 'coast',
+            solid: 'false',
+            font: 'book',
+          },
         );
         assert.equal(properties.get('--theme-hue'), '359');
         assert.equal(properties.get('--site-font'), 'MyBook, serif');
@@ -91,37 +93,26 @@ test('bootstrap preserves in-memory preferences, tolerates blocked storage and e
       },
     },
   });
-  assert.equal(document.documentElement.dataset.sidebar, 'both');
+  assert.equal(document.documentElement.dataset.sidebar, 'left');
   assert.equal(properties.get('--theme-hue'), '205');
 });
-test('masonry packs the shortest available column without overlap, including narrow and empty containers', () => {
-  const heights = [160, 300, 120, 220, 180, 400, 250];
-  for (const width of [0, 240, 390, 600, 950, 1400]) {
-    const result = masonryPositions(width, 280, 20, heights);
-    assert(result.columns >= 1);
-    assert.equal(result.items.length, heights.length);
-    result.items.forEach((item, index) => {
-      assert(item.x >= 0 && item.x + item.width <= width + 0.001);
-      assert(item.y + heights[index] <= result.height + 0.001);
-      result.items.slice(0, index).forEach((other, previous) => {
-        const overlapX = item.x < other.x + other.width && item.x + item.width > other.x;
-        const overlapY = item.y < other.y + heights[previous] && item.y + heights[index] > other.y;
-        assert(!(overlapX && overlapY), 'cards must never overlap');
+test('unsupported layout values cannot reintroduce extra columns or lose other preferences', () => {
+  for (const sidebar of ['right', 'both', 'none', 'invalid'])
+    for (const layout of ['grid', 'masonry', 'invalid']) {
+      const saved = {
+        paletteVersion: 2,
+        sidebar,
+        layout,
+        wallpaper: 'fullscreen',
+        scene: 'paper',
+        solid: true,
+        hue: 312,
+        font: 'book',
+      };
+      assert.deepEqual(parseDisplay(JSON.stringify(saved), displayDefaults, ['system', 'book']), {
+        ...saved,
+        sidebar: 'left',
+        layout: 'list',
       });
-    });
-  }
-  assert.deepEqual(masonryPositions(600, 280, 20, []), {
-    columns: 2,
-    columnWidth: 290,
-    items: [],
-    height: 0,
-  });
-  assert.deepEqual(
-    masonryPositions(600, 280, 20, [100, 200, 50]).items.map((item) => [item.x, item.y]),
-    [
-      [0, 0],
-      [310, 0],
-      [0, 120],
-    ],
-  );
+    }
 });
