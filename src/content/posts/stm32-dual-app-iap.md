@@ -4,7 +4,7 @@ description: '从 Flash 分区、Image Header、BCB 双副本到串口升级协�
 publishedAt: '2026-12-07'
 kind: tech
 category: 工程实践
-tags: [STM32, Bootloader, IAP, A/B分区, CRC32, 固件升级]
+tags: [STM32, Bootloader, IAP, AB分区, CRC32, 固件升级]
 draft: false
 demo: false
 ---
