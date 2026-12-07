@@ -35,7 +35,7 @@ const excluded = noindex || !isIndexablePath(canonical.pathname, import.meta.env
 <meta name="description" content={description} />
 {excluded && <meta name="robots" content="noindex,follow" />}
 <link rel="canonical" href={canonical} />
-<link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+<link rel="icon" href={withBase('favicon.png')} type="image/png" sizes="64x64" />
 <link
   rel="alternate"
   type="application/rss+xml"
