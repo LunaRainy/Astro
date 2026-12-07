@@ -40,13 +40,13 @@ const { posts, heading = 'h2', dateMode = 'published', variant = 'articles' } = 
   )}
 </div>
 <nav class="pagination" aria-label="文章分页" data-pagination hidden>
-  <a class="pagination-arrow" aria-label="上一页" aria-disabled="true">
+  <button class="pagination-arrow" type="button" aria-label="上一页" aria-disabled="true" disabled>
     ‹
-  </a>
+  </button>
   <div class="pagination-group"></div>
-  <a class="pagination-arrow" aria-label="下一页" aria-disabled="true">
+  <button class="pagination-arrow" type="button" aria-label="下一页" aria-disabled="true" disabled>
     ›
-  </a>
+  </button>
 </nav>
 <script>
   import '../scripts/post-feed';

@@ -70,6 +70,7 @@ test('desktop article outline remains available without a right sidebar or heade
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/posts/start-with-one-question/');
   await expect(page.locator('.sidebar-right')).toHaveCount(0);
   const toc = page.locator('.mobile-toc');

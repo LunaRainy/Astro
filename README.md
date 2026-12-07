@@ -32,7 +32,7 @@ npm run dev
 | 想改什么                                  | 打开哪个文件                 |
 | ----------------------------------------- | ---------------------------- |
 | 站名、网名、简介、兴趣、导航、GitHub 链接 | `src/config/site.ts`         |
-| 默认侧栏、文章视图、字体、背景、色相      | `src/config/presentation.ts` |
+| 每页条数、背景、色相、字体配置            | `src/config/presentation.ts` |
 | 项目名称、状态、仓库与截图                | `src/data/projects.json`     |
 | 随记                                      | `src/data/notes.json`        |
 | 歌单                                      | `src/data/music.json`        |

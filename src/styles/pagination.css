@@ -43,6 +43,8 @@
   color: var(--muted);
 }
 .pagination-arrow {
+  padding: 0;
+  border: 0;
   width: 36px;
   border-radius: 10px;
   background: var(--pagination-surface);

@@ -17,10 +17,13 @@ test('pagination follows links, refresh and browser history in the fixed list', 
   await expect(visibleCards).toHaveCount(5);
   await expect(nav.locator('[aria-current="page"]')).toHaveText('1');
   await expect(nav.locator('[aria-label="上一页"]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(nav.getByRole('button', { name: '上一页', exact: true })).toBeDisabled();
+  await expect(nav.getByRole('link', { name: '上一页', exact: true })).toHaveCount(0);
   await nav.getByRole('link', { name: '下一页', exact: true }).click();
   await expect(page).toHaveURL(/page=2/);
   await expect(visibleCards).toHaveCount(1);
   await expect(nav.locator('[aria-label="下一页"]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(nav.getByRole('button', { name: '下一页', exact: true })).toBeDisabled();
   await page.reload();
   await expect(visibleCards).toHaveCount(1);
   await expect(page.locator('[data-layout-picker]')).toHaveCount(0);

@@ -1,6 +1,6 @@
 import { site } from './site';
 
-/** Build-time defaults. Visitor overrides live only in their own browser. */
+/** Fixed left/list layout. Other appearance choices are local to each visitor. */
 export const presentation = {
   sidebar: { position: 'left' as const, tablet: 'left' as const },
   posts: { defaultMode: 'list' as const, pageSize: 5 },
