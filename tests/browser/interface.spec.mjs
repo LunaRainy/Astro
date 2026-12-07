@@ -93,7 +93,10 @@ test('home selection, chronological archive, useful sidebars and core links with
   await expect(page.locator('[data-home-selected] .post-card')).toHaveCount(2);
   await page.goto('/archive/');
   await expect(page.locator('.archive-year')).not.toHaveCount(0);
-  await expect(page.locator('.archive-month li')).toHaveCount(12);
+  const archiveCountText = await page.locator('.archive-page .count').innerText();
+  const archiveCount = Number(archiveCountText.match(/\d+/)?.[0]);
+  expect(Number.isInteger(archiveCount), 'Archive count must be readable').toBe(true);
+  await expect(page.locator('.archive-month li')).toHaveCount(archiveCount);
   for (const path of ['/music/', '/projects/', '/projects/embedded-smart-home/', '/404.html']) {
     await page.goto(path);
     await expect(page.locator('.sidebar-right')).toHaveCount(0);
