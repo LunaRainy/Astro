@@ -60,28 +60,37 @@ npm run new:post -- "第一篇学习记录" --kind=tech --slug=first-note
 
 ````markdown
 ---
-title: '第一篇学习记录'
-description: '记录一个问题的现象、验证和结论。'
-publishedAt: 2026-12-01
+title: '文章标题'
+description: '文章摘要，用于列表展示和SEO。'
+publishedAt: 2026-12-08
 kind: tech
 category: 学习笔记
-tags: [C, 调试]
-draft: true
+tags: [C, Linux]
+draft: false
+featured: false
+demo: false
+format: article
+tone: sage
+
+# 以下为可选参数，需要时取消注释
+# updatedAt: 2026-12-08
+# cover: 'images/cover.webp'
+# coverAlt: '文章封面描述'
 ---
 
-先写这次要解决的问题，以及目前已经确认的结论。
+在这里粘贴文章正文。
 
-## 验证过程
+## 一级章节
 
-写清输入、环境、改动和实际输出。多行代码使用代码块：
+正文内容。
 
-```c
-printf("hello\n");
-```
+### 二级章节
 
-## 结果
+正文内容。
 
-保留有效的做法和未解决的部分，方便下次复现。
+## 另一个章节
+
+正文内容。
 ````
 
 这里的日期是例子，发布时换成实际日期。生成器会填写当天日期。`title`、`description`、`publishedAt`、`kind` 和 `category` 必填；布尔值写 `true` / `false`，不要加引号。
