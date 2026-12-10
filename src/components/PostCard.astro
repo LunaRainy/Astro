@@ -17,7 +17,12 @@ const date = dateMode === 'updated' ? data.updatedAt || data.publishedAt : data.
 const { year, month, day } = calendarDate(date);
 ---
 
-<article class:list={['post-card', { featured, 'has-cover': featured && Boolean(data.cover), 'post-card--cover': Boolean(data.cover) }]}>
+<article
+  class:list={[
+    'post-card',
+    { featured, 'has-cover': featured && Boolean(data.cover), 'post-card--cover': Boolean(data.cover) },
+  ]}
+>
   <a class="post-card-link" href={postPath(post.id)}>
     {featured && data.cover && (
       <div class="featured-art">

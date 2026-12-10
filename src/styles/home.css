@@ -86,8 +86,6 @@
   min-height: 44px;
   padding-block: var(--space-2);
   font-size: var(--text-sm);
-}
-.library-areas a {
   padding-inline: var(--space-2);
   border-radius: var(--radius-control);
   transition: background-color var(--duration-fast), color var(--duration-fast);

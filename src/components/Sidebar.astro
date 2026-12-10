@@ -33,11 +33,19 @@ const readingPaths = presentation.navbar.links
   </div>
   <nav class="profile-socials" aria-label="社交链接">
     {site.social.map((link) => (
-      <a href={link.url} target="_blank" rel="noopener noreferrer" aria-label={link.label} title={link.label}>
+      <a
+        href={link.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={link.label}
+        title={link.label}
+      >
         {link.label === 'GitHub' ? <Icon name="github" size={20} /> : link.label}
       </a>
     ))}
-    <a href={withBase('rss.xml')} aria-label="RSS" title="RSS"><Icon name="rss" size={20} /></a>
+    <a href={withBase('rss.xml')} aria-label="RSS" title="RSS">
+      <Icon name="rss" size={20} />
+    </a>
   </nav>
 </section>
 <section class="sidebar-card browse-widget">
