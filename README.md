@@ -1,6 +1,6 @@
 # Qing Notes
 
-红叶清雨的个人小站。这里放嵌入式与 Linux 笔记、项目、生活记录和口琴谱。音乐手动播放，亚托莉在角落陪伴。
+红叶清雨的个人小站。这里放嵌入式与 Linux 笔记、项目、生活记录和口琴谱。音乐手动播放。
 
 [访问小站](https://lunarainy.github.io/Astro/) · [写作说明](docs/WRITING.md) · [部署说明](docs/DEPLOYMENT.md)
 
@@ -179,30 +179,3 @@ git push origin main
 
 也可以在 GitHub 网页编辑 `src/content/posts/` 中的文件，提交到 `main` 后会自动检查和部署。网页方式省去本地环境，复杂排版仍建议先本地预览。
 
-## 遇到问题时
-
-| 现象               | 先检查什么                                                                      |
-| ------------------ | ------------------------------------------------------------------------------- |
-| 本地启动失败       | `node --version` 是否满足要求，是否在含 `package.json` 的目录运行过 `npm ci`    |
-| 4173 端口被占用    | 关闭另一份开发或预览服务，再启动当前服务                                        |
-| 文章没有出现       | `draft` 是否为 `false`，文件扩展名是否为 `.md` / `.mdx`，构建有没有报告字段错误 |
-| 标题或图片语法报错 | YAML 英文冒号后有空格；带冒号的标题加引号；图片文件名和大小写一致               |
-| 线上图片或链接 404 | 检查 base 路径和资源地址，不要硬编码域名根路径                                  |
-| 推送后页面没变     | 查看对应提交的 Astro 工作流与 `deploy`，再确认访问的是 Pages 地址               |
-| 统计显示 `—`       | 本地预览不计数；线上计数服务暂不可用时也保留 `—`，不会伪造浏览量                |
-| 亚托莉隐藏后找不到 | 从页脚“亚托莉”重新唤回；方向键可移动，`Home` 回到默认位置                       |
-
-## 需要继续修改时
-
-- 改页面交互后，先运行 `npx playwright install chromium`（首次），再运行 `npm run test:e2e`。它会使用生产构建并自动启动预览，报告保存在 `reports/browser/`；已有 Chrome 时也可设置 `PW_CHANNEL=chrome`。修改后先重新执行 `npm run build`。
-- 测性能时保持 `npm run preview` 运行，在另一个终端执行 `npm run measure:performance`。电脑需有 Chrome；移动端和桌面报告保存在 `reports/performance/`。分数受机器与网络影响，比较时保持测试条件一致。
-- [写作说明](docs/WRITING.md)：字段、Markdown、MDX、图片和琴谱。
-- [布局与外观](docs/LAYOUT.md)：侧栏、文章视图、字体、背景与页脚。
-- [本轮视觉与验收记录](docs/QUIET-DESIGN.md)：页面变化、设计变量和验证边界。
-- [界面与交互维护](docs/INTERFACE.md)：布局、状态边界和此前的设计记录。
-- [前一轮视觉记录](docs/CRAFT.md)：去除多余卡片与角色动效的诊断依据。
-- [部署与迁移](docs/DEPLOYMENT.md)：Pages、自定义域名与旧站数据恢复。
-- [终端](docs/TERMINAL.md)：浏览器内的模拟 shell 与命令边界。
-- [音乐](docs/MUSIC.md)、[亚托莉](docs/COMPANIONS.md)、[统计](docs/ANALYTICS.md)：对应功能的维护方法。
-
-旧站导出工具和源码保留在 `legacy/`。迁移旧数据前先导出备份，不要清除原浏览器数据。
