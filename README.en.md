@@ -1,6 +1,6 @@
 # Qing Notes
 
-[简体中文](README.md) · **English**
+[ZH](README.md) · **English**
 
 A personal blog by 红叶清雨, covering technology, projects, everyday life and music. Built with Astro, TypeScript and Markdown.
 
