@@ -5,6 +5,27 @@ import { pathToFileURL } from 'node:url';
 const sha = (value) => typeof value === 'string' && /^[0-9a-f]{40}$/i.test(value) && !/^0+$/.test(value);
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 
+// Keep these paths aligned with the push and PR filters in deploy.yml.
+export const buildPaths = [
+  'src/**',
+  'public/**',
+  'config/**',
+  'scripts/**',
+  'tests/**',
+  'astro.config.mjs',
+  'tsconfig.json',
+  'package.json',
+  'package-lock.json',
+  'playwright.config.mjs',
+  'lighthouserc.cjs',
+  '.nvmrc',
+  '.gitattributes',
+  '.prettierignore',
+  '.prettierrc.json',
+  '.github/workflows/deploy.yml',
+];
+export const buildPathspecs = buildPaths.map((path) => `:(top,glob)${path}`);
+
 // NUL-delimited raw diff retains actual paths and modes, including names with spaces.
 export function markdownOnly(raw) {
   if (!raw || !raw.endsWith('\0')) return false;
@@ -67,7 +88,7 @@ export async function classify({ eventName, event, head, getBase, runGit = git }
     } else return full('Manual or unsupported event');
     if (!sha(base) || base === head) return full('No usable comparison base');
     runGit('merge-base', '--is-ancestor', base, head);
-    const raw = runGit('diff', '--raw', '--no-renames', '-z', base, head, '--');
+    const raw = runGit('diff', '--raw', '--no-renames', '-z', base, head, '--', ...buildPathspecs);
     return markdownOnly(raw)
       ? { full: false, reason: 'Only ordinary Markdown post files changed' }
       : full('Engineering, non-Markdown, empty or unsupported diff');

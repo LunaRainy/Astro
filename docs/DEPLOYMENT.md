@@ -32,11 +32,13 @@
 
 5. 打开仓库 **Settings → Pages → Build and deployment → Source**，选择 **GitHub Actions**。
 6. 打开 **Actions → Check, build and deploy Pages → Run workflow**，选择 `main`。如果首次推送的运行因 Pages 尚未启用而失败，设置完成后重新运行即可。
-7. 等待 build、必要的 paths/browser 检查及 deploy 成功，从 deploy 任务或 Pages 设置中取得真实网址。后续推送到 `main` 会自动重新部署。
+7. 等待 build、必要的 paths/browser 检查及 deploy 成功，从 deploy 任务或 Pages 设置中取得真实网址。后续推送到 `main` 且涉及站点或构建相关文件时会自动重新部署。
 
 工作流的 build 作业安装锁定依赖后运行 `npm run verify`，完成类型与内容校验、架构依赖检查、测试、构建和成品检查；独立 paths 作业验证根路径、项目子路径与自定义域名。完整检查模式下 deploy 依赖 build、paths 和 browser 成功。独立 format 作业检查代码排版，Prettier 步骤失败只生成 Notice 与摘要，不阻止部署，不自动改写文件；`src/content/` 排除在格式检查与写入之外。需要主动检查代码格式时，可运行 `npm run format:check` 或本地 `npm run verify:strict`。Actions 汇总页显示目标地址、页面数、资源引用、RSS 和体积估算。构建过程使用只读源码权限；只有部署任务申请 Pages 与身份令牌权限。不需要自建部署 Token。
 
 ### 分级检查与报告保留
+
+- 自动触发范围仅包括 `src/`、`public/`、`config/`、`scripts/`、`tests/` 与构建、依赖、测试及部署工作流配置。只修改根目录 README、贡献说明、AGENTS 或 `docs/` 等独立仓库文档不会触发此工作流；混合提交中的独立文档也不影响快速通道判断。手动触发仍执行完整检查。
 
 - 每次运行都执行 build（`npm run verify`），包含类型、内容、架构、单元测试、生产构建及成品验证。生产发布必须通过此任务。
 - 仅 `src/content/posts/**.md` 普通文件的新增、修改或删除使用快速通道，跳过 format、paths 和 browser；Markdown 中的复杂 HTML、跨页面行为及重大内容调整可手动运行完整检查。MDX、CSS、组件、脚本、配置、媒体等其他改动一律执行完整检查。

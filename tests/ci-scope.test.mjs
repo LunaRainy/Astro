@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classify, deployedBase, markdownOnly } from '../scripts/ci-scope.mjs';
+import { readFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { classify, deployedBase, markdownOnly, buildPaths, buildPathspecs } from '../scripts/ci-scope.mjs';
 
 const base = 'a'.repeat(40);
 const head = 'b'.repeat(40);
@@ -17,7 +21,7 @@ const options = (changes) => ({
       assert.deepEqual(args, ['merge-base', '--is-ancestor', base, head]);
       return '';
     }
-    assert.deepEqual(args, ['diff', '--raw', '--no-renames', '-z', base, head, '--']);
+    assert.deepEqual(args, ['diff', '--raw', '--no-renames', '-z', base, head, '--', ...buildPathspecs]);
     return changes;
   },
 });
@@ -80,4 +84,37 @@ test('only successful main production runs are accepted as baseline', async () =
   ])), base);
   assert.equal(await deployedBase(env, response([])), undefined);
   assert.equal(await deployedBase(env, async () => ({ ok: false })), undefined);
+});
+
+
+test('push and pull request triggers match the Git diff scope', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8');
+  const lists = [...workflow.matchAll(/^    paths:\r?\n((?:      - '[^']+'\r?\n)+)/gm)]
+    .map((match) => [...match[1].matchAll(/'([^']+)'/g)].map((item) => item[1]));
+  assert.deepEqual(lists, [buildPaths, buildPaths]);
+});
+
+test('real Git diff ignores unrelated docs but retains site and engineering changes', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'astro-ci-scope-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  try {
+    git('init', '-q');
+    for (const file of ['README.md', 'docs/WRITING.md', 'src/content/posts/a.md', 'src/styles/global.css']) {
+      await mkdir(join(root, file, '..'), { recursive: true });
+      await writeFile(join(root, file), 'initial\n');
+    }
+    git('add', '.');
+    git('-c', 'user.name=CI test', '-c', 'user.email=ci@example.invalid', 'commit', '-qm', 'initial');
+    const before = git('rev-parse', 'HEAD').trim();
+    const diff = () => git('diff', '--raw', '--no-renames', '-z', before, '--', ...buildPathspecs);
+    await writeFile(join(root, 'README.md'), 'updated\n');
+    await writeFile(join(root, 'docs/WRITING.md'), 'updated\n');
+    assert.equal(diff(), '');
+    await writeFile(join(root, 'src/content/posts/a.md'), 'updated\n');
+    assert(markdownOnly(diff()));
+    await writeFile(join(root, 'src/styles/global.css'), 'updated\n');
+    assert(!markdownOnly(diff()));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
