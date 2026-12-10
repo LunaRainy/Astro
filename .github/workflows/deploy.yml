@@ -14,6 +14,26 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  classify:
+    name: Select validation tier
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select validation tier
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-scope.mjs
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -40,6 +60,8 @@ jobs:
 
   format:
     name: Formatting advice
+    needs: classify
+    if: needs.classify.outputs.full != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -71,6 +93,8 @@ jobs:
           SUMMARY
 
   paths:
+    needs: classify
+    if: needs.classify.outputs.full != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -86,6 +110,8 @@ jobs:
 
   browser:
     name: Browser behavior
+    needs: classify
+    if: needs.classify.outputs.full != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -112,11 +138,20 @@ jobs:
       - name: Stop the dedicated test browser
         if: always()
         run: npm run browser:stop
-      - name: Keep browser review evidence
-        if: always()
+      - name: Keep successful visual and performance review
+        if: success()
         uses: actions/upload-artifact@v6
         with:
           name: browser-review
+          path: |
+            reports/visual-review
+            reports/performance
+          retention-days: 2
+      - name: Keep browser failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: browser-failure
           path: |
             reports/browser
             reports/visual-review
@@ -124,10 +159,23 @@ jobs:
             reports/preview.log
             reports/test-browser/broker.log
           retention-days: 7
+          if-no-files-found: warn
 
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [build, paths, browser]
+    # Explicitly permit only the intentionally skipped checks in the content tier.
+    if: >-
+      ${{ !cancelled() &&
+      github.event_name != 'pull_request' &&
+      github.ref == 'refs/heads/main' &&
+      needs.classify.result == 'success' &&
+      needs.build.result == 'success' &&
+      ((needs.classify.outputs.full == 'false' &&
+        needs.paths.result == 'skipped' &&
+        needs.browser.result == 'skipped') ||
+       (needs.classify.outputs.full == 'true' &&
+        needs.paths.result == 'success' &&
+        needs.browser.result == 'success')) }}
+    needs: [classify, build, paths, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
