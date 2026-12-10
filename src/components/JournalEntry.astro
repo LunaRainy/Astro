@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { postPath, formatDate } from '../lib/paths';
 import Media from './Media.astro';
+import '../styles/post-card.css';
 interface Props {
   post: CollectionEntry<'posts'>;
   heading?: 'h2' | 'h3';

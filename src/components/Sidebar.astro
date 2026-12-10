@@ -2,18 +2,19 @@
 import { site } from '../config/site';
 import { presentation } from '../config/presentation';
 import { withBase } from '../lib/paths';
+import Icon from './Icon.astro';
 interface Props {
   section?: string;
 }
 const { section } = Astro.props;
 const readingPaths = presentation.navbar.links
   .flatMap((group) => group.items)
-  .filter((item) => ['tech/', 'life/', 'log/', 'archive/', 'notes/'].includes(item.path));
+  .filter((item) => ['tech/', 'life/', 'log/', 'reading/', 'archive/', 'notes/'].includes(item.path));
 ---
 
 <section class="sidebar-card profile-widget">
   <a class="profile-link" href={withBase('about/')} aria-label={`${site.author}的头像`}>
-    <span class="avatar avatar-portrait" style="--avatar-size:44px">
+    <span class="profile-portrait">
       <img
         src={withBase(site.avatar)}
         alt={`${site.author}的头像`}
@@ -24,6 +25,7 @@ const readingPaths = presentation.navbar.links
     </span>
   </a>
   <h2>{site.author}</h2>
+  <span class="profile-accent" aria-hidden="true"></span>
   <div class="profile-topics">
     {site.interests.map((interest) => (
       <span>{interest}</span>
@@ -31,11 +33,19 @@ const readingPaths = presentation.navbar.links
   </div>
   <nav class="profile-socials" aria-label="社交链接">
     {site.social.map((link) => (
-      <a href={link.url} target="_blank" rel="noopener noreferrer">
-        {link.label}
+      <a
+        href={link.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={link.label}
+        title={link.label}
+      >
+        {link.label === 'GitHub' ? <Icon name="github" size={20} /> : link.label}
       </a>
     ))}
-    <a href={withBase('rss.xml')}>RSS</a>
+    <a href={withBase('rss.xml')} aria-label="RSS" title="RSS">
+      <Icon name="rss" size={20} />
+    </a>
   </nav>
 </section>
 <section class="sidebar-card browse-widget">
@@ -52,7 +62,8 @@ const readingPaths = presentation.navbar.links
               : undefined
         }
       >
-        {item.label}
+        <span>{item.label}</span>
+        <Icon name="chevron-right" size={16} />
       </a>
     ))}
   </nav>

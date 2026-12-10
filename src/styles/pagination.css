@@ -20,7 +20,7 @@
 .pagination-group {
   display: flex;
   border-radius: 10px;
-  background: var(--pagination-surface);
+  background: var(--paper);
   padding: 3px;
 }
 .pagination-page,
@@ -45,9 +45,9 @@
 .pagination-arrow {
   padding: 0;
   border: 0;
-  width: 36px;
+  width: 42px;
   border-radius: 10px;
-  background: var(--pagination-surface);
+  background: var(--paper);
   font-size: 26px;
 }
 .pagination :is(a) {

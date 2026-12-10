@@ -17,21 +17,32 @@ const date = dateMode === 'updated' ? data.updatedAt || data.publishedAt : data.
 const { year, month, day } = calendarDate(date);
 ---
 
-<article class:list={['post-card', { featured, 'has-cover': featured && Boolean(data.cover) }]}>
+<article
+  class:list={[
+    'post-card',
+    { featured, 'has-cover': featured && Boolean(data.cover), 'post-card--cover': Boolean(data.cover) },
+  ]}
+>
   <a class="post-card-link" href={postPath(post.id)}>
     {featured && data.cover && (
       <div class="featured-art">
         <Media src={data.cover} alt={data.coverAlt} width={480} height={360} eager />
       </div>
     )}
-    <time class="post-card-date" datetime={date.toISOString()} aria-label={formatDate(date)}>
-      {year}.{month}.{day}
-    </time>
     <div class="post-card-content">
       <Heading class="post-card-title">{data.title}</Heading>
+      <div class="post-card-meta">
+        <time class="post-card-date" datetime={date.toISOString()} aria-label={formatDate(date)}>
+          <span class="post-meta-icon"><Icon name="calendar" size={16} /></span>
+          {year}.{month}.{day}
+        </time>
+        <span class="post-category">
+          <span class="post-meta-icon"><Icon name="book" size={16} /></span>
+          {data.category}
+        </span>
+      </div>
       <p class="excerpt">{data.description}</p>
       <div class="post-card-tail">
-        <span class="post-category">{data.category}</span>
         <span class="read-time">{readingMinutes(post.body)} 分钟</span>
         {data.demo && <span class="sample-badge">示例</span>}
       </div>
@@ -41,6 +52,11 @@ const { year, month, day } = calendarDate(date);
         </span>
       )}
     </div>
+    {!featured && !data.cover && (
+      <span class="post-card-enter" aria-hidden="true">
+        <Icon name="chevron-right" size={28} />
+      </span>
+    )}
     {!featured && data.cover && (
       <Media
         src={data.cover}
