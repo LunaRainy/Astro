@@ -2,13 +2,21 @@
 import { site } from '../config/site';
 import { presentation } from '../config/presentation';
 import { withBase } from '../lib/paths';
+import Icon from './Icon.astro';
+const readingIcons: Record<string, string> = {
+  'tech/': 'code',
+  'log/': 'journal',
+  'archive/': 'archive',
+  'life/': 'coffee',
+  'notes/': 'pencil',
+};
 interface Props {
   section?: string;
 }
 const { section } = Astro.props;
 const readingPaths = presentation.navbar.links
   .flatMap((group) => group.items)
-  .filter((item) => ['tech/', 'life/', 'log/', 'archive/', 'notes/'].includes(item.path));
+  .filter((item) => Object.hasOwn(readingIcons, item.path));
 ---
 
 <section class="sidebar-card profile-widget">
@@ -39,7 +47,6 @@ const readingPaths = presentation.navbar.links
   </nav>
 </section>
 <section class="sidebar-card browse-widget">
-  <h2>阅读</h2>
   <nav class="reading-paths" aria-label="阅读栏目">
     {readingPaths.map((item) => (
       <a
@@ -52,6 +59,7 @@ const readingPaths = presentation.navbar.links
               : undefined
         }
       >
+        <Icon name={readingIcons[item.path]} size={17} />
         {item.label}
       </a>
     ))}
