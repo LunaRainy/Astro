@@ -7,16 +7,16 @@
 }
 .reading-paths {
   display: grid;
-  gap: var(--space-1);
+  gap: 2px;
 }
 .reading-paths a {
   display: flex;
   align-items: center;
   min-height: 44px;
   color: var(--body);
-  font-size: var(--text-sm);
+  font-size: 0.9375rem;
+  gap: var(--space-3);
   padding-inline: var(--space-3);
-  border-left: 2px solid transparent;
 }
 .reading-paths a:hover {
   color: var(--accent);
@@ -24,7 +24,7 @@
 }
 .reading-paths a[aria-current] {
   color: var(--accent);
-  border-left-color: var(--accent);
+  font-weight: 550;
   background: var(--soft);
 }
 .site-main {
@@ -43,12 +43,10 @@
 }
 .sidebar-stack {
   display: grid;
-  gap: var(--space-5);
+  gap: 14px;
   align-content: start;
-  padding: var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--paper);
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  border-inline-end: 1px solid var(--line);
 }
 .sidebar-card {
   display: block;
@@ -65,11 +63,11 @@
 .profile-widget {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
-  gap: var(--space-2) var(--space-3);
-  text-align: left;
+  gap: var(--space-3);
+  align-items: center;
 }
 .profile-link {
-  grid-row: span 2;
+  grid-row: 1;
 }
 .profile-widget .avatar {
   margin: 0;
@@ -78,9 +76,13 @@
 .profile-widget h2 {
   font-size: var(--text-base);
   margin: 0;
-  align-self: end;
+  font-weight: 550;
+  letter-spacing: 0;
 }
 .profile-topics {
+  grid-column: 1 / -1;
+  line-height: 1.9;
+  max-width: 9rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-2);
@@ -95,9 +97,10 @@
 .profile-socials {
   display: flex;
   justify-content: start;
-  gap: var(--space-4);
-  margin-top: 0;
-  font-size: var(--text-sm);
+  gap: 20px;
+  margin-top: -0.5rem;
+  font-size: var(--text-xs);
+  color: var(--accent);
 }
 .profile-socials a {
   min-height: 44px;
@@ -109,13 +112,13 @@
 }
 
 .sidebar-stack > .browse-widget {
-  padding-top: var(--space-4);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--line);
 }
 .reading-paths a {
   position: relative;
   isolation: isolate;
-  border-radius: 8px;
+  border-radius: 6px;
   transition:
     color var(--duration-fast),
     background-color var(--duration-fast);
@@ -186,8 +189,9 @@
 :root[data-wallpaper='transparent'] .sidebar-card {
   background: transparent;
 }
-:root:is([data-wallpaper='fullscreen'], [data-wallpaper='transparent']) .layout-sidebar {
+:root:is([data-wallpaper='fullscreen'], [data-wallpaper='transparent']) .sidebar-stack {
   padding: var(--space-4);
+  border: 0;
   background: var(--glass);
   border-radius: var(--radius-md);
 }
