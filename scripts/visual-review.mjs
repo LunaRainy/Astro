@@ -82,7 +82,10 @@ try {
         await page.screenshot({ path: path.join(output, `reading-${width}-${theme}.png`) });
         if (width === 390) {
           await page.locator('[data-open-outline]').click();
-          await page.screenshot({ path: path.join(output, `outline-${width}-${theme}.png`) });
+          await page.screenshot({
+            animations: 'disabled',
+            path: path.join(output, `outline-${width}-${theme}.png`),
+          });
           await page.keyboard.press('Escape');
         }
         await page.goto(new URL('/terminal/', origin).href);

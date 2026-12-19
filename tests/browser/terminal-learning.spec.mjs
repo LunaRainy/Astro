@@ -176,7 +176,15 @@ for (const width of [320, 360])
   });
 
 test('summer reveals the original score without autoplay or navigation', async ({ page }) => {
-  await expect(await run(page, 'summer')).toContainText('红叶清雨');
+  await page.setViewportSize({ width: 360, height: 800 });
+  const postcard = await run(page, 'summer');
+  const signature = postcard.locator('p').filter({ hasText: '红叶清雨' });
+  await expect(signature).toBeVisible();
+  expect(
+    await signature.evaluate(
+      (node) => node.offsetHeight <= parseFloat(getComputedStyle(node).lineHeight) + 1,
+    ),
+  ).toBe(true);
   await expect(await run(page, 'summer score | head -n 1')).toContainText('333~ 2323 #4~2~');
   expect(await page.locator('audio').evaluate((el) => el.paused)).toBe(true);
   await expect(page).toHaveURL(/\/terminal\/$/);

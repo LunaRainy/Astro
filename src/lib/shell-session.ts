@@ -274,7 +274,7 @@ export function createTerminalSession(options: TerminalOptions) {
             '串口收到了海风。',
             '波特率 115200，第一句是：',
             options.score?.split('\n')[0] || 'Summer Pockets',
-            '                        —— ' + options.author,
+            '            —— ' + options.author,
             '',
             'summer score | head -n 3',
             'open /music/scores',
