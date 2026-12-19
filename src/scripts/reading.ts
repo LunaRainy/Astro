@@ -1,3 +1,4 @@
+import { mountOutline } from './article-outline';
 import {
   readingPreferences,
   changeReadingSize,
@@ -114,13 +115,15 @@ function initReading() {
     heading.append(anchor);
   });
   const headings = [...body.querySelectorAll<HTMLHeadingElement>('h2,h3')];
-  // Match native anchor landing so a jump below the sticky TOC selects its chapter.
-  const anchorOffset =
-    (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
-    (headings[0] ? parseFloat(getComputedStyle(headings[0]).scrollMarginTop) || 0 : 0) +
-    2;
+  const follow = mountOutline(article, controller.signal);
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
-  const current = article.querySelector<HTMLElement>('[data-current-heading]');
+  let anchorOffset = 0;
+  const measure = () => {
+    anchorOffset =
+      (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 2;
+  };
+  measure();
+  window.addEventListener('resize', measure, options);
   let activeHeading: HTMLHeadingElement | undefined;
   const update = () => {
     if (frame) return;
@@ -146,8 +149,7 @@ function initReading() {
             link.setAttribute('aria-current', 'location');
           else link.removeAttribute('aria-current');
         }
-        if (current && active)
-          current.textContent = active.textContent?.replace(/#$/, '') || '在这篇记录里';
+        follow?.();
       }
       frame = 0;
     });
@@ -157,36 +159,6 @@ function initReading() {
   const resize = new ResizeObserver(update);
   resize.observe(article);
   resize.observe(body);
-  const mobileToc = article.querySelector<HTMLDetailsElement>('.mobile-toc');
-  mobileToc?.addEventListener(
-    'click',
-    (event) => {
-      const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-toc-link]');
-      if (!link) return;
-      mobileToc.open = false;
-      const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
-      if (target) {
-        target.tabIndex = -1;
-        target.focus({ preventScroll: true });
-      }
-    },
-    options,
-  );
-  article.addEventListener(
-    'keydown',
-    (event) => {
-      if (
-        event.key !== 'Escape' ||
-        !mobileToc?.open ||
-        (event.target as Element).closest('dialog[open]')
-      )
-        return;
-      const restore = mobileToc.contains(document.activeElement);
-      mobileToc.open = false;
-      if (restore) mobileToc.querySelector<HTMLElement>('summary')?.focus({ preventScroll: true });
-    },
-    options,
-  );
   body.querySelectorAll('pre').forEach((pre, index) => {
     const score = article.hasAttribute('data-score-article');
     const blockLabel = score ? '琴谱' : '代码块';

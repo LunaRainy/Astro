@@ -106,8 +106,8 @@ test('mobile table of contents closes with Escape and moves keyboard focus to th
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/posts/start-with-one-question/');
-  const toc = page.locator('.mobile-toc');
-  const summary = toc.locator('summary');
+  const toc = page.locator('#chapter-dialog');
+  const summary = page.locator('[data-open-outline]');
   await summary.click();
   await toc.locator('[data-toc-link]').first().focus();
   await page.keyboard.press('Escape');

@@ -114,3 +114,24 @@
   --scene-darken: #10232b52;
   color-scheme: dark;
 }
+
+/* Article surfaces use a quieter background and stronger heading contrast. */
+:root:has([data-reading-article]) {
+  --sticky-offset: 5rem;
+  --bg: #f3f5f6;
+  --paper: #fcfcfa;
+  --body: #38454f;
+  --text: #1d2831;
+  --muted: #596773;
+  --line: #dde3e5;
+  --soft: #e4eef1;
+}
+:root[data-theme='dark']:has([data-reading-article]) {
+  --bg: #191f26;
+  --paper: #20262d;
+  --body: #cdd3da;
+  --text: #f0f2f5;
+  --muted: #a0acb7;
+  --line: #35404b;
+  --soft: #293744;
+}

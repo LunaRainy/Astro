@@ -96,12 +96,12 @@ const jsonLd = {
           )}
           <span>约 {readingMinutes(post.body)} 分钟</span>
           <VisitCount metric="page_pv" label="阅读" />
+          <details class="reading-options">
+            <summary>阅读设置</summary>
+            <ReadingControls />
+          </details>
         </div>
       </header>
-      <details class="reading-options">
-        <summary>阅读设置</summary>
-        <ReadingControls />
-      </details>
       {data.kind === 'life' && data.cover && (
         <Media src={data.cover} alt={data.coverAlt} class="article-cover" eager />
       )}
@@ -109,10 +109,10 @@ const jsonLd = {
         <details class="mobile-toc">
           <summary>
             <span>目录</span>
-            <span data-current-heading>章节索引</span>
+
             <Icon name="chevron" size={15} />
           </summary>
-          <nav aria-label="移动端文章目录">
+          <nav class="chapter-links" aria-label="本文目录">
             <TocLinks headings={outline} />
           </nav>
         </details>
@@ -153,6 +153,35 @@ const jsonLd = {
       </nav>
     </article>
   </div>
+  {outline.length > 0 && (
+    <>
+      <button
+        type="button"
+        data-open-outline
+        aria-haspopup="dialog"
+        aria-controls="chapter-dialog"
+        hidden
+      >
+        目录
+      </button>
+      <div data-rail-switch hidden role="group" aria-label="侧栏内容">
+        <button type="button" data-view="outline">
+          本文目录
+        </button>
+        <button type="button" data-view="site">
+          站点
+        </button>
+      </div>
+      <dialog id="chapter-dialog" aria-label="本文目录">
+        <div>
+          <strong>本文目录</strong>
+          <button type="button" aria-label="关闭目录">
+            <Icon name="close" />
+          </button>
+        </div>
+      </dialog>
+    </>
+  )}
   <ImageViewer />
   <script>
     import '../scripts/reading';
