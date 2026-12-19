@@ -107,6 +107,7 @@ export const commandManual: Record<string, [string, string]> = {
   search: ['search 关键词...', '搜索博客文章、项目；open 序号打开结果。'],
   open: ['open 路径或序号', '打开博客页面或最近搜索结果。'],
   theme: ['theme [light|dark|system]', '查看或切换网站主题。'],
+  summer: ['summer [score]', '收一张来自海边的明信片。加上 score 查看半音阶口琴谱。'],
   about: ['about', '查看博客作者和运行环境。'],
   chmod: [
     'chmod [-R] 模式 文件...',

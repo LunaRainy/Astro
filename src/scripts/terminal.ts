@@ -14,6 +14,7 @@ registerPageFeature(() => {
   const config = JSON.parse(root.querySelector('[data-terminal-config]')!.textContent!) as {
     routes: TerminalRoute[];
     author: string;
+    score: string;
   };
   const session = createTerminalSession({
     ...config,

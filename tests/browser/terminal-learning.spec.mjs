@@ -174,3 +174,10 @@ for (const width of [320, 360])
       fullPage: true,
     });
   });
+
+test('summer reveals the original score without autoplay or navigation', async ({ page }) => {
+  await expect(await run(page, 'summer')).toContainText('红叶清雨');
+  await expect(await run(page, 'summer score | head -n 1')).toContainText('333~ 2323 #4~2~');
+  expect(await page.locator('audio').evaluate((el) => el.paused)).toBe(true);
+  await expect(page).toHaveURL(/\/terminal\/$/);
+});
