@@ -53,5 +53,16 @@
     "thumbnail": "images/summer-pockets-ost-thumb.webp",
     "sourceUrl": "https://key.visualarts.gr.jp/summer/sound.html",
     "demo": false
+  },
+  {
+    "id": "asterlore",
+    "title": "アスタロア（Asterlore）",
+    "artist": "鈴木このみ",
+    "src": "music/asterlore.mp3",
+    "cover": "images/summer-pockets-rb-vocal.webp",
+    "thumbnail": "images/summer-pockets-rb-vocal-thumb.webp",
+    "demo": false,
+    "album": "アスタロア／青き此方／夏の砂時計",
+    "sourceUrl": "https://key.visualarts.gr.jp/summer_rb/sound.html"
   }
 ]
