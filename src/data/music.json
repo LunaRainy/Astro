@@ -64,5 +64,60 @@
     "demo": false,
     "album": "アスタロア／青き此方／夏の砂時計",
     "sourceUrl": "https://key.visualarts.gr.jp/summer_rb/sound.html"
+  },
+  {
+    "id": "alkatale",
+    "title": "アルカテイル（羽未的故事）",
+    "artist": "鈴木このみ",
+    "album": "Summer Pockets Original SoundTrack",
+    "src": "music/alkatale.mp3",
+    "cover": "images/summer-pockets-ost.webp",
+    "thumbnail": "images/summer-pockets-ost-thumb.webp",
+    "sourceUrl": "https://key.visualarts.gr.jp/summer/sp/sound.html",
+    "demo": false
+  },
+  {
+    "id": "tori-no-uta",
+    "title": "鳥の詩（鸟之诗）",
+    "artist": "Lia · VISUAL ARTS",
+    "album": "AIR ORIGINAL SOUNDTRACK",
+    "src": "music/tori-no-uta.mp3",
+    "cover": "images/air-ost.webp",
+    "thumbnail": "images/air-ost-thumb.webp",
+    "sourceUrl": "https://ototoy.jp/_/default/p/3175359",
+    "demo": false
+  },
+  {
+    "id": "shiosai-no-kaori",
+    "title": "潮騒の香り",
+    "artist": "VISUAL ARTS · Key Sounds Label",
+    "album": "Summer Pockets REFLECTION BLUE Original SoundTrack",
+    "src": "music/shiosai-no-kaori.mp3",
+    "cover": "images/summer-pockets-rb-ost.webp",
+    "thumbnail": "images/summer-pockets-rb-ost-thumb.webp",
+    "sourceUrl": "https://key.visualarts.gr.jp/summer_rb/sound.html",
+    "demo": false
+  },
+  {
+    "id": "other-side-blue",
+    "title": "Other side Blue",
+    "artist": "折戸伸治",
+    "album": "Summer Pockets Original SoundTrack",
+    "src": "music/other-side-blue.mp3",
+    "cover": "images/summer-pockets-ost.webp",
+    "thumbnail": "images/summer-pockets-ost-thumb.webp",
+    "sourceUrl": "https://key.visualarts.gr.jp/summer/sp/sound.html",
+    "demo": false
+  },
+  {
+    "id": "white-loneliness",
+    "title": "White Loneliness",
+    "artist": "水月陵",
+    "album": "Summer Pockets Original SoundTrack",
+    "src": "music/white-loneliness.mp3",
+    "cover": "images/summer-pockets-ost.webp",
+    "thumbnail": "images/summer-pockets-ost-thumb.webp",
+    "sourceUrl": "https://key.visualarts.gr.jp/summer/sp/sound.html",
+    "demo": false
   }
 ]
