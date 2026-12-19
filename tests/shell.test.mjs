@@ -39,6 +39,12 @@ function harness(
     theme = 'system';
   const app = createTerminalSession({
     author: '红叶清雨',
+    score: readFileSync(
+      new URL('../public/scores/summer-pockets-chromatic.txt', import.meta.url),
+      'utf8',
+    )
+      .trim()
+      .replaceAll('\r\n', '\n'),
     routes: [
       { path: '/', title: '首页', url: '/blog/' },
       { path: '/posts', title: '文章', url: '/blog/archive/' },
@@ -308,4 +314,16 @@ test('cancelled content loads cannot write files, navigate, or overwrite a newer
   await pending;
   assert.equal(app.workspace.get(SHELL_HOME + '/stale.txt'), undefined);
   assert.equal(await success(app, 'echo $?'), '0\n');
+});
+
+test('summer prints a signed postcard and the published score works in pipelines offline', async () => {
+  const { app, reads } = harness();
+  const card = await success(app, 'summer');
+  assert.match(card, /红叶清雨/);
+  assert.match(card, /333~ 2323 #4~2~/);
+  assert.match(await success(app, 'about'), /summer/);
+  assert.equal(await success(app, 'summer score | head -n 1'), '333~ 2323 #4~2~\n');
+  assert.equal(Number(await success(app, 'summer score | wc -l')), 21);
+  assert.equal((await app.execute('summer bad')).status, 2);
+  assert.equal(reads(), 0);
 });

@@ -39,6 +39,7 @@ export interface TerminalResult extends ShellOutput {
 interface TerminalOptions {
   routes: TerminalRoute[];
   author: string;
+  score?: string;
   loadEntries: () => Promise<SearchEntry[]>;
   theme: { get: () => ThemePreference; set: (value: ThemePreference) => void };
   workspace?: ShellFileSystem;
@@ -256,9 +257,33 @@ export function createTerminalSession(options: TerminalOptions) {
           );
         }
       }
+      case 'summer':
+        if (args.length === 1 && args[0] === 'score') {
+          return options.score
+            ? shellOutput(options.score + '\n')
+            : shellOutput('', 'summer: 未找到口琴谱\n', 1);
+        }
+        if (args.length) return shellOutput('', 'usage: summer [score]\n', 2);
+        return shellOutput(
+          [
+            '     .       v    v',
+            '    ( )           |\\',
+            ' ~~~~~~~~~~    ___|_\\   ~~~',
+            '     ~~~       \\____/  ~~',
+            '',
+            '串口收到了海风。',
+            '波特率 115200，第一句是：',
+            options.score?.split('\n')[0] || 'Summer Pockets',
+            '            —— ' + options.author,
+            '',
+            'summer score | head -n 3',
+            'open /music/scores',
+            '',
+          ].join('\n'),
+        );
       case 'about':
         return shellOutput(
-          `Qing Notes · ${options.author}\nQingShell · browser / virtual filesystem\n`,
+          `Qing Notes · ${options.author}\nQingShell · browser / virtual filesystem\n海边来信，试试 summer。\n`,
         );
       case 'history':
         return shellOutput(

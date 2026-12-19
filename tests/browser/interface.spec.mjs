@@ -177,8 +177,8 @@ test('history restores list scroll, hashes locate chapters and code copy control
   const before = await departure;
   await expect(page.locator('#article-content')).toBeVisible();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  await page.locator('.mobile-toc summary').click();
-  const target = page.locator('.mobile-toc [data-toc-link]').nth(1);
+  await expect(page.locator('.sidebar-left .chapter-links')).toBeVisible();
+  const target = page.locator('.sidebar-left [data-toc-link]').nth(1);
   await target.click();
   await expect(page).toHaveURL(/#/);
   await expect(target).toHaveAttribute('aria-current', 'location');

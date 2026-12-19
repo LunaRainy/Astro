@@ -63,6 +63,43 @@ try {
             throw new Error(`${name} ${width} ${theme}: ${JSON.stringify({ overflow, errors })}`);
           results.push({ name, width, theme, overflow });
         }
+        // Capture the actual reading viewport, where a full-page image can hide sticky overlaps.
+        await page.goto(new URL('/log/', origin).href);
+        const article = page
+          .locator('.journal-entry a[href*="history-memory-and-social-progress"]')
+          .first();
+        const route = (await article.count())
+          ? await article.getAttribute('href')
+          : '/posts/start-with-one-question/';
+        await page.goto(new URL(route, origin).href);
+        await page.evaluate(() => document.fonts.ready);
+        const paragraph = page.locator('.prose > p').filter({ hasText: '这些年来' }).first();
+        const sample = (await paragraph.count()) ? paragraph : page.locator('.prose > p').nth(4);
+        await sample.evaluate((p) =>
+          window.scrollBy({ top: p.getBoundingClientRect().top - 90, behavior: 'instant' }),
+        );
+        await page.waitForFunction(() => document.querySelector('.chapter-links [aria-current]'));
+        await page.screenshot({ path: path.join(output, `reading-${width}-${theme}.png`) });
+        if (width === 390) {
+          await page.locator('[data-open-outline]').click();
+          await page.screenshot({
+            animations: 'disabled',
+            path: path.join(output, `outline-${width}-${theme}.png`),
+          });
+          await page.keyboard.press('Escape');
+        }
+        await page.goto(new URL('/terminal/', origin).href);
+        const input = page.locator('[data-terminal-input]');
+        await input.fill('summer');
+        await input.press('Enter');
+        await page
+          .locator('.terminal-output')
+          .getByText('串口收到了海风。', { exact: false })
+          .first()
+          .waitFor();
+        await page.screenshot({ path: path.join(output, `summer-${width}-${theme}.png`) });
+        if (errors.length) throw new Error(errors.join('\n'));
+        await page.goto(new URL('/resources/', origin).href);
         await page.locator('[data-appearance-open]').click();
         await page.locator('[data-appearance-advanced] summary').click();
         await page.locator('[data-display-hue]').scrollIntoViewIfNeeded();

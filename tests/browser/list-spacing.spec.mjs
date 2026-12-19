@@ -73,12 +73,45 @@ test('desktop article outline remains available without a right sidebar or heade
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/posts/start-with-one-question/');
   await expect(page.locator('.sidebar-right')).toHaveCount(0);
-  const toc = page.locator('.mobile-toc');
-  await expect(toc.locator('summary')).toBeVisible();
-  await toc.locator('summary').click();
+  const toc = page.locator('.sidebar-left .chapter-links');
+  await expect(toc).toBeVisible();
+  await page.locator('[data-view="site"]').click();
+  await expect(page.locator('.sidebar-left .reading-paths')).toBeVisible();
+  await page.locator('[data-view="outline"]').click();
+  await expect(page.locator('article .mobile-toc')).toBeHidden();
   await toc.locator('[data-toc-link]').nth(1).click();
   await expect(page.locator('#article-content h2').nth(1)).toBeFocused();
   const header = await page.locator('.site-header').boundingBox(),
     outline = await toc.boundingBox();
   expect(outline.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+});
+
+test('long article never has a sticky outline over prose across breakpoints', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.goto('/posts/stm32-dual-app-iap/');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const links = page.locator('[data-toc-link]');
+  await expect(links).toHaveCount(await page.locator('.prose h2,.prose h3').count());
+  await links.nth(16).click();
+  await expect(links.nth(16)).toHaveAttribute('aria-current', 'location');
+  for (const width of [1440, 390, 768, 1024]) {
+    await page.setViewportSize({ width, height: 700 });
+    const mobile = width < 864;
+    await expect(
+      page.locator(mobile ? '[data-open-outline]' : '.sidebar-left .chapter-links'),
+    ).toBeVisible();
+    await expect(page.locator('.mobile-toc')).toBeHidden();
+    await expect(page.locator('article [data-toc-link]')).toHaveCount(0);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+      ),
+    ).toBe(true);
+    if (mobile) {
+      await page.locator('[data-open-outline]').click();
+      await expect(page.locator('#chapter-dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('[data-open-outline]')).toBeFocused();
+    }
+  }
 });

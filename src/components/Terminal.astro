@@ -1,4 +1,5 @@
 ---
+import { readFileSync } from 'node:fs';
 import { site } from '../config/site';
 import { withBase } from '../lib/paths';
 import { learningTopics } from '../lib/shell-lessons';
@@ -12,7 +13,10 @@ const routes = site.navigation
     url: withBase(item.path),
   }));
 routes.push({ path: '/posts', title: '文章', url: withBase('archive/') });
-const config = JSON.stringify({ routes, author: site.author }).replace(/</g, '\\u003c');
+const score = readFileSync('public/scores/summer-pockets-chromatic.txt', 'utf8')
+  .trim()
+  .replaceAll('\r\n', '\n');
+const config = JSON.stringify({ routes, author: site.author, score }).replace(/</g, '\\u003c');
 ---
 
 <section class="terminal-window" data-terminal aria-label="站内终端">
