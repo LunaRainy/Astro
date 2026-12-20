@@ -493,13 +493,16 @@ if (root && audio && playlist.length) {
   const transportObserver =
     typeof IntersectionObserver !== 'undefined' &&
     new IntersectionObserver(
-      ([entry]) => root.toggleAttribute('data-main-visible', entry.intersectionRatio >= 0.9),
+      ([entry]) => root.toggleAttribute('data-main-away', entry.intersectionRatio < 0.9),
       { threshold: 0.9, rootMargin: '-80px 0px -64px' },
     );
   function observeTransport() {
-    if (!transportObserver) return;
+    if (!transportObserver) {
+      root!.setAttribute?.('data-main-away', '');
+      return;
+    }
     transportObserver.disconnect();
-    root!.removeAttribute('data-main-visible');
+    root!.removeAttribute('data-main-away');
     const buttons = document.querySelector('.full-player .player-buttons');
     if (buttons) transportObserver.observe(buttons);
   }

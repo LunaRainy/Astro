@@ -379,8 +379,11 @@ dialog.queue-dialog[open] {
   }
 }
 @media (min-height: 38rem) {
-  .player-root.is-minimized[data-main-visible]:not(:focus-within) [data-player-capsule] {
-    display: none;
+  body:has(.full-player)
+    .player-root.is-minimized:not([data-main-away], :focus-within)
+    [data-player-capsule] {
+    visibility: hidden;
+    pointer-events: none;
   }
 }
 .full-player h2 {
