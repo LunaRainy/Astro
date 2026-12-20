@@ -52,16 +52,17 @@ const areas = [
 
 <Base description={site.homeDescription}>
   <div class="home-journal" data-home-dashboard data-library-home>
-    <HomeOpening />
-    <nav class="library-areas" aria-label="资料分类">
-      {areas
-        .filter((area) => area.count !== 0)
-        .map((area) => (
-          <a href={withBase(area.path)}>
-            <span>{area.label}</span>
-          </a>
-        ))}
-    </nav>
+    <HomeOpening>
+      <nav class="library-areas" aria-label="资料分类">
+        {areas
+          .filter((area) => area.count !== 0)
+          .map((area) => (
+            <a href={withBase(area.path)}>
+              <span>{area.label}</span>
+            </a>
+          ))}
+      </nav>
+    </HomeOpening>
     <section id="latest" aria-labelledby="latest-heading">
       <PostFeed posts={recent} heading="h3" dateMode="updated">
         <h2 id="latest-heading" slot="heading">

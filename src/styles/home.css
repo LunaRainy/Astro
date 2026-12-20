@@ -5,11 +5,11 @@
 }
 .home-opening {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(11rem, 30%);
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 38%);
   column-gap: var(--space-6);
-  row-gap: var(--space-3);
+  row-gap: var(--space-2);
   align-items: start;
-  padding: clamp(1.25rem, 3vw, 2rem);
+  padding: var(--entry-inset);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--paper);
@@ -48,14 +48,18 @@
 }
 .opening-art {
   grid-column: 2;
-  grid-row: 1/3;
+  align-self: stretch;
+  grid-row: 1/4;
   margin: 0;
   min-width: 0;
-  height: 11.5rem;
+  height: 100%;
+  position: relative;
   overflow: hidden;
   border-radius: var(--radius-md) var(--radius-art) var(--radius-md) var(--radius-md);
 }
 .opening-art img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -71,20 +75,17 @@
   display: none;
 }
 .library-areas {
+  grid-column: 1;
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-5);
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--paper);
+  gap: 0 var(--space-4);
+  border-top: 1px solid var(--line);
 }
 .library-areas a {
   display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  align-items: center;
   min-height: 44px;
-  padding-block: var(--space-2);
+  color: var(--accent);
   font-size: var(--text-sm);
 }
 .library-areas a:hover {
@@ -99,54 +100,23 @@
   margin-bottom: var(--space-5);
   font: 500 var(--text-xl)/1.4 var(--sans);
 }
-.selected-posts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-}
-.home-selected .post-card {
-  border: 1px solid var(--line);
-}
-.home-selected .post-card-link {
-  display: block;
-  padding: var(--entry-inset);
-}
-.home-selected .post-card-date {
-  display: block;
-  margin-bottom: var(--space-3);
-}
-.home-selected .post-card-title {
-  font-size: var(--text-xl);
-}
-.home-selected .post-card:first-child .post-card-title {
-  font-size: var(--text-xl);
-}
-.home-selected .post-card .excerpt {
-  font-size: var(--text-base);
-}
 .home-journal .section-heading {
   margin-bottom: var(--space-4);
-}
-#latest .post-card:first-child .post-card-title {
-  font-size: var(--text-xl);
-}
-#latest .post-card:first-child .excerpt {
-  font-size: 0.9375rem;
 }
 .journal-projects {
   padding-top: var(--space-2);
 }
-@media (max-width: 40rem) {
+@container (max-width: 42rem) {
   .home-journal {
     gap: 1.25rem;
   }
   .home-opening {
     grid-template-columns: minmax(0, 1fr) 88px;
     column-gap: var(--space-3);
-    row-gap: var(--space-3);
+    row-gap: var(--space-2);
   }
   .opening-title h1 {
-    font-size: 2.125rem;
+    font-size: clamp(1.5rem, 7.5cqi, 2rem);
   }
   .opening-avatar {
     display: inline-block;
@@ -164,13 +134,8 @@
     grid-column: 1/-1;
   }
   .library-areas {
-    gap: 0 var(--space-3);
-  }
-  .selected-posts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
-  }
-  .home-selected .post-card:first-child .post-card-title {
-    font-size: var(--text-xl);
+    grid-column: 1/-1;
+    justify-content: space-between;
+    gap: 0 0.5rem;
   }
 }

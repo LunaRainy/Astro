@@ -489,7 +489,26 @@ if (root && audio && playlist.length) {
       render();
     }
   });
+  // Observe the actual transport buttons so scrolling to the queue restores the dock.
+  const transportObserver =
+    typeof IntersectionObserver !== 'undefined' &&
+    new IntersectionObserver(
+      ([entry]) => root.toggleAttribute('data-main-away', entry.intersectionRatio < 0.9),
+      { threshold: 0.9, rootMargin: '-80px 0px -64px' },
+    );
+  function observeTransport() {
+    if (!transportObserver) {
+      root!.setAttribute?.('data-main-away', '');
+      return;
+    }
+    transportObserver.disconnect();
+    root!.removeAttribute('data-main-away');
+    const buttons = document.querySelector('.full-player .player-buttons');
+    if (buttons) transportObserver.observe(buttons);
+  }
+  observeTransport();
   document.addEventListener('astro:page-load', () => {
+    observeTransport();
     progressControls = findProgressControls();
     minimized = pageMinimized();
     render();

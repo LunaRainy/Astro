@@ -195,3 +195,20 @@ for (const width of [360, 390]) {
     await noOverflow(page);
   });
 }
+
+test('music dock follows the main controls when scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/music/');
+  const dock = page.locator('[data-player-capsule]');
+  await expect(page.locator('.full-player [data-player-toggle]')).toBeInViewport();
+  await expect(dock).toBeHidden();
+  expect(await page.evaluate(() => getComputedStyle(document.body, '::after').content)).toBe(
+    'none',
+  );
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+  );
+  await expect(dock).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(dock).toBeHidden();
+});
