@@ -550,6 +550,9 @@
   background: var(--accent);
   z-index: var(--z-progress);
 }
+:root[data-theme='light'] .astro-code span[style*='#E36209'] {
+  color: #ae4800 !important;
+}
 :root[data-theme='dark'] .astro-code,
 :root[data-theme='dark'] .astro-code span {
   color: var(--shiki-dark) !important;

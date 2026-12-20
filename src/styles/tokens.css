@@ -1,11 +1,11 @@
 /* Color, type and motion have one owner. Layout files consume these values. */
 :root {
-  --bg: #f1f4f7;
+  --bg: #f4f6f6;
   --paper: #ffffff;
   --floating: var(--paper);
   --text: #28343f;
   --body: #46535f;
-  --muted: #657176;
+  --muted: #5d696f;
   --line: #dfe5eb;
   --accent: hsl(var(--theme-hue, 205) 28% 34%);
   --accent-contrast: #fff;
@@ -98,7 +98,7 @@
   --paper: #242d37;
   --text: #d4d8e0;
   --body: #c9cfd8;
-  --muted: #8e98a6;
+  --muted: #9da8b6;
   --line: #3b464b;
   --accent: hsl(var(--theme-hue, 205) 33% 74%);
   --accent-contrast: #142832;

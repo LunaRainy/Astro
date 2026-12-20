@@ -335,31 +335,53 @@ dialog.queue-dialog[open] {
   text-align: center;
 }
 .record-art {
-  max-width: 14.5rem;
-  width: 70%;
-  aspect-ratio: 1;
-  margin: 0 auto var(--space-5);
   position: relative;
   isolation: isolate;
+  width: 100%;
+  max-width: 18rem;
+  aspect-ratio: 1.38;
+  margin: 0 auto var(--space-5);
 }
-.record-art:before {
+.record-art::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border: 1px solid var(--line);
+  right: 0;
+  top: 4%;
+  height: 92%;
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: repeating-radial-gradient(#172e46 0 2px, #294a68 3px 4px);
+  background:
+    radial-gradient(circle, var(--music-tint) 2%, var(--accent) 2% 27%, transparent 28%),
+    conic-gradient(transparent, #ffffff21, transparent 40%, #ffffff14, transparent),
+    repeating-radial-gradient(#172e46 0 2px, #294a68 3px 4px);
   z-index: -1;
 }
 .record-art img {
-  width: 45%;
-  height: 45%;
-  position: absolute;
-  left: 27.5%;
-  top: 27.5%;
-  border-radius: 50%;
+  display: block;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
   object-fit: cover;
-  border: 10px solid #c8e4f4;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-hover);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .record-art::before {
+    animation: record-turn 18s linear infinite paused;
+  }
+  body:has(.player-root.is-playing) .record-art::before {
+    animation-play-state: running;
+  }
+}
+@keyframes record-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (min-height: 38rem) {
+  .player-root.is-minimized[data-main-visible]:not(:focus-within) [data-player-capsule] {
+    display: none;
+  }
 }
 .full-player h2 {
   font: 500 1.75rem/1.5 var(--sans);

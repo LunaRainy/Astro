@@ -1,3 +1,27 @@
+/* A single paper surface for each continuous list. */
+.post-feed[data-post-feed],
+.selected-posts {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  background: var(--paper);
+  border-radius: var(--radius-md);
+}
+:is(.post-feed, .selected-posts) > .post-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+:is(.post-feed, .selected-posts) > .post-card:has(~ .post-card:not([hidden])) {
+  position: relative;
+}
+:is(.post-feed, .selected-posts) > .post-card:has(~ .post-card:not([hidden]))::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--entry-inset) -4px;
+  border-bottom: 1px solid var(--line);
+}
 .post-card {
   min-width: 0;
   border: 1px solid var(--line);
@@ -116,5 +140,23 @@
   .featured-art {
     grid-row: auto;
     height: 120px;
+  }
+}
+
+@container (min-width: 40rem) {
+  .post-card:not(.journal-entry, .featured) .post-card-link {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--space-5);
+    padding-block: var(--space-4);
+  }
+  .post-card-date {
+    padding-top: 0.35rem;
+  }
+  .post-card-cover {
+    order: 0;
+    grid-column: 3;
+    width: 8rem;
   }
 }
