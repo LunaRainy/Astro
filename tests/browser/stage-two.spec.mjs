@@ -202,6 +202,9 @@ test('music dock follows the main controls when scrolling', async ({ page }) => 
   const dock = page.locator('[data-player-capsule]');
   await expect(page.locator('.full-player [data-player-toggle]')).toBeInViewport();
   await expect(dock).toBeHidden();
+  expect(await page.evaluate(() => getComputedStyle(document.body, '::after').content)).toBe(
+    'none',
+  );
   await page.evaluate(() =>
     window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
   );
