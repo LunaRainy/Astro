@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import remarkMath from 'remark-math';
+import searchText from './scripts/remark-search-text.mjs';
 import rehypeKatex from 'rehype-katex';
 import { unified } from '@astrojs/markdown-remark';
 import contentAssets from './scripts/rehype-content.mjs';
@@ -24,7 +25,7 @@ export default defineConfig({
   ],
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkMath],
+      remarkPlugins: [remarkMath, searchText],
       rehypePlugins: [rehypeKatex, contentAssets],
     }),
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, wrap: false },

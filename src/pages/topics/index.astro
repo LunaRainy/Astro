@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import Icon from '../../components/Icon.astro';
+import { publishedTopics } from '../../lib/content';
+import { topicPath } from '../../lib/paths';
+const topics = await publishedTopics();
+---
+
+<Base title="技术专题" description="按主题串起固件升级、设备通信与博客开发中的技术文章和项目。">
+  <div class="shell topics">
+    <PageHeading title="技术专题" />
+    {topics.map((topic, i) => (
+      <a class="topic" href={topicPath(topic.id)}>
+        <span class="index" aria-hidden="true">
+          {String(i + 1).padStart(2, '0')}
+        </span>
+        <div>
+          <h2>{topic.title}</h2>
+          <p>{topic.summary}</p>
+          <small>
+            {topic.posts.length} 篇文章
+            {topic.projects.length > 0 && ` · ${topic.projects.length} 个项目`}
+          </small>
+        </div>
+        <Icon name="arrow" />
+      </a>
+    ))}
+    {!topics.length && <p>暂无已发布的专题。</p>}
+  </div>
+</Base>
+<style>
+  .topic {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: var(--space-5);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+  .index {
+    font: 500 1rem var(--mono);
+    color: var(--accent);
+  }
+  h2 {
+    font-size: var(--text-xl);
+    font-weight: 500;
+  }
+  .topic:hover h2 {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  p {
+    color: var(--body);
+    margin: var(--space-2) 0;
+  }
+  small {
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+  @media (max-width: 40rem) {
+    .topic {
+      gap: var(--space-3);
+    }
+    h2 {
+      font-size: 1.125rem;
+    }
+  }
+</style>

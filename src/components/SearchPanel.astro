@@ -1,8 +1,8 @@
 ---
 import Icon from './Icon.astro';
 import { withBase } from '../lib/paths';
-import { publishedPosts } from '../lib/content';
-import { searchScopes } from '../lib/search';
+import { publishedPosts, siteSections } from '../lib/content';
+
 import '../styles/search.css';
 interface Props {
   compact?: boolean;
@@ -10,7 +10,9 @@ interface Props {
 const { compact = false } = Astro.props;
 const prefix = compact ? 'quick' : 'page';
 const counts = new Map<string, number>();
-for (const post of await publishedPosts()) {
+const posts = await publishedPosts();
+const { scopes: searchScopes } = await siteSections(posts);
+for (const post of posts) {
   for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) || 0) + 1);
 }
 const suggestions = [...counts]
@@ -61,7 +63,12 @@ const suggestions = [...counts]
       </div>
       <div class="search-scopes" role="group" aria-label="搜索范围" data-search-scopes hidden>
         {Object.entries(searchScopes).map(([value, label]) => (
-          <button type="button" data-search-scope={value} aria-pressed={value === 'all'}>
+          <button
+            type="button"
+            data-search-scope={value}
+            data-scope-label={label}
+            aria-pressed={value === 'all'}
+          >
             <span class="search-scope-check" aria-hidden="true">
               ✓
             </span>

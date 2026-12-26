@@ -1,16 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { getEventListeners } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
 import { createContext, runInContext } from 'node:vm';
 import { withBase } from '../src/lib/paths.ts';
 import * as playerState from '../src/lib/player-state.ts';
-import { createDialogController } from '../src/lib/dialog.ts';
 
 // Exercise the shipped controller against a small media/DOM boundary, without a browser dependency.
-const source = stripTypeScriptTypes(
-  await readFile(new URL('../src/scripts/player.ts', import.meta.url), 'utf8'),
-).replace(/^import\s+[\s\S]*?\s+from\s+['"][^'"]+['"];\s*/gm, '');
+const modules = [
+  '../lib/dialog',
+  'player/preferences',
+  'player/engine',
+  'player/view',
+  'player/controls',
+  'player',
+];
+const source = (
+  await Promise.all(
+    modules.map(async (name) =>
+      stripTypeScriptTypes(
+        await readFile(new URL(`../src/scripts/${name}.ts`, import.meta.url), 'utf8'),
+      )
+        .replace(/^import\s+[\s\S]*?\s+from\s+['"][^'"]+['"];\s*/gm, '')
+        .replace(/^export /gm, ''),
+    ),
+  )
+).join('\n');
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 class ElementStub {
@@ -52,6 +68,9 @@ function mount({
   article = false,
   storageThrows = false,
   deferredPlay = false,
+  deferredMetadata = false,
+  mediaSession,
+  dialog,
 } = {}) {
   const plays = [];
   class InputStub extends ElementStub {
@@ -77,10 +96,10 @@ function mount({
       this.loadCalls++;
       this.currentTime = 0;
       this.error = failFirstLoad && this.loadCalls === 1 ? { code: 4 } : null;
-      if (!this.error) {
+      if (!this.error && !deferredMetadata && this.src) {
         this.duration = 60;
         this.dispatchEvent(new Event('loadedmetadata'));
-      }
+      } else this.duration = NaN;
     }
     async play() {
       this.playCalls++;
@@ -128,6 +147,7 @@ function mount({
   ]);
   root.querySelector = (selector) => {
     if (selector === 'audio') return audio;
+    if (selector === 'dialog') return dialog;
     if (selector === '.capsule-expand') return restore;
     if (selector === '[data-player-minimize]') return minimize;
     if (selector === '[data-playlist]')
@@ -165,13 +185,12 @@ function mount({
     source,
     createContext({
       ...playerState,
-      createDialogController,
       AbortController,
       nextIndex: (index, count, mode, ended) =>
         playerState.nextIndex(index, count, mode, ended, () => 0),
       withBase: (path) => withBase(path, '/blog/'),
       document,
-      navigator: {},
+      navigator: mediaSession ? { mediaSession } : {},
       window: { addEventListener() {} },
       crypto: { randomUUID: () => 'same-audio-instance' },
       localStorage: {
@@ -493,4 +512,110 @@ test('playback ticks reuse page controls and bind new ones after navigation', as
   app.audio.dispatchEvent(new Event('timeupdate'));
   assert.equal(replacement.value, '500');
   assert.equal(app.seek.value, '200');
+});
+
+test('a pending resume survives navigation and cancellation before metadata is available', async () => {
+  const app = mount({
+    preference: { id: 'available', position: 17 },
+    deferredPlay: true,
+    deferredMetadata: true,
+  });
+  await app.toggle();
+  await app.dispatch('astro:before-swap', null);
+  assert.equal(app.saved().position, 17);
+  await app.dispatch('astro:page-load', null);
+  await app.toggle();
+  app.plays[0].reject(new DOMException('Cancelled', 'AbortError'));
+  await settle();
+  assert.equal(app.audio.src, '');
+  assert.equal(app.root.dataset.playbackState, 'paused');
+  assert.equal(app.saved().position, 17);
+  await app.toggle();
+  app.audio.duration = 60;
+  app.audio.dispatchEvent(new Event('loadedmetadata'));
+  app.plays[1].resolve();
+  await settle();
+  assert.equal(app.audio.currentTime, 17);
+  assert.equal(app.root.dataset.playbackState, 'playing');
+});
+
+test('a page swap discards drag preview and reuses the real playback position', async () => {
+  const app = mount();
+  await app.toggle();
+  app.audio.currentTime = 12;
+  await app.dispatch('pointerdown', app.seek);
+  app.seek.value = '500';
+  await app.dispatch('input', app.seek);
+  assert.equal(app.seek.getAttribute('aria-valuetext'), '0:30 / 1:00');
+  await app.dispatch('astro:before-swap', null);
+  const replacement = app.replaceSeek();
+  await app.dispatch('astro:page-load', null);
+  assert.equal(replacement.value, '200');
+  assert.equal(app.saved().position, 12);
+  assert.equal(app.audio.loadCalls, 1);
+});
+
+test('media keys stay bound once and use the same engine as queue selection after swaps', async () => {
+  const actions = new Map();
+  let bindings = 0;
+  const mediaSession = {
+    setActionHandler(name, handler) {
+      bindings++;
+      actions.set(name, handler);
+    },
+  };
+  const app = mount({ tracks: threeTracks, mediaSession });
+  assert.equal(mediaSession.playbackState, 'none');
+  const track = new ElementStub();
+  track.dataset.playTrack = 'second';
+  await app.dispatch('click', track);
+  assert.equal(app.audio.src, '/blog/music/second.mp3');
+  await app.dispatch('astro:before-swap', null);
+  await app.dispatch('astro:page-load', null);
+  assert.equal(bindings, 4);
+  actions.get('nexttrack')();
+  await settle();
+  assert.equal(app.audio.src, '/blog/music/third.mp3');
+  actions.get('pause')();
+  assert.equal(mediaSession.playbackState, 'paused');
+  actions.get('play')();
+  await settle();
+  assert.equal(mediaSession.playbackState, 'playing');
+  actions.get('previoustrack')();
+  await settle();
+  assert.equal(app.audio.src, '/blog/music/second.mp3');
+  assert.equal(app.audio.loadCalls, 3);
+});
+
+test('the persistent queue binds on first open and closes on swap without stealing focus', async () => {
+  const opener = new ElementStub('[data-queue-open]');
+  opener.isConnected = true;
+  const close = new ElementStub('[data-queue-close]');
+  const dialog = Object.assign(new EventTarget(), {
+    isConnected: true,
+    open: false,
+    querySelector: () => close,
+    showModal() {
+      this.open = true;
+    },
+    close() {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    },
+  });
+  const app = mount({ dialog });
+  assert.equal(getEventListeners(dialog, 'close').length, 0);
+  await app.dispatch('click', opener);
+  assert.equal(dialog.open, true);
+  assert.equal(close.focused, true);
+  await app.dispatch('astro:before-swap', null);
+  assert.equal(dialog.open, false);
+  assert.equal(opener.focused, false);
+  await app.dispatch('astro:page-load', null);
+  await app.dispatch('click', opener);
+  assert.equal(getEventListeners(dialog, 'close').length, 1);
+  await app.dispatch('click', close);
+  assert.equal(dialog.open, false);
+  assert.equal(opener.focused, true);
+  assert.equal(app.audio.loadCalls, 0);
 });

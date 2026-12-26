@@ -72,7 +72,7 @@ test('30 client navigations preserve one playing media element and do not duplic
     .evaluate((audio) => ({ paused: audio.paused, time: audio.currentTime }));
   expect(after.paused).toBe(false);
   expect(after.time).toBeGreaterThan(before);
-  await page.locator('main a[href$="/posts/ci-checks-that-matter/"]').first().click();
+  await page.locator('[data-home-selected] a[href$="/posts/stm32-dual-app-iap/"]').first().click();
   await expect(page.locator('#article-content')).toBeVisible();
   expect(await page.locator('.copy-code').count()).toBe(
     await page.locator('#article-content pre').count(),

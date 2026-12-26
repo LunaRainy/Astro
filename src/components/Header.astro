@@ -1,4 +1,5 @@
 ---
+import type { Navigation } from '../config/sections';
 import { site } from '../config/site';
 import { presentation } from '../config/presentation';
 import { withBase } from '../lib/paths';
@@ -6,9 +7,10 @@ import Icon from './Icon.astro';
 const current = Astro.url.pathname;
 interface Props {
   section?: string;
+  navigation: Navigation;
 }
-const { section } = Astro.props;
-const locationItem = presentation.navbar.links
+const { section, navigation } = Astro.props;
+const locationItem = navigation
   .flatMap((group) => group.items)
   .find((item) => item.path && (current === withBase(item.path) || section === item.path));
 function currentSection(path: string) {
@@ -54,7 +56,7 @@ function currentSection(path: string) {
           <span>导航</span>
         </summary>
         <nav class="directory-panel" aria-label="站点目录">
-          {presentation.navbar.links.map(({ label, items }) => (
+          {navigation.map(({ label, items }) => (
             <div class="directory-group">
               <p>{label}</p>
               <ul>

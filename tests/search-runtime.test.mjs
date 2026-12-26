@@ -6,13 +6,13 @@ import { runInNewContext } from 'node:vm';
 import { setImmediate } from 'node:timers/promises';
 import { registerPageFeature } from '../src/lib/page-lifecycle.ts';
 import { createSearchIndexStore } from '../src/lib/search-index.ts';
-import {
-  searchEntries,
-  snippet,
-  highlightParts,
-  parseSearchIndex,
-  searchScopes,
-} from '../src/lib/search.ts';
+import { searchEntries, snippet, highlightParts, parseSearchIndex } from '../src/lib/search.ts';
+
+import { sectionsFor } from '../src/config/sections.ts';
+const { scopes: searchScopes } = sectionsFor(
+  ['tech', 'life', 'log', 'reading'].map((kind) => ({ data: { kind, format: 'article' } })),
+  1,
+);
 
 // Execute the real client script with only its DOM and scheduling boundaries replaced.
 const dialogScript = stripTypeScriptTypes(
@@ -115,6 +115,7 @@ function searchHarness(fetch, { compact = true, search = '', pathname = '/posts/
     Object.keys(searchScopes).map((kind) => {
       const button = new Element('button');
       button.dataset.searchScope = kind;
+      button.dataset.scopeLabel = searchScopes[kind];
       return [kind, button];
     }),
   );
@@ -148,7 +149,6 @@ function searchHarness(fetch, { compact = true, search = '', pathname = '/posts/
     snippet,
     highlightParts,
     parseSearchIndex,
-    searchScopes,
     registerPageFeature: (mount) => registerPageFeature(mount, document),
     searchIndex: createSearchIndexStore(async () => {
       const response = await fetch('/search.json');

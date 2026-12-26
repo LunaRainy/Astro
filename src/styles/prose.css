@@ -239,7 +239,7 @@
 #chapter-dialog .chapter-links a {
   padding-block: 12px;
 }
-@media (max-width: 53.999rem) {
+@media (max-width: 63.999rem) {
   .header-tools:has([data-open-outline]) .directory-toggle {
     padding-inline: 5px;
     min-width: 44px;
@@ -471,8 +471,10 @@
   border-bottom: 1px solid var(--line);
   vertical-align: top;
   padding: 10px 12px;
-  text-align: left;
   min-width: 7rem;
+}
+.prose :is(th, td):not([align]) {
+  text-align: start;
 }
 .prose th {
   background: var(--soft);
@@ -561,8 +563,17 @@
   font-weight: var(--shiki-dark-font-weight) !important;
   text-decoration: var(--shiki-dark-text-decoration) !important;
 }
-/* Offer a wider measure only when it can differ meaningfully from the default. */
-@media (min-width: 68.0625rem) {
+@media (min-width: 64rem) {
+  /* On a narrow desktop, reduce padding before squeezing the text below 42rem. */
+  .article-layout > article {
+    padding-inline: clamp(var(--space-5), 50cqi - 21rem, 3rem);
+  }
+}
+/* The main column must have at least 2rem to spare beyond the default 54rem. */
+@container reading-column (min-width: 56rem) {
+  .article-layout {
+    --reading-width-display: inline-flex;
+  }
   :root[data-reading-wide='true'] .article-layout {
     --article-measure: var(--layout-reading-wide);
   }

@@ -1,6 +1,17 @@
 # 架构与取舍
 
-当前布局与交互以[界面与交互维护](INTERFACE.md)为准：选读与最近更新分开，右栏按页面内容出现，正文默认 17px，播放器默认收纳。下文保留此前阶段的设计依据与验证记录，不作为当前界面的数值规范。
+## 2026-12-26 · 栏目、专题与阅读
+
+- 站点基本信息在 `src/config/site.ts`。导航、侧栏、首页入口与搜索范围来自 `src/config/sections.ts`，无公开文章的栏目保留路由并隐藏入口。搜索控件从静态 HTML 读取可选范围。
+- `src/config/topics.ts` 中的 `homePicks` 按文章 ID 指定首页技术选读顺序，空位由已发布且标记 featured 的技术文补齐。首页最近更新排除选读后直接展示六篇，筛选只作用于这六篇。栏目保留每页五篇。
+- 每个专题按顺序列出文章 ID 与项目 ID。静态构建过滤草稿、失效引用、重复和空专题。文章按共同专题、标签、分类推荐最多三篇，项目反向列出同专题文章。项目可在 `src/data/projects.json` 配置可选的 flow 结构。
+- 搜索从 Markdown/MDX 语法树提取可见正文、行内代码与代码块。表格由 rehype 生成滚动容器，脚本为未包装的原始表格兜底。文章页在 64rem 以下收起左栏，正文容器有足够余量时才提供宽屏切换。
+- 每篇已发布文章在 `og/` 下生成一张 1200 × 630 PNG。Sharp 和离线字体 LXGW Marker Gothic 仅在构建时使用。产物校验核对 Open Graph、Twitter 与 JSON-LD 图片地址及尺寸。
+- 播放器保留唯一持久 audio。入口 `src/scripts/player.ts` 负责连接与换页，子目录中的 engine、view、controls、preferences 分别处理媒体、界面、交互和偏好。
+
+## 历史设计记录
+
+[界面与交互维护](INTERFACE.md)及下文保留此前阶段的设计依据与验证记录。当前以本页开头的更新说明、源码与验收用例为准。
 
 2026-12-01 视觉与交互重塑：辅助信息采用开放排版，视图设置折叠，颜色统一到 tokens；正文行高 1.78，有限入场与亚托莉微动效均支持减少动作。当前实现、依据与验收清单见 [视觉与交互实现](CRAFT.md)。以下阶段记录保留历史取舍。
 
@@ -121,7 +132,7 @@ Astro 客户端导航不会重新启动整个浏览器会话。模块只执行�
 
 ## 后续取舍：尚未实现
 
-**构建期正文结构。** [AstroPaper 表格包装插件](https://github.com/satnaing/astro-paper/blob/6f61e2dc0e45bbcefc05f4055f293cd7f81bcb03/src/utils/rehypeTableWrapper.js) 与 [目录转换插件](https://github.com/satnaing/astro-paper/blob/6f61e2dc0e45bbcefc05f4055f293cd7f81bcb03/src/utils/rehypeInlineToc.js)、[antfu Markdown 管线](https://github.com/antfu/antfu.me/blob/0be14a9ef6fdad5ccaf72010e8e1fed508920102/vite.config.ts) 展示了构建期转换的可行性。以后可把静态标题锚点和表格滚动包装移入现有 rehype 管线，减少换页时的 DOM 重建并改善无 JavaScript 阅读。本轮仍由阅读脚本增强这些结构，没有宣称已迁移；后续必须覆盖 Markdown 与 MDX、幂等包装、标题无重复播报和移动端溢出。复制按钮、图片查看器等真实交互仍应由客户端增强。
+**构建期正文结构（2026-12-26 已完成表格部分）。** [AstroPaper 表格包装插件](https://github.com/satnaing/astro-paper/blob/6f61e2dc0e45bbcefc05f4055f293cd7f81bcb03/src/utils/rehypeTableWrapper.js) 与 [目录转换插件](https://github.com/satnaing/astro-paper/blob/6f61e2dc0e45bbcefc05f4055f293cd7f81bcb03/src/utils/rehypeInlineToc.js)、[antfu Markdown 管线](https://github.com/antfu/antfu.me/blob/0be14a9ef6fdad5ccaf72010e8e1fed508920102/vite.config.ts) 展示了构建期转换的可行性。GFM 表格现在由 rehype 处理，覆盖 Markdown、MDX 与幂等包装。静态标题锚点仍由阅读脚本增强，后续可移入构建管线并验证读屏播报。复制按钮、图片查看器等真实交互仍应由客户端增强。
 
 ## 日常维护检查
 

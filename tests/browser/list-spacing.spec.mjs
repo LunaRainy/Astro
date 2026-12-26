@@ -94,12 +94,18 @@ test('long article never has a sticky outline over prose across breakpoints', as
   await expect(links).toHaveCount(await page.locator('.prose h2,.prose h3').count());
   await links.nth(16).click();
   await expect(links.nth(16)).toHaveAttribute('aria-current', 'location');
-  for (const width of [1440, 390, 768, 1024]) {
+  for (const width of [1440, 390, 768, 863, 864, 1023, 1024]) {
     await page.setViewportSize({ width, height: 700 });
-    const mobile = width < 864;
+    const mobile = width < 1024;
     await expect(
       page.locator(mobile ? '[data-open-outline]' : '.sidebar-left .chapter-links'),
     ).toBeVisible();
+    if (width >= 863) {
+      const prose = await page.locator('.prose').boundingBox();
+      const main = await page.locator('.site-main').boundingBox();
+      expect(prose.width).toBeGreaterThanOrEqual(640);
+      expect(Math.abs(prose.x + prose.width / 2 - main.x - main.width / 2)).toBeLessThanOrEqual(1);
+    }
     await expect(page.locator('.mobile-toc')).toBeHidden();
     await expect(page.locator('article [data-toc-link]')).toHaveCount(0);
     expect(

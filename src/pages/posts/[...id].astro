@@ -1,19 +1,22 @@
 ---
 import { render } from 'astro:content';
 import PostLayout from '../../layouts/PostLayout.astro';
-import { publishedPosts } from '../../lib/content';
+import { relatedReading } from '../../lib/topics';
+import { publishedPosts, publishedTopics } from '../../lib/content';
 import { postsWithNeighbors } from '../../lib/post-query';
 
 export async function getStaticPaths() {
-  return postsWithNeighbors(await publishedPosts()).map(({ post, previous, next }) => ({
+  const posts = await publishedPosts();
+  const topics = await publishedTopics(posts);
+  return postsWithNeighbors(posts).map(({ post, previous, next }) => ({
     params: { id: post.id },
-    props: { post, previous, next },
+    props: { post, previous, next, links: relatedReading(post, posts, topics) },
   }));
 }
-const { post, previous, next } = Astro.props;
+const { post, previous, next, links } = Astro.props;
 const { Content, headings } = await render(post);
 ---
 
-<PostLayout {post} {previous} {next} {headings}>
+<PostLayout {post} {previous} {next} {headings} {links}>
   <Content />
 </PostLayout>
