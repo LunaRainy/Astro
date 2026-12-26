@@ -1,0 +1,130 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { flow } = Astro.props.project.data;
+// The SVG endpoints share the same evenly spaced tracks as the HTML labels.
+const branches = (count: number) =>
+  Array.from({ length: count }, (_, index) => ((index + 0.5) * 96) / count);
+---
+
+{flow && (
+  <div class="project-flow" role="img" aria-label={flow.description}>
+    <div class="flow-track">
+      {[flow.inputs, flow.outputs].map((nodes, side) => (
+        <>
+          <div class:list={['terminals', { outputs: side === 1 }]}>
+            {nodes.map(({ label, detail }) => (
+              <div class="node">
+                <span>{label}</span>
+                {detail && <small>{detail}</small>}
+              </div>
+            ))}
+          </div>
+          <svg
+            class:list={['connections', { outgoing: side === 1 }]}
+            viewBox="0 0 32 96"
+            preserveAspectRatio="none"
+            fill="none"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            {branches(nodes.length).map((y) => (
+              <>
+                <path d={`M0 ${y} H5 Q16 ${y} 16 ${(y + 48) / 2} T27 48 H32`} />
+                {(side === 1 || flow.bidirectional) && <path d={`M6 ${y - 4} l-6 4 6 4`} />}
+              </>
+            ))}
+            {(side === 0 || flow.bidirectional) && <path d="M26 44 l6 4 -6 4" />}
+          </svg>
+        </>
+      ))}
+      <div class="node core">
+        <span>{flow.core.label}</span>
+        {flow.core.detail && <small>{flow.core.detail}</small>}
+      </div>
+    </div>
+  </div>
+)}
+
+<style>
+  .project-flow {
+    container-type: inline-size;
+    margin-block: var(--space-4);
+    padding: var(--space-3) clamp(4px, 3%, 1.25rem);
+    background-color: color-mix(in srgb, var(--soft) 60%, var(--paper));
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--accent) 14%, transparent) 0.75px,
+      transparent 1px
+    );
+    background-size: 12px 12px;
+    border-radius: var(--radius-sm);
+  }
+  .flow-track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 9% minmax(0, 1fr) 9% minmax(0, 1fr);
+    min-height: 6rem;
+    max-width: 32rem;
+    margin-inline: auto;
+    font: 500 var(--text-xs)/1.4 var(--sans);
+    color: var(--text);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .terminals {
+    display: grid;
+    grid-auto-rows: 1fr;
+    align-items: center;
+    grid-area: 1 / 1;
+  }
+  .outputs {
+    grid-column: 5;
+  }
+  .node {
+    padding: 3px 2px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    text-wrap: balance;
+  }
+  .node small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+  .core {
+    grid-area: 1 / 3;
+    align-self: center;
+    background: var(--soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    padding-block: var(--space-2);
+  }
+  .connections {
+    grid-area: 1 / 2;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    color: var(--accent);
+  }
+  .connections path {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1.25;
+  }
+  .outgoing {
+    grid-column: 4;
+    transform: scaleX(-1);
+  }
+  @container (max-width: 16rem) {
+    .flow-track {
+      grid-template-columns: minmax(0, 1fr) 7% minmax(0, 1.15fr) 7% minmax(0, 1fr);
+      font-size: 0.75rem;
+    }
+  }
+</style>

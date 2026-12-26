@@ -6,6 +6,10 @@ import Icon from '../components/Icon.astro';
 import Media from '../components/Media.astro';
 import ReadingControls from '../components/ReadingControls.astro';
 import ImageViewer from '../components/ImageViewer.astro';
+import ReadingLinks from '../components/ReadingLinks.astro';
+import type { relatedReading } from '../lib/topics';
+import { postSections, scoreSection } from '../config/sections';
+import { shareImagePath } from '../lib/share-image';
 import { site } from '../config/site';
 import { withBase, postPath, taxonomyPath, formatDate, readingMinutes } from '../lib/paths';
 import 'katex/dist/katex.min.css';
@@ -22,21 +26,20 @@ interface Props {
   previous?: CollectionEntry<'posts'>;
   next?: CollectionEntry<'posts'>;
   headings: readonly MarkdownHeading[];
+  links: ReturnType<typeof relatedReading>;
 }
-const { post, previous, next, headings } = Astro.props;
+const { post, previous, next, headings, links } = Astro.props;
 const outline = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
 const { data } = post;
 const isScore = data.format === 'score';
-const back = isScore ? 'music/scores/' : `${data.kind}/`;
-const sectionLabel = isScore
-  ? '口琴谱'
-  : { tech: '技术记录', life: '生活记录', log: '日志', reading: '阅读笔记' }[data.kind];
-const articleLabel = !isScore && data.kind === 'life' ? '生活随笔' : sectionLabel;
+const { path: back, label: sectionLabel } = isScore ? scoreSection : postSections[data.kind];
+const image = shareImagePath(post.id);
 const url = new URL(postPath(post.id), Astro.site);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
   headline: data.title,
+  image: new URL(withBase(image), Astro.site).href,
   description: data.description,
   datePublished: data.publishedAt.toISOString(),
   dateModified: (data.updatedAt || data.publishedAt).toISOString(),
@@ -45,13 +48,7 @@ const jsonLd = {
 };
 ---
 
-<Base
-  title={data.title}
-  description={data.description}
-  image={data.cover}
-  ogType="article"
-  section={back}
->
+<Base title={data.title} description={data.description} {image} ogType="article" section={back}>
   <Fragment slot="head">
     <meta property="article:published_time" content={data.publishedAt.toISOString()} />
     <meta
@@ -72,7 +69,7 @@ const jsonLd = {
       <header class="article-heading">
         <div class="post-meta">
           <a class="article-back" href={withBase(back)} aria-label={`回到${sectionLabel}`}>
-            {articleLabel}
+            {sectionLabel}
           </a>
           <span class="meta-dot"></span>
           <a href={taxonomyPath('categories', data.category)}>{data.category}</a>
@@ -102,6 +99,7 @@ const jsonLd = {
           </details>
         </div>
       </header>
+      <span class="sr-only" data-reading-feedback role="status"></span>
       {data.kind === 'life' && data.cover && (
         <Media src={data.cover} alt={data.coverAlt} class="article-cover" eager />
       )}
@@ -125,6 +123,7 @@ const jsonLd = {
           <a href={taxonomyPath('tags', tag)}>#{tag}</a>
         ))}
       </nav>
+      <ReadingLinks {...links} />
       <footer class="article-tail">
         <div>
           <a class="text-link" href="#article-title">

@@ -86,6 +86,7 @@ function initReading() {
     async (event) => {
       const button = event.currentTarget as HTMLButtonElement,
         label = button.querySelector('span')!;
+      if (feedback) feedback.textContent = '';
       try {
         await navigator.clipboard.writeText(location.href);
         label.textContent = '链接已复制';
@@ -182,6 +183,7 @@ function initReading() {
     button.addEventListener(
       'click',
       async () => {
+        if (feedback) feedback.textContent = '';
         try {
           await navigator.clipboard.writeText(pre.querySelector('code')?.textContent || '');
           button.textContent = '已复制';
@@ -202,6 +204,7 @@ function initReading() {
     language.setAttribute('aria-hidden', 'true');
     wrapper.append(language, button);
   });
+  // The Markdown pipeline wraps GFM tables. Keep a fallback for raw HTML and MDX components.
   body.querySelectorAll('table').forEach((table, index) => {
     if (table.parentElement?.classList.contains('table-scroll')) return;
     const wrapper = document.createElement('div');

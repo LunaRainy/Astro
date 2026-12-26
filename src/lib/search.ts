@@ -11,15 +11,6 @@ export interface SearchEntry {
   demo: boolean;
 }
 
-export const searchScopes = {
-  all: '所有内容',
-  tech: '技术博客',
-  life: '生活随笔',
-  log: '日志',
-  reading: '阅读笔记',
-  project: '项目',
-} as const;
-
 /** Validate the network boundary before a shared request can cache unusable data. */
 export function parseSearchIndex(value: unknown): SearchEntry[] {
   const strings = ['id', 'title', 'description', 'body', 'url', 'category', 'date'] as const;

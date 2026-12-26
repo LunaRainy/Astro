@@ -1,102 +1,124 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostFeed from '../components/PostFeed.astro';
-import PostCard from '../components/PostCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import HomeOpening from '../components/HomeOpening.astro';
-import { tracks } from '../lib/music';
+import Icon from '../components/Icon.astro';
 import { site } from '../config/site';
-import { withBase } from '../lib/paths';
-import { publishedPosts } from '../lib/content';
+import { homePicks } from '../config/topics';
+import { postSections } from '../config/sections';
+import { withBase, postPath, readingMinutes } from '../lib/paths';
+import { publishedPosts, siteSections } from '../lib/content';
 import { selectHomePosts } from '../lib/post-query';
 import { getCollection } from 'astro:content';
 import '../styles/home.css';
 const posts = await publishedPosts();
-const { selected, recent } = selectHomePosts(posts);
-const allProjects = await getCollection('projects');
-const projects = allProjects.filter((project) => project.data.featured);
-const areas = [
-  {
-    label: '技术',
-    path: 'tech/',
-    icon: 'code',
-    count: posts.filter((post) => post.data.kind === 'tech').length,
-    unit: '篇',
-  },
-  {
-    label: '生活',
-    path: 'life/',
-    icon: 'book',
-    count: posts.filter((post) => post.data.kind === 'life').length,
-    unit: '篇',
-  },
-  {
-    label: '阅读笔记',
-    path: 'reading/',
-    icon: 'book',
-    count: posts.filter((post) => post.data.kind === 'reading').length,
-    unit: '篇',
-  },
-  { label: '音乐台', path: 'music/', count: tracks.length, unit: '首' },
-  {
-    label: '口琴谱',
-    path: 'music/scores/',
-    icon: 'music',
-    count: posts.filter((post) => post.data.format === 'score').length,
-    unit: '份',
-  },
-  { label: '项目', path: 'projects/', icon: 'code', count: allProjects.length, unit: '项' },
-  { label: '资源下载', path: 'resources/', icon: 'external', count: null, unit: 'ZIP' },
-];
+const { selected, recent } = selectHomePosts(posts, 2, 6, homePicks);
+const projects = await getCollection('projects', ({ data }) => data.featured);
+const { home } = await siteSections(posts);
+const filters = Object.values(postSections).filter(({ kind }) =>
+  recent.some((p) => p.data.kind === kind),
+);
 ---
 
 <Base description={site.homeDescription}>
   <div class="home-journal" data-home-dashboard data-library-home>
     <HomeOpening>
       <nav class="library-areas" aria-label="资料分类">
-        {areas
-          .filter((area) => area.count !== 0)
-          .map((area) => (
-            <a href={withBase(area.path)}>
-              <span>{area.label}</span>
-            </a>
-          ))}
+        {home.map((area) => (
+          <a href={withBase(area.path)}>{area.label}</a>
+        ))}
       </nav>
     </HomeOpening>
-    <section id="latest" aria-labelledby="latest-heading">
-      <PostFeed posts={recent} heading="h3" dateMode="updated">
-        <h2 id="latest-heading" slot="heading">
-          最近更新
-        </h2>
-        <a class="text-link" href={withBase('archive/')} slot="actions">
-          归档
-        </a>
-      </PostFeed>
-    </section>
     {selected.length > 0 && (
       <section class="home-selected" aria-labelledby="selected-heading" data-home-selected>
-        <h2 id="selected-heading">选读</h2>
-        <div class="selected-posts">
-          {selected.map((post) => (
-            <PostCard post={post} heading="h3" />
+        <div class="section-heading">
+          <h2 id="selected-heading">技术选读</h2>
+          <a class="text-link" href={withBase('topics/')}>
+            全部专题 <Icon name="arrow" size={15} />
+          </a>
+        </div>
+        <div class="editor-picks">
+          {selected.map((post, i) => (
+            <article class="post-card pick">
+              <a href={postPath(post.id)} class="post-card-link">
+                <span class="pick-label">
+                  <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  {post.data.tags.slice(0, 2).join(' · ') || post.data.category}
+                  <small>{readingMinutes(post.body)} 分钟</small>
+                </span>
+                <h3 class="post-card-title">{post.data.title}</h3>
+                <p>{post.data.description}</p>
+              </a>
+            </article>
           ))}
         </div>
       </section>
     )}
+    <section id="latest" aria-labelledby="latest-heading">
+      <PostFeed posts={recent} heading="h3" dateMode="updated" paginate={false}>
+        <h2 id="latest-heading" slot="heading">
+          最近更新
+        </h2>
+        <Fragment slot="actions">
+          {filters.length > 1 && (
+            <div data-latest-filters role="group" aria-label="筛选最近更新" hidden>
+              <button type="button" data-filter="" aria-pressed="true">
+                全部
+              </button>
+              {filters.map((section) => (
+                <button type="button" data-filter={section.kind} aria-pressed="false">
+                  {section.label}
+                </button>
+              ))}
+            </div>
+          )}
+          <a class="text-link" href={withBase('archive/')}>
+            归档 <Icon name="arrow" size={15} />
+          </a>
+        </Fragment>
+      </PostFeed>
+    </section>
     {projects.length > 0 && (
       <section class="journal-projects" aria-labelledby="projects-heading">
         <div class="section-heading">
-          <h2 id="projects-heading">项目档案</h2>
+          <h2 id="projects-heading">项目实践</h2>
           <a class="text-link" href={withBase('projects/')}>
-            所有项目
+            所有项目 <Icon name="arrow" size={15} />
           </a>
         </div>
         <div class="project-grid">
-          {projects.map((project, index) => (
-            <ProjectCard project={project} index={index} />
+          {projects.map((project) => (
+            <ProjectCard project={project} />
           ))}
         </div>
       </section>
     )}
   </div>
 </Base>
+<script>
+  import { registerPageFeature } from '../lib/page-lifecycle';
+  registerPageFeature(() => {
+    const filters = document.querySelector<HTMLElement>('[data-latest-filters]');
+    const count = document.querySelector<HTMLElement>('#latest .count');
+    if (!filters || !count) return;
+    const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
+    const cards = document.querySelectorAll<HTMLElement>('#latest [data-post-kind]');
+    filters.hidden = false;
+    count.setAttribute('aria-live', 'polite');
+    function filter(event: Event) {
+      const choice = (event.target as Element).closest('button');
+      if (!choice) return;
+      const kind = choice.dataset.filter;
+      let total = 0;
+      for (const card of cards) {
+        card.hidden = Boolean(kind && kind !== card.dataset.postKind);
+        if (!card.hidden) total++;
+      }
+      for (const button of buttons) button.setAttribute('aria-pressed', String(button === choice));
+      count!.textContent = `${total} 篇`;
+    }
+    filters.addEventListener('click', filter);
+    return () => filters.removeEventListener('click', filter);
+  });
+</script>

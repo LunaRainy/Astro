@@ -86,7 +86,7 @@ for (const width of [360, 390, 768, 1024, 1440, 1920])
           .evaluate((node) =>
             Boolean(
               node.compareDocumentPosition(document.querySelector('[data-home-selected]')) &
-              Node.DOCUMENT_POSITION_FOLLOWING,
+              Node.DOCUMENT_POSITION_PRECEDING,
             ),
           ),
       ).toBe(true);

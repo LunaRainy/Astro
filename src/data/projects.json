@@ -7,6 +7,13 @@
     "status": "持续维护",
     "github": "https://github.com/LunaRainy/linux-device-manager",
     "featured": true,
+    "flow": {
+      "description": "devctl 通过 Unix Socket 与守护进程 devmgrd 通信。devmgrd 使用 epoll 处理串口设备或 PTY 模拟器的收发事件。",
+      "inputs": [{ "label": "devctl", "detail": "Unix Socket" }],
+      "core": { "label": "devmgrd", "detail": "epoll" },
+      "outputs": [{ "label": "串口设备" }, { "label": "PTY 模拟器" }],
+      "bidirectional": true
+    },
     "details": [
       "由 devmgrd、devctl 和 PTY 设备模拟器组成。守护进程拥有文件描述符和会话状态，CLI 通过 Unix Socket 与它通信。",
       "采用 epoll、timerfd、signalfd 组织事件与超时；增量解析串口数据，处理半包、粘包、CRC 错误与重新同步。",
@@ -22,6 +29,12 @@
     "status": "待真机验证",
     "github": "https://github.com/LunaRainy/embedded-smart-home",
     "featured": true,
+    "flow": {
+      "description": "触摸、按键和串口输入通过有界消息队列交给控制任务。控制任务统一更新状态，由 LVGL 9 展示。",
+      "inputs": [{ "label": "触摸" }, { "label": "按键" }, { "label": "串口" }],
+      "core": { "label": "控制任务", "detail": "有界队列" },
+      "outputs": [{ "label": "LVGL 9", "detail": "状态显示" }]
+    },
     "details": [
       "将手动/自动模式、阈值滞回和数据失效保护封装为独立纯 C 核心，触摸、按键与串口通过有界消息队列复用控制流程；控制任务统一写入状态。",
       "默认明确标记模拟温湿度与光照；可选接入 SHT3x、BH1750 与 MCP23017，实现真实采集和低压灯光、风扇输出。风扇的 ON 软件命令不等于实际负载已经工作。",

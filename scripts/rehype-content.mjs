@@ -1,6 +1,6 @@
 import { deployment } from './deployment.mjs';
 
-/** Prefix public Markdown URLs at build time; relative source images stay optimizable. */
+/** Prepare Markdown links, images and scrollable tables before HTML reaches the browser. */
 export default function contentAssets() {
   const { base } = deployment();
   const resolve = (url) =>
@@ -8,9 +8,30 @@ export default function contentAssets() {
       ? base + url.slice(1)
       : url;
   return (tree) => {
-    function walk(node) {
+    let tableNumber = 0;
+    function walk(node, parent, index) {
       if (node.type === 'element') {
         const props = (node.properties ||= {});
+        if (node.tagName === 'table' && parent) {
+          tableNumber++;
+          const classes = parent.properties?.className ?? [];
+          const wrapped = (Array.isArray(classes) ? classes : classes.split(/\s+/)).includes(
+            'table-scroll',
+          );
+          if (!wrapped) {
+            parent.children[index] = {
+              type: 'element',
+              tagName: 'div',
+              properties: {
+                className: ['table-scroll'],
+                tabIndex: 0,
+                role: 'region',
+                'aria-label': `表格 ${tableNumber}，可左右滚动`,
+              },
+              children: [node],
+            };
+          }
+        }
         if (node.tagName === 'img') {
           props.src = resolve(props.src);
           props.loading ||= 'lazy';
@@ -24,7 +45,7 @@ export default function contentAssets() {
           }
         }
       }
-      node.children?.forEach(walk);
+      node.children?.forEach((child, position) => walk(child, node, position));
     }
     walk(tree);
   };

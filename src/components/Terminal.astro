@@ -4,7 +4,9 @@ import { site } from '../config/site';
 import { withBase } from '../lib/paths';
 import { learningTopics } from '../lib/shell-lessons';
 import '../styles/terminal.css';
-const routes = site.navigation
+import { siteSections } from '../lib/content';
+const { navigation } = await siteSections();
+const routes = navigation
   .flatMap((group) => group.items)
   .filter((item) => item.path !== 'terminal/')
   .map((item) => ({

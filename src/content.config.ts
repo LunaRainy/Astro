@@ -28,6 +28,11 @@ const posts = defineCollection({
       }),
 });
 
+const flowNode = z.object({
+  label: z.string().trim().min(1),
+  detail: z.string().trim().min(1).optional(),
+});
+
 const projects = defineCollection({
   loader: file('src/data/projects.json'),
   schema: z.object({
@@ -37,6 +42,15 @@ const projects = defineCollection({
     status: z.enum(['持续维护', '待真机验证', '已归档', '开发中']),
     github: z.url(),
     details: z.array(z.string()),
+    flow: z
+      .object({
+        description: z.string().trim().min(1),
+        inputs: z.array(flowNode).min(1).max(3),
+        core: flowNode,
+        outputs: z.array(flowNode).min(1).max(3),
+        bidirectional: z.boolean().default(false),
+      })
+      .optional(),
     resources: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
     screenshot: z.string().optional(),
     screenshotAlt: z.string().optional(),
