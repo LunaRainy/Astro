@@ -44,3 +44,24 @@ test('code identifiers in the generated search index are discoverable', async ({
     page.locator('main [data-search-results] a[href="/posts/start-with-one-question/"]'),
   ).toBeVisible();
 });
+
+test('each editorial card stacks full-width metadata, title and summary without a date column', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const picks = page.locator('.editor-picks .post-card-link');
+  await expect(picks).toHaveCount(2);
+  for (const width of [768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const pick of await picks.all()) {
+      const card = await pick.boundingBox();
+      const label = await pick.locator('.pick-label').boundingBox();
+      const title = await pick.locator('h3').boundingBox();
+      const summary = await pick.locator('p').boundingBox();
+      expect(label.width).toBeGreaterThan(card.width * 0.8);
+      expect(title.y).toBeGreaterThanOrEqual(label.y + label.height - 1);
+      expect(summary.y).toBeGreaterThanOrEqual(title.y + title.height - 1);
+      expect(summary.width).toBeGreaterThan(card.width * 0.8);
+    }
+  }
+});

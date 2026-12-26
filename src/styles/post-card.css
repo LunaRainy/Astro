@@ -144,7 +144,7 @@
 }
 
 @container (min-width: 40rem) {
-  .post-card:not(.journal-entry, .featured) .post-card-link {
+  .post-feed > .post-card:not(.journal-entry, .featured) .post-card-link {
     display: grid;
     grid-template-columns: 6.5rem minmax(0, 1fr);
     align-items: start;
