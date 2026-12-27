@@ -24,6 +24,9 @@ const { section, readingPaths } = Astro.props;
   </a>
   <h2>{site.author}</h2>
   <div class="profile-topics">
+    {site.focus.map((item) => (
+      <span class="profile-focus">{item}</span>
+    ))}
     {site.interests.map((interest) => (
       <span>{interest}</span>
     ))}

@@ -30,6 +30,18 @@ test('editor picks keep their order, reject drafts and fill six distinct recent 
   assert.deepEqual(ids(selected), ['g', 'a']);
   assert.deepEqual(ids(recent), ['b', 'c', 'd', 'e', 'f', 'h']);
 });
+test('home can fill a missing pick with featured writing from any section', () => {
+  const posts = [
+    post('first', { kind: 'log' }),
+    post('second', { kind: 'life', featured: true }),
+    post('third', { kind: 'tech', featured: true }),
+    post('absent', { kind: 'log', draft: true, featured: true }),
+  ];
+  const { selected, recent } = selectHomePosts(posts, 2, 6, ['first', 'absent']);
+  assert.deepEqual(ids(selected), ['first', 'second']);
+  assert.deepEqual(ids(recent), ['third']);
+});
+
 test('topics resolve published references in reading order and hide empty topics', () => {
   const a = post('a', { tags: ['UART'] }),
     b = post('b'),

@@ -8,7 +8,7 @@ import { withBase } from '../lib/paths';
     <div
       class="opening-art"
       role="img"
-      aria-label="红叶风铃下的海湾，桌上放着电路笔记、开发板和口琴"
+      aria-label="红叶风铃下，一艘渡轮驶过海湾，远处是灯塔和一弯月亮"
     ></div>
     <div class="opening-title">
       <p class="opening-author">
@@ -23,15 +23,15 @@ import { withBase } from '../lib/paths';
           stroke-linejoin="round"
           stroke-width="1.6"
         >
-          <path d="M1 9H9V3H16V13H23V7C30 1 35 14 42 8S51 7 56 7" />
+          <path d="M1 11Q6 7 11 11T21 11T31 11T41 11 M45 6Q49 6 50 1Q51 6 55 6Q51 7 50 12Q49 7 45 6Z" />
         </svg>
         夏日海岸手记
       </p>
       <h1>{site.title}</h1>
       <p class="library-intro">
-        <a href={withBase('about/')}>{site.author}</a>的嵌入式与 Linux 笔记
+        <a href={withBase('about/')}>{site.author}</a>的个人博客
         <br />
-        日常随记与半音阶口琴谱
+        {site.homeTopic}
       </p>
     </div>
   </div>

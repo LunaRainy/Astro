@@ -26,10 +26,7 @@ export function selectHomePosts<T extends Post>(
   const byId = new Map(published.map((post) => [post.id, post]));
   const pinned = picks.flatMap((id) => byId.get(id) ?? []);
   const selected = [
-    ...new Set([
-      ...pinned,
-      ...published.filter((post) => post.data.featured && post.data.kind === 'tech'),
-    ]),
+    ...new Set([...pinned, ...published.filter((post) => post.data.featured)]),
   ].slice(0, selectedLimit);
   const selectedIds = new Set(selected.map((post) => post.id));
   const recent = published

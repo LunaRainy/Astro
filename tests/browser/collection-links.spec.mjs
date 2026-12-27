@@ -1,5 +1,6 @@
 import { test, expect } from './fixtures.mjs';
-import { homePicks, topics } from '../../src/config/topics.ts';
+import { site } from '../../src/config/site.ts';
+import { homePicks, topics, laborTopicId } from '../../src/config/topics.ts';
 
 const paths = (links) => links.evaluateAll((nodes) => nodes.map((node) => node.pathname));
 const published = (ids, rows) =>
@@ -45,6 +46,31 @@ test('home filters the published mix without affecting editorial choices or pagi
     expect(await paths(choices)).toEqual(selected);
   }
 });
+test('the homepage and profile introduce the same interests and link to published reading', async ({
+  page,
+  catalog,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.library-intro')).toContainText(site.homeTopic);
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    'content',
+    site.homeDescription,
+  );
+  const labels = [...site.focus, ...site.interests];
+  await expect(page.locator('.profile-topics span')).toHaveText(labels);
+  await page.locator('.library-intro a').click();
+  await expect(page.locator('.about-interests span')).toHaveText(labels);
+  const plan = topics.find((topic) => topic.id === laborTopicId);
+  const entries = published(plan.posts, catalog.posts);
+  const link = page.locator('main a[href="/topics/' + plan.id + '/"]');
+  await expect(link).toHaveCount(entries.length ? 1 : 0);
+  if (entries.length) {
+    await link.click();
+    await expect(page.locator('main h1')).toHaveText(plan.title);
+    expect(await paths(page.locator('main ol a'))).toEqual(entries);
+  }
+});
+
 test('follow an article through its topic to a project and back to the article', async ({
   page,
   catalog,

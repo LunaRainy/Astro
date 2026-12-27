@@ -1,1 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#f6f7f0"/><circle cx="990" cy="420" r="190" fill="#e3ead7"/><circle cx="990" cy="420" r="140" fill="none" stroke="#527158"/><text x="100" y="260" font-size="84" font-family="serif" fill="#2c4937">Qing Notes</text><text x="100" y="360" font-size="30" font-family="sans-serif" fill="#526557">记录代码、日常与值得留下的片刻。</text><text x="100" y="500" font-size="22" font-family="Georgia,serif" fill="#526557">EMBEDDED SYSTEMS · LINUX</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Qing Notes · 红叶清雨</title>
+  <desc id="desc">社会科学研究与劳动者权益调查。夏夜的星空下，弯月和岸边的灯火倒映在海湾里。</desc>
+  <defs>
+    <radialGradient id="sky" cx="78%" cy="92%" r="78%">
+      <stop stop-color="#93c8dc"/>
+      <stop offset=".28" stop-color="#427ea7"/>
+      <stop offset=".65" stop-color="#17375e"/>
+      <stop offset="1" stop-color="#0b192b"/>
+    </radialGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff2cf" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#89d6ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#39789b"/>
+      <stop offset="1" stop-color="#0b203b"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1200v480H0z"/>
+  <circle cx="925" cy="174" r="184" fill="url(#glow)"/>
+  <path fill="#fff2cf" d="M946 105a72 72 0 1 0 51 101 64 64 0 0 1-51-101"/>
+  <g fill="#fff4d8">
+    <path d="M746 142q2 16 15 18-13 2-15 18-2-16-15-18 13-2 15-18M1091 228q1 12 12 14-11 2-12 14-2-12-12-14 10-2 12-14M501 67l3 9 8 2-8 3-3 9-2-9-9-3 9-2z"/>
+    <circle cx="826" cy="78" r="3"/>
+    <circle cx="1005" cy="151" r="4"/>
+    <circle cx="847" cy="306" r="3"/>
+    <circle cx="401" cy="176" r="2"/>
+  </g>
+  <path stroke="#b5daee" stroke-width="4" stroke-linecap="round" d="M69 61h.1M197 87h.1M354 51h.1M544 128h.1M663 86h.1M617 217h.1M708 271h.1M786 229h.1M924 49h.1M953 301h.1M1046 82h.1M1111 157h.1M1149 49h.1M1166 308h.1"/>
+  <path fill="#285177" d="M425 479q142-86 226-52c34 13 69-43 116-24s62 48 111 45c105-3 116-106 230-55l92 8v80H425z"/>
+  <path fill="url(#water)" d="M0 468h1200v162H0z"/>
+  <path fill="#112c49" d="M0 419q86-13 173 11t138 19q71-18 131 2t129 11l122 14H0zM1200 319q-72 5-122 61c-42 44-74 21-110 53l-40 35h272z"/>
+  <path fill="#0b192b" d="M0 438c126-10 163 40 286 32l213 26H0zM1200 395q-62 2-111 35t-102 46l213 7z"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#ffc38c" stroke-width="5" d="M1007 450h2m15-5h1m29 0h3m16 11h1m29-19h4m18-6h1m15 15h5m26-23h3"/>
+    <path stroke="#ffbd8b" stroke-width="3" opacity=".7" d="M1001 484h14m36 10h11m34-6h18m21 13h18m-53 8h6"/>
+    <path stroke="#81b8cf" stroke-width="3" opacity=".55" d="M54 517h150m87 27h116m53-38h80m89-15h83m6 60h44m51-74h23m116 109h89m75-44h71M0 597h327m175-23h158"/>
+    <path stroke="#f9edc6" stroke-width="4" d="M892 470h60m-58 9h46m-24 9h53m-90 10h58m-24 17h42m-89 14h28m14 2h18m-22 23h61m-135 24h64m33 29h59"/>
+  </g>
+  <g transform="translate(87 129) scale(1.45)">
+    <path fill="#f18369" d="M19 27C9 26 7 19 8 11l7 3C16 10 20 5 29 3c-1 4-1 8-3 11l8-1c-2 9-7 14-15 14Z"/>
+    <path fill="none" stroke="#fff2df" stroke-width="2" stroke-linecap="round" d="m15 28 9-16m-5 10-5-4"/>
+    <path fill="none" stroke="#8ec9d7" stroke-width="3" stroke-linecap="round" d="M4 32q6-4 15 0t17-1"/>
+  </g>
+  <g font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+    <text x="162" y="170" font-size="33" letter-spacing="5" fill="#ffb49a">红叶清雨</text>
+    <text x="88" y="305" font-family="Georgia, 'Liberation Serif', serif" font-size="106" letter-spacing="-3" fill="#fffaf1">Qing Notes</text>
+    <text x="94" y="386" font-size="39" fill="#edf7ff">社会科学研究与劳动者权益调查</text>
+  </g>
+</svg>

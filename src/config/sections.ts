@@ -45,10 +45,10 @@ const groups: Navigation = [
   {
     label: '阅读',
     items: [
-      postSections.tech,
       { label: '专题', path: 'topics/', sidebarIcon: 'book', home: true },
       postSections.life,
       postSections.log,
+      postSections.tech,
       postSections.reading,
       { label: '随记', path: 'notes/', sidebarIcon: 'pencil' },
       { label: '归档', path: 'archive/', sidebarIcon: 'archive' },

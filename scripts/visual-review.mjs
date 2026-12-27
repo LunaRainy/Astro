@@ -6,6 +6,7 @@ const origin = process.env.E2E_URL || 'http://localhost:4173';
 const output = path.resolve(process.env.VISUAL_OUTPUT || 'reports/visual-review');
 const routes = [
   ['home', '/'],
+  ['about', '/about/'],
   ['article', '/posts/start-with-one-question/'],
   ['tech', '/tech/'],
   ['topics', '/topics/'],

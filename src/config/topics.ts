@@ -1,7 +1,21 @@
 // Reading order is intentional. IDs refer to collections, never deployment URLs.
-export const homePicks = ['stm32-dual-app-iap', 'image-output-debugging'];
+const laborReading = [
+  'social-reflections',
+  'employment-and-wage-competition',
+  'history-memory-and-social-progress-revised',
+  'life-in-the-ai-era',
+];
+export const homePicks = laborReading.slice(0, 2);
+export const laborTopicId = 'work-and-life';
 
 export const topics = [
+  {
+    id: laborTopicId,
+    title: '劳动与生活',
+    summary: '找工作时，谁有余地谈待遇？社会发展的成果，怎样才能落到普通劳动者的生活里？',
+    posts: laborReading,
+    projects: [],
+  },
   {
     id: 'firmware',
     title: '固件升级与故障定位',

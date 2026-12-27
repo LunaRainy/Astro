@@ -100,6 +100,10 @@
 .profile-topics span {
   font-size: var(--text-xs);
 }
+.profile-topics .profile-focus {
+  flex-basis: 100%;
+  color: var(--body);
+}
 .profile-socials {
   grid-column: 1 / -1;
 }

@@ -2,7 +2,7 @@
 
 **简体中文** · [English](README.en.md)
 
-红叶清雨的个人博客，记录技术、项目、生活与音乐。基于 Astro、TypeScript 和 Markdown。
+红叶清雨的个人博客，关注社会科学研究与劳动者权益调查，也写生活随笔，分享半音阶口琴谱。基于 Astro、TypeScript 和 Markdown。
 
 [博客](https://lunarainy.github.io/Astro/) · [部署状态](https://github.com/LunaRainy/Astro/actions)
 
@@ -56,7 +56,7 @@ git push origin main
 | 内容                             | 路径                                           |
 | -------------------------------- | ---------------------------------------------- |
 | 站点信息与导航                   | `src/config/site.ts`、`src/config/sections.ts` |
-| 首页技术选读、专题顺序与关联项目 | `src/config/topics.ts`                         |
+| 首页文章选读、专题顺序与关联项目 | `src/config/topics.ts`                         |
 | 外观与布局                       | `src/config/presentation.ts`、`src/styles/`    |
 | 文章                             | `src/content/posts/`                           |
 | 项目、随记、音乐                 | `src/data/`                                    |
