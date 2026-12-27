@@ -22,14 +22,20 @@ const filters = Object.values(postSections).filter(({ kind }) =>
 ---
 
 <Base description={site.homeDescription}>
+  <HomeOpening slot="opening">
+    <nav class="library-areas" aria-label="资料分类">
+      {home.map((area) => (
+        <a href={withBase(area.path)}>
+          <Icon
+            name={area.sidebarIcon ?? (area.kind === 'project' ? 'project' : 'music')}
+            size={18}
+          />
+          {area.label}
+        </a>
+      ))}
+    </nav>
+  </HomeOpening>
   <div class="home-journal" data-home-dashboard data-library-home>
-    <HomeOpening>
-      <nav class="library-areas" aria-label="资料分类">
-        {home.map((area) => (
-          <a href={withBase(area.path)}>{area.label}</a>
-        ))}
-      </nav>
-    </HomeOpening>
     {selected.length > 0 && (
       <section class="home-selected" aria-labelledby="selected-heading" data-home-selected>
         <div class="section-heading">

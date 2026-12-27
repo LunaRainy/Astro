@@ -47,7 +47,6 @@ for (const [width, height] of sizes)
         await expect(page.locator('audio')).toHaveCount(1);
         if (name === 'article') {
           await expect(page.locator('#persistent-player')).toBeHidden();
-          await expect(page.locator('#site-companion')).toBeHidden();
         }
         expect(await page.locator('audio').evaluate((audio) => audio.paused)).toBe(true);
         await page.screenshot({ path: info.outputPath(`${name}.png`) });
@@ -84,18 +83,19 @@ for (const [width, height] of sizes)
 test('home selection, chronological archive, useful sidebars and core links without JavaScript', async ({
   page,
   browser,
+  catalog,
 }) => {
   await page.goto('/');
   const links = await page
     .locator('main .post-card-link')
     .evaluateAll((nodes) => nodes.map((x) => x.pathname));
   expect(new Set(links).size).toBe(links.length);
-  await expect(page.locator('[data-home-selected] .post-card')).toHaveCount(2);
+  for (const link of links) expect(catalog.posts.some((post) => post.url === link)).toBe(true);
   await page.goto('/archive/');
   await expect(page.locator('.archive-year')).not.toHaveCount(0);
   const archiveCountText = await page.locator('.archive-page .count').innerText();
   const archiveCount = Number(archiveCountText.match(/\d+/)?.[0]);
-  expect(Number.isInteger(archiveCount), 'Archive count must be readable').toBe(true);
+  expect(archiveCount).toBe(catalog.posts.length);
   await expect(page.locator('.archive-month li')).toHaveCount(archiveCount);
   for (const path of ['/music/', '/projects/', '/projects/embedded-smart-home/', '/404.html']) {
     await page.goto(path);
@@ -107,6 +107,9 @@ test('home selection, chronological archive, useful sidebars and core links with
   await expect(staticPage.locator('#article-content')).toContainText('小数部分在除法时就已经丢失');
   await staticPage.locator('.site-directory summary').click();
   await expect(staticPage.locator('.directory-panel a').first()).toBeVisible();
+  await staticPage.goto('http://localhost:4173/music/');
+  await expect(staticPage.locator('.music-playlist a[data-play-track]').first()).toBeVisible();
+  await expect(staticPage.locator('audio')).not.toHaveAttribute('src');
   await context.close();
 });
 
@@ -114,7 +117,22 @@ test('search mouse and keyboard share selection; IME, failure and retry remain u
   page,
 }) => {
   let fail = true;
-  await page.route('**/search.json', (route) => (fail ? route.abort() : route.continue()));
+  // More matches than the six-result compact limit, regardless of the current blog corpus.
+  const matches = Array.from({ length: 8 }, (_, i) => ({
+    id: `search-${i}`,
+    url: `/posts/search-${i}/`,
+    title: `Linux 的用法 ${i}`,
+    description: '操作示例',
+    body: 'Shell',
+    kind: 'tech',
+    category: '系统',
+    tags: [],
+    date: '2026-01-01',
+    demo: false,
+  }));
+  await page.route('**/search.json', (route) =>
+    fail ? route.abort() : route.fulfill({ json: matches }),
+  );
   await page.goto('/');
   await page.locator('main').focus();
   await page.keyboard.press('Control+k');
@@ -150,18 +168,24 @@ test('search mouse and keyboard share selection; IME, failure and retry remain u
 test('history restores list scroll, hashes locate chapters and code copy controls stay outside the scroll area', async ({
   page,
   context,
+  catalog,
 }) => {
   await page.setViewportSize({ width: 1440, height: 600 });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const urls = catalog.urls('tech');
+  const index = urls.indexOf('/posts/start-with-one-question/');
+  expect(index).toBeGreaterThanOrEqual(0);
   await page.goto('/tech/');
-  const link = page.locator('main a[href$="/posts/start-with-one-question/"]');
-  const pagination = page.getByRole('navigation', { name: '文章分页', exact: true });
-  await expect(pagination).toBeVisible();
-  if (!(await link.isVisible())) {
-    await pagination.getByRole('link', { name: '下一页', exact: true }).click();
-    await expect(page).toHaveURL(/page=2/);
-    await expect(pagination.locator('[aria-current="page"]')).toHaveText('2');
+  const size = Number(await page.locator('[data-post-feed]').getAttribute('data-page-size'));
+  expect(size).toBeGreaterThan(0);
+  const targetPage = Math.floor(index / size) + 1;
+  if (targetPage > 1) await page.goto(`/tech/?page=${targetPage}`);
+  if (urls.length > size) {
+    await expect(page.locator('[data-pagination] [aria-current="page"]')).toHaveText(
+      String(targetPage),
+    );
   }
+  const link = page.locator(`main a[href="${urls[index]}"]`);
   await expect(link).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await link.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
@@ -218,12 +242,7 @@ test('reduced motion, corrupt preferences, fixed theme and system changes', asyn
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.locator('[data-companion-show]').click();
-  await page.keyboard.press('Escape');
-  await page.locator('[data-companion-greet]').click();
-  expect(
-    await page.locator('[data-companion-figure]').evaluate((node) => node.getAnimations().length),
-  ).toBe(0);
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
   await page.locator('[data-appearance-open]').click();
   await page.locator('[data-theme-choice="system"]').click();
   await page.locator('[data-appearance-close]').last().click();

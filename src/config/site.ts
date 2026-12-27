@@ -20,7 +20,7 @@ export const site: SiteConfig = {
   description: '红叶清雨的个人博客，收录技术文章、项目、日志与口琴谱。',
   avatar: 'images/avatar-user.webp',
   social: [{ label: 'GitHub', url: 'https://github.com/LunaRainy' }],
-  interests: ['嵌入式', 'Linux', '音乐', '日常记录'],
+  interests: ['STM32', 'ESP32', 'Linux', '半音阶口琴'],
   timeline: [],
   defaultTheme: 'system',
 };

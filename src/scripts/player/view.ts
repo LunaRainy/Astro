@@ -17,14 +17,33 @@ export function createPlayerView(
   const each = <T extends Element = HTMLElement>(selector: string, fn: (el: T) => void) =>
     document.querySelectorAll<T>(selector).forEach(fn);
 
-  // The queue belongs to the persistent dock. Bind its native dialog only on first use.
+  // Build the rows only on first open, even when the music room has already been replaced.
   let queue: ReturnType<typeof createDialogController> | undefined;
   function openQueue(source: HTMLElement) {
     const dialog = root.querySelector<HTMLDialogElement>('dialog');
-    queue ??= createDialogController(dialog, {
-      initialFocus: () => dialog?.querySelector<HTMLButtonElement>('[data-queue-close]'),
-    });
-    queue.open(source);
+    if (!dialog) return false;
+    if (!queue) {
+      queue = createDialogController(dialog, {
+        initialFocus: () => dialog.querySelector<HTMLButtonElement>('[data-queue-close]'),
+      });
+      if (queue.supported) {
+        const template = dialog.querySelector<HTMLTemplateElement>('[data-queue-item]')!;
+        const rows = dialog.querySelector('.queue-tracks')!;
+        dialog.querySelector('.queue-intro')!.textContent = `${playlist.length} 首`;
+        playlist.forEach((track, index) => {
+          const row = template.content.firstElementChild!.cloneNode(true) as HTMLButtonElement;
+          row.dataset.playTrack = track.id;
+          row.firstElementChild!.textContent = String(index + 1).padStart(2, '0');
+          row.querySelector('img')!.src = withBase(coverPath(track, 'thumbnail'));
+          row.querySelector('strong')!.textContent = track.title;
+          row.querySelector('small')!.textContent = track.artist;
+          row.querySelector<HTMLElement>('span:last-child')!.dataset.trackState = track.id;
+          rows.append(row);
+        });
+      }
+    }
+    if (!queue.supported) location.assign(withBase('music/#playlist-title'));
+    return queue.open(source);
   }
   function announce(text: string) {
     each('[data-player-announcement]', (el) => {
@@ -88,7 +107,7 @@ export function createPlayerView(
   function render(state: PlaybackSnapshot) {
     const { track, phase, playing, feedback, volume, muted, mode } = state;
     const pending = phase === 'loading';
-    root.hidden = !state.loaded && !document.querySelector('.full-player');
+    root.hidden = phase === 'idle' && !document.querySelector('.full-player');
     root.dataset.playbackState = phase;
     root.classList.toggle('is-playing', playing);
     root.classList.toggle('is-expanded', expanded);
@@ -156,7 +175,7 @@ export function createPlayerView(
       el.setAttribute('aria-pressed', String(selected && playing));
       el.setAttribute(
         'aria-label',
-        `${selected && playing ? '暂停' : '播放'} ${titles.get(el.dataset.playTrack || '') || ''}`,
+        `${selected && pending ? '取消加载' : selected && playing ? '暂停' : '播放'} ${titles.get(el.dataset.playTrack || '') || ''}`,
       );
     });
     each<HTMLElement>('[data-track-state]', (el) => {
@@ -170,7 +189,7 @@ export function createPlayerView(
           : '播放';
     });
     each('[data-player-feedback]', (el) => {
-      el.textContent = feedback;
+      el.textContent = pending ? '加载中，再按一次可取消' : feedback;
     });
     progress(state);
   }
@@ -198,6 +217,16 @@ export function createPlayerView(
       return true;
     },
     refreshControls() {
+      // Native links remain usable without JavaScript and until the player is ready.
+      each<HTMLAnchorElement>('.music-playlist a[data-play-track]', (link) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = link.className;
+        button.dataset.playTrack = link.dataset.playTrack;
+        button.append(...link.childNodes);
+        link.replaceWith(button);
+      });
+      document.querySelector<HTMLElement>('.full-player')?.removeAttribute('inert');
       progressControls = findProgressControls();
     },
   };

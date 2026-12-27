@@ -30,7 +30,7 @@ if (element && !globalThis.__shijianAppearance) {
     const html = document.documentElement;
     for (const name of ['sidebar', 'layout', 'wallpaper', 'scene', 'solid', 'font'] as const)
       html.dataset[name] = String(preference[name]);
-    // Load the photograph only after an image background is requested. Keep the
+    // Load the illustration only after an image background is requested. Keep the
     // layer mounted so subsequent mode switches can fade it in and out.
     if (
       ['fullscreen', 'transparent'].includes(preference.wallpaper) &&

@@ -13,7 +13,7 @@ const decodeAttribute = (value) =>
   });
 
 // Inspect Astro's already-compiled HTML. Raw scripts/styles and comments are not DOM elements.
-function elements(html, label) {
+export function compiledElements(html, label = 'page') {
   const nodes = [],
     stack = [];
   const tags =
@@ -46,7 +46,9 @@ function elements(html, label) {
     if (tag === 'script' || tag === 'style') {
       const closing = new RegExp(`</${tag}\\s*>`, 'gi');
       closing.lastIndex = tags.lastIndex;
-      assert(closing.exec(html), `Unclosed raw-text element: ${label}`);
+      const close = closing.exec(html);
+      assert(close, `Unclosed raw-text element: ${label}`);
+      if (tag === 'script') node.text = html.slice(tags.lastIndex, close.index);
       tags.lastIndex = closing.lastIndex;
       end = tags.lastIndex;
     } else if (!voidTags.has(tag) && !/\/\s*>$/.test(raw)) stack.push(node);
@@ -61,8 +63,8 @@ function inside(node, ancestor) {
 }
 
 /** Validate rendered presentation contracts, independent of CSS values or content counts. */
-export function verifyPresentation(html, { article = false, label = 'page' } = {}) {
-  const nodes = elements(html, label);
+export function verifyPresentation(page, { article = false, label = 'page' } = {}) {
+  const nodes = typeof page === 'string' ? compiledElements(page, label) : page;
   const only = (matches, description) => {
     assert.equal(matches.length, 1, `${description} must be unique: ${label}`);
     return matches[0];

@@ -4,7 +4,8 @@ import { gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { deployment } from './deployment.mjs';
 import { isIndexablePath } from '../src/lib/indexing.mjs';
-import { verifyPresentation } from './verify-presentation.mjs';
+import { compiledElements, verifyPresentation } from './verify-presentation.mjs';
+import { pageScripts, verifyJavaScriptBudgets } from './javascript-budget.mjs';
 
 const root = resolve(process.env.VERIFY_DIST || 'dist');
 const { site, base } = deployment();
@@ -22,12 +23,19 @@ const files = await walk(root),
 assert(
   !files.some((file) => {
     const name = relative(root, file).split(sep).join('/');
-    return name.startsWith('companion/') || name === 'licenses/live2d.txt';
+    return (
+      name.startsWith('images/companions/') ||
+      name.startsWith('companion/') ||
+      name === 'licenses/live2d.txt'
+    );
   }),
   'Retired Live2D pages and resources must not be republished',
 );
 const dependencies = JSON.parse(await readFile('package.json', 'utf8')).dependencies;
-assert(!dependencies.l2d && !dependencies['l2d-widget'], 'The companion must stay SDK-free');
+assert(
+  !dependencies.l2d && !dependencies['l2d-widget'],
+  'Retired model SDK must stay out of the build',
+);
 assert(
   !files.some((file) => relative(root, file).split(sep).join('/') === 'music/paper-light.wav'),
   'Retired demo audio must not be republished in the main music directory',
@@ -35,13 +43,14 @@ assert(
 const articleImages = new Set();
 const indexablePages = new Set();
 const sitemapPages = new Set();
+const scriptPages = new Map();
+const scriptFiles = new Map();
 let links = 0,
   articles = 0,
   sitemapUrls = 0,
   rssItems = 0,
   mathPages = 0,
   highlightedPages = 0,
-  jsGzip = 0,
   cssGzip = 0;
 async function exists(url) {
   assert.equal(url.origin, new URL(site).origin, `Unexpected origin: ${url}`);
@@ -144,28 +153,18 @@ for (const file of pages) {
     );
     assert.match(html, /\bdata-home-dashboard\b/);
   }
-  const companions = [...html.matchAll(/<aside\b[^>]*\bid="site-companion"[^>]*>/g)];
-  assert.equal(companions.length, 1, `Expected one companion: ${file}`);
-  assert.match(companions[0][0], /\bdata-astro-transition-persist="shijian-companion"/);
-  assert(/\bhidden(?:\s|>|=)/.test(companions[0][0]), `Companion needs a no-JS fallback: ${file}`);
-  assert.match(html, /\bdata-companion-show\b/);
-  const companionCatalog = html.match(
-    /<script\b[^>]*\bdata-companion-catalog\b[^>]*>([\s\S]*?)<\/script>/,
+  assert.doesNotMatch(
+    html,
+    /<(?:aside|button|script)\b[^>]*(?:data-companion-|id="site-companion")/,
+    'Retired companion controls found',
   );
-  assert(companionCatalog, `Missing companion catalog: ${file}`);
-  const choices = JSON.parse(companionCatalog[1]);
-  assert(choices.length > 0);
-  assert.equal(new Set(choices.map((item) => item.id)).size, choices.length);
-  assert.deepEqual(
-    choices.map((item) => item.id),
-    ['atri'],
-    `Only ATRI may be published: ${file}`,
-  );
-  assert.equal((html.match(/\bdata-companion-choice=/g) || []).length, 0);
-  assert(
-    !/data-(?:companion-live2d|live2d-frame|live2d-host)/.test(html),
-    `Retired model controls must not enter pages: ${file}`,
-  );
+  if (path !== 'music/') {
+    assert.doesNotMatch(
+      html,
+      /<(?:script|template|button|a)\b[^>]*\bdata-(?:playlist|player-dock|play-track)\b/,
+      'The player UI and track list belong to the music page',
+    );
+  }
   assert.equal(
     (html.match(/\bdata-analytics-config(?:\s|>|=)/g) || []).length,
     1,
@@ -175,7 +174,6 @@ for (const file of pages) {
     !/<script\b[^>]*src="https?:\/\//.test(html),
     `Remote executable scripts must not enter the page: ${file}`,
   );
-  for (const companion of choices) await exists(new URL(companion.image, site));
   assert.equal(audios.length, 1, `Expected one audio element: ${file}`);
   assert.match(audios[0][0], /\bid="journal-audio"/);
   assert(
@@ -228,7 +226,9 @@ for (const file of pages) {
       );
     }
   }
-  verifyPresentation(html, { article: articlePage, label: file });
+  const nodes = compiledElements(html, file);
+  verifyPresentation(nodes, { article: articlePage, label: file });
+  scriptPages.set(url, pageScripts(nodes));
   if (articlePage)
     assert.equal(
       (html.match(/\bdata-visit-count="page_pv"/g) || []).length,
@@ -272,10 +272,10 @@ for (const file of files) {
       !(await readFile(file, 'utf8')).includes('PRIVATE-DRAFT-NEVER-PUBLISH-SENTINEL'),
       `Draft leaked: ${file}`,
     );
-  if (assetPath.startsWith('_astro/') && ext === '.js') {
-    const script = await readFile(file);
+  if (ext === '.js' || ext === '.mjs') {
+    const script = await readFile(file, 'utf8');
     assert(!script.includes('Live2DCubismCore'), `Retired model engine in ${file}`);
-    jsGzip += gzipSync(script).length;
+    scriptFiles.set(assetPath, script);
   }
   if (assetPath.startsWith('_astro/') && ext === '.css') {
     const css = await readFile(file, 'utf8');
@@ -341,7 +341,9 @@ for (const track of tracks)
   for (const path of [track.src, track.cover].filter(Boolean)) {
     if (!/^https?:\/\//.test(path)) await exists(new URL(base + path, site));
   }
-assert(jsGzip < 60_000, `Main JS budget exceeded: ${jsGzip}`);
+const { total: jsGzip, groups } = verifyJavaScriptBudgets(scriptPages, scriptFiles, base);
+if (jsGzip >= 60_000)
+  console.warn(`All JS files total ${jsGzip} B gzip (historical reference: 60,000 B)`);
 assert(cssGzip < 45_000, `Main CSS budget exceeded: ${cssGzip}`);
 const report = {
   base,
@@ -355,6 +357,7 @@ const report = {
   mathPages,
   highlightedPages,
   allMainJavaScriptGzip: jsGzip,
+  peakJavaScriptGzipByRoute: groups,
   allMainStylesGzip: cssGzip,
   draftIsolation: 'passed',
   canonicalRssSitemap: 'passed',
@@ -373,7 +376,11 @@ if (process.env.GITHUB_STEP_SUMMARY) {
       `| 静态页面 | ${pages.length} |`,
       `| 页面、资源与字体引用 | ${links} |`,
       `| 公开文章 / RSS | ${articles} / ${rssItems} |`,
-      `| JS / CSS gzip 估算 | ${jsGzip} B / ${cssGzip} B |`,
+      `| 全站 JS / CSS 文件 gzip 估算 | ${jsGzip} B / ${cssGzip} B |`,
+      ...Object.entries(groups).map(
+        ([name, { gzip, limit, inlineGzip }]) =>
+          `| ${name} 首载 JS 峰值 / 预算 | ${gzip} B（含内联 ${inlineGzip} B）/ ${limit} B |`,
+      ),
       '| Canonical、Sitemap、草稿隔离 | 通过 |',
       '',
       '构建检查不等于正式部署成功，也不代表 Lighthouse 实测分数。',

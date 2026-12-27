@@ -41,7 +41,7 @@ async function contrast(page) {
 
 for (const width of [360, 390, 768, 1024, 1440, 1920])
   for (const theme of ['light', 'dark']) {
-    test(`quiet content ${width} ${theme}`, async ({ page }) => {
+    test(`quiet content ${width} ${theme}`, async ({ page, catalog }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: theme });
       for (const route of [
@@ -80,23 +80,35 @@ for (const width of [360, 390, 768, 1024, 1440, 1920])
       for (const row of await contrast(page))
         expect(row.ratio, `${theme} ${row.token}`).toBeGreaterThanOrEqual(4.5);
       await page.goto('/');
-      expect(
-        await page
-          .locator('#latest')
-          .evaluate((node) =>
-            Boolean(
-              node.compareDocumentPosition(document.querySelector('[data-home-selected]')) &
-              Node.DOCUMENT_POSITION_PRECEDING,
-            ),
-          ),
-      ).toBe(true);
+      await expect(page.locator('#latest')).toBeVisible();
+      if (await page.locator('[data-home-selected]').count()) {
+        await expect(page.locator('[data-home-selected] ~ #latest')).toBeVisible();
+      }
       await expect(page.locator('.library-intro')).toContainText('红叶清雨');
-      await page.goto('/log/');
-      await expect(page.locator('[data-feed-variant="journal"] .journal-entry')).not.toHaveCount(0);
-      await expect(page.locator('.journal-entry .post-card-tail')).toHaveCount(0);
-      await page.goto('/reading/');
-      await expect(page.locator('.empty-state')).toContainText('暂无阅读笔记');
-      await expect(page.locator('.sidebar-right')).toHaveCount(0);
+      for (const [kind, variant] of [
+        ['log', 'journal'],
+        ['reading', 'reading'],
+      ]) {
+        await page.goto(`/${kind}/`);
+        const urls = catalog.urls(kind);
+        const entries = page.locator(
+          `[data-feed-variant="${variant}"] .journal-entry a.post-card-link`,
+        );
+        expect(await entries.evaluateAll((nodes) => nodes.map((node) => node.pathname))).toEqual(
+          urls,
+        );
+        if (urls.length) {
+          await expect(entries.first()).toBeVisible();
+          await expect(page.locator('.empty-state')).toHaveCount(0);
+        } else {
+          await expect(page.locator('.empty-state')).toContainText(
+            kind === 'reading' ? '暂无阅读笔记' : '暂无文章',
+          );
+          await expect(page.locator('.empty-state a')).toHaveAttribute('href', '/archive/');
+        }
+        await expect(page.locator('.journal-entry .post-card-tail')).toHaveCount(0);
+        await expect(page.locator('.sidebar-right')).toHaveCount(0);
+      }
     });
   }
 
@@ -132,9 +144,6 @@ test('resource metadata matches the actual ZIP and download works with keyboard 
   );
   await expect(page.locator('main data')).toHaveAttribute('value', String(disk.size));
   await expect(page.locator('main dl dt')).toHaveCount(4);
-  await page.locator('[data-companion-show]').click();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('[data-companion-root]')).toBeVisible();
   expect(
     await page
       .locator('.site-footer > p')
@@ -145,7 +154,7 @@ test('resource metadata matches the actual ZIP and download works with keyboard 
         const hit = document.elementFromPoint(box.left + 2, box.top + box.height / 2);
         return hit === node || node.contains(hit);
       }),
-    'visible footer text must not sit behind the companion',
+    'visible footer text must not be obscured',
   ).toBe(true);
   await link.focus();
   const pending = page.waitForEvent('download');

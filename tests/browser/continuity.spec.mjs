@@ -30,40 +30,50 @@ async function startMusic(page) {
   return page.locator('audio').getAttribute('data-instance');
 }
 
-test('a cold article visit does not load music or companion resources', async ({ page }) => {
+test('a cold article visit does not load music resources', async ({ page, catalog }) => {
   const requests = [];
   page.on('request', (request) => {
     requests.push(new URL(request.url()).pathname);
   });
-  await page.goto('/posts/ci-checks-that-matter/');
+  await page.goto(catalog.posts[0].url);
   await expect.poll(() => page.evaluate(() => window.__pageLoads)).toBeGreaterThan(0);
   await expect(page.locator('#article-content')).toBeVisible();
   await expect(page.locator('#persistent-player')).toBeHidden();
-  await expect(page.locator('#site-companion')).toBeHidden();
   expect(await page.locator('audio').getAttribute('data-instance')).toBeNull();
-  expect(
-    requests.filter((path) => /\/(?:music|images\/companions)\/|\/_astro\/companion\./.test(path)),
-  ).toEqual([]);
+  expect(requests.filter((path) => path.startsWith('/music/'))).toEqual([]);
+  await expect(page.locator('[data-playlist], [data-player-dock], [data-play-track]')).toHaveCount(
+    0,
+  );
 
   await directoryNavigation(page, '/music/');
   await expect(page.locator('#persistent-player')).toHaveAttribute('data-playback-state', 'idle');
+  await expect(page.locator('.full-player')).not.toHaveAttribute('inert');
+  await expect(page.locator('audio')).not.toHaveAttribute('src');
+  await expect(page.locator('.queue-tracks > button')).toHaveCount(0);
   await directoryNavigation(page, '/tech/');
   await expect(page.locator('#persistent-player')).toBeHidden();
 });
 
 test('30 client navigations preserve one playing media element and do not duplicate reading controls', async ({
   page,
+  catalog,
 }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const instance = await startMusic(page);
   const before = await page.locator('audio').evaluate((audio) => audio.currentTime);
-  const routes = ['/tech/', '/projects/', '/music/', '/archive/', '/life/', '/'];
+  const routes = [
+    '/tech/',
+    '/projects/',
+    '/music/',
+    '/archive/',
+    catalog.urls('life').length ? '/life/' : '/notes/',
+    '/',
+  ];
   for (let i = 0; i < 30; i++) {
     await directoryNavigation(page, routes[i % routes.length]);
     await expect(page.locator('audio')).toHaveCount(1);
     await expect(page.locator('audio')).toHaveAttribute('data-instance', instance);
-    await expect(page.locator('#site-companion')).toHaveCount(1);
     await expect(page.locator('#appearance-settings')).toHaveCount(1);
     await expect(page.locator('#quick-search')).toHaveCount(1);
   }
@@ -72,8 +82,15 @@ test('30 client navigations preserve one playing media element and do not duplic
     .evaluate((audio) => ({ paused: audio.paused, time: audio.currentTime }));
   expect(after.paused).toBe(false);
   expect(after.time).toBeGreaterThan(before);
-  await page.locator('[data-home-selected] a[href$="/posts/stm32-dual-app-iap/"]').first().click();
+  // Open a code-bearing article even if it is no longer pinned to the home page.
+  await directoryNavigation(page, '/archive/');
+  const codePost = catalog.posts.find(
+    (row) => row.kind === 'tech' && row.body.includes('#include <stdio.h>'),
+  );
+  expect(codePost).toBeDefined();
+  await page.locator(`.archive-month a[href="${codePost.url}"]`).click();
   await expect(page.locator('#article-content')).toBeVisible();
+  await expect(page.locator('#article-content pre').first()).toBeVisible();
   expect(await page.locator('.copy-code').count()).toBe(
     await page.locator('#article-content pre').count(),
   );
@@ -160,49 +177,45 @@ test('20 quick track changes, mute, seek, media errors and retry follow the actu
   );
 });
 
-test('ATRI drag is not a tap; hiding persists, footer restores, quiet and reduced motion stay still', async ({
+test('a slow selection can be cancelled and its dock creates the queue once on another page', async ({
   page,
 }) => {
-  await page.goto('/');
-  await page.locator('[data-companion-show]').click();
-  await page.keyboard.press('Escape');
-  const character = page.locator('[data-companion-greet]');
-  await character.click({ clickCount: 3, delay: 80 });
-  await expect(page.locator('[data-companion-bubble]')).toContainText('连续呼叫三次');
-  await page.locator('[data-companion-pet]').click();
-  await expect(page.locator('[data-companion-bubble]')).toContainText('摸头');
-  const box = await character.boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 - 50, { steps: 8 });
-  await page.mouse.up();
-  await expect(page.locator('[data-companion-bubble]')).toContainText('着陆成功');
-  await character.press('ArrowRight');
-  await character.press('Home');
-  await expect(page.locator('[data-companion-bubble]')).toContainText('回到原位');
-  await page.locator('[data-companion-picker]').click();
-  await page.locator('[data-companion-quiet]').check();
-  await page.locator('[data-companion-close]').click();
-  await character.click();
-  expect(
-    await page.locator('[data-companion-figure]').evaluate((node) => node.getAnimations().length),
-  ).toBe(0);
-  await page.locator('[data-companion-picker]').click();
-  await page.locator('[data-companion-hide]').click();
-  await page.reload();
-  await expect(page.locator('#site-companion')).toBeHidden();
-  await page.locator('[data-companion-show]').click();
-  await expect(page.locator('#site-companion')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await directoryNavigation(page, '/music/');
-  await page.setViewportSize({ width: 320, height: 568 });
-  await expect(page.locator('[data-companion-expand]')).toBeVisible();
-  await expect(page.locator('[data-player-capsule]')).toBeVisible();
-  const characterBox = await page.locator('#site-companion').boundingBox();
-  const playerBox = await page.locator('[data-player-capsule]').boundingBox();
-  expect(
-    characterBox.x + characterBox.width <= playerBox.x ||
-      characterBox.y + characterBox.height <= playerBox.y ||
-      characterBox.x >= playerBox.x + playerBox.width,
-  ).toBe(true);
+  // Hold the media request on this test server until the UI cancels it.
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() !== 'media') return route.fallback();
+    await gate;
+    await route.abort().catch(() => {
+      /* cancellation can close the request first */
+    });
+  });
+  try {
+    await page.goto('/music/');
+    const tracks = page.locator('.music-playlist button[data-play-track]');
+    await expect(tracks.first()).toBeVisible();
+    const count = await tracks.count();
+    const play = page.locator('.full-player [data-player-toggle]');
+    await play.click();
+    await expect(play).toHaveAttribute('aria-busy', 'true');
+    await expect(play).toHaveAccessibleName('取消加载');
+    await expect(page.locator('.full-player [data-player-feedback]')).toContainText('取消');
+    await tracks.first().click();
+    await expect(play).toHaveAttribute('aria-busy', 'false');
+    await expect(page.locator('audio')).not.toHaveAttribute('src');
+    await directoryNavigation(page, '/');
+    await expect(page.locator('#queue-dialog [data-play-track]')).toHaveCount(0);
+    await page.locator('.capsule-expand').click();
+    for (let n = 0; n < 2; n++) {
+      await page.locator('.queue-button').click();
+      await expect(page.locator('#queue-dialog')).toBeVisible();
+      await expect(page.locator('#queue-dialog [data-play-track]')).toHaveCount(count);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#queue-dialog')).toBeHidden();
+    }
+  } finally {
+    release();
+  }
 });

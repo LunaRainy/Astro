@@ -1,7 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { withBase } from '../lib/paths';
-import { presentation, appearanceDefaults } from '../config/presentation';
+import { appearanceDefaults, presentation } from '../config/presentation';
 const config = {
   defaults: appearanceDefaults,
   fonts: presentation.fonts.map(({ id, label, family }) => ({ id, label, family })),
@@ -14,11 +13,7 @@ const config = {
     data-display-config
     set:html={JSON.stringify(config).replaceAll('<', '\\u003c')}
   />
-  <div
-    class="site-scene"
-    aria-hidden="true"
-    style={`--wallpaper-image:url(${JSON.stringify(withBase(presentation.wallpaper.image))})`}
-  >
+  <div class="site-scene" aria-hidden="true">
     <div class="scene-picture" data-scene-picture></div>
   </div>
   <dialog id="appearance-settings" class="appearance-dialog" aria-labelledby="appearance-title">
@@ -85,7 +80,7 @@ const config = {
           />
           <div class="scene-options" role="group" aria-label="背景画面">
             <button type="button" data-scene-choice="coast" aria-pressed="true">
-              <span class="scene-swatch scene-swatch-coast" aria-hidden="true"></span>海边夏日
+              <span class="scene-swatch scene-swatch-coast" aria-hidden="true"></span>海岛书桌
             </button>
             <button type="button" data-scene-choice="mist" aria-pressed="false">
               <span class="scene-swatch scene-swatch-mist" aria-hidden="true"></span>云间微光

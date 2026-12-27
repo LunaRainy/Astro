@@ -20,8 +20,8 @@ async function stationery() {
     <rect x="76" y="498" width="470" height="2" fill="#a8c6c7"/>
   </svg>`);
   const leaf = await sharp('public/shore.svg').resize(64, 64).png().toBuffer();
-  return sharp('public/images/coastal-summer-1280.webp')
-    .resize(1200, 630)
+  return sharp('public/images/shore-day-1600.webp')
+    .resize(1200, 630, { position: 'right' })
     .composite([{ input: wash }, { input: leaf, left: 68, top: 48 }])
     .raw()
     .toBuffer({ resolveWithObject: true });

@@ -5,6 +5,9 @@
   align-items: start;
   margin-top: var(--space-6);
 }
+.site-layout[data-page-context='home'] {
+  margin-top: var(--space-3);
+}
 .reading-paths {
   display: grid;
   gap: 2px;
@@ -48,6 +51,12 @@
   padding: var(--space-3) var(--space-4) var(--space-3) 0;
   border-inline-end: 1px solid var(--line);
 }
+.site-layout[data-page-context='home'] .sidebar-stack {
+  padding: var(--space-4);
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-md);
+}
 .sidebar-card {
   display: block;
   padding: 0;
@@ -82,7 +91,7 @@
 .profile-topics {
   grid-column: 1 / -1;
   line-height: 1.9;
-  max-width: 9rem;
+  max-width: 11rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-2);
@@ -159,10 +168,10 @@
 .wallpaper-banner.is-home {
   height: 0;
   background-size: cover;
-  background-position: center 48%;
+  background-position: center 56%;
 }
 :root[data-wallpaper='banner'][data-scene='coast'] .wallpaper-banner.is-home {
-  background-image: var(--banner-image);
+  background-image: var(--coast-image);
 }
 
 :root:is([data-wallpaper='fullscreen'], [data-wallpaper='transparent'])[data-scene='coast']
@@ -385,9 +394,6 @@
   }
   .wallpaper-banner:not(.is-home) {
     height: 0;
-  }
-  :root[data-wallpaper='banner'][data-scene='coast'] .wallpaper-banner.is-home {
-    background-image: var(--banner-image-small);
   }
 }
 @media (max-width: 40rem) {

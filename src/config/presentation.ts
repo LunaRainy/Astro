@@ -7,11 +7,8 @@ export const presentation = {
   wallpaper: {
     mode: 'solid' as const,
     scene: 'coast' as const,
-    image: 'images/coastal-summer.webp',
-    responsive: {
-      small: 'images/coastal-summer-800.webp',
-      large: 'images/coastal-summer-1280.webp',
-    },
+    day: { small: 'images/shore-day-800.webp', large: 'images/shore-day-1600.webp' },
+    night: { small: 'images/shore-night-800.webp', large: 'images/shore-night-1600.webp' },
   },
   hue: 205,
   font: 'system',
