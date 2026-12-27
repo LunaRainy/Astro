@@ -12,6 +12,7 @@ import Appearance from '../components/Appearance.astro';
 import { displayBootstrap } from '../lib/layout-preferences';
 import { presentation, appearanceDefaults } from '../config/presentation';
 import { withBase } from '../lib/paths';
+import { siteSections } from '../lib/content';
 import Sidebar from '../components/Sidebar.astro';
 import { site } from '../config/site';
 import { themeBootstrap } from '../lib/theme-preferences';
@@ -34,6 +35,7 @@ const {
 const preferenceKey = `shijian:${import.meta.env.BASE_URL}:theme-v3`;
 const readingKey = `shijian:${import.meta.env.BASE_URL}:reading-v1`;
 const appearanceKey = `shijian:${import.meta.env.BASE_URL}:appearance-v1`;
+const { navigation, sidebar } = await siteSections();
 const isPost = ogType === 'article';
 const isHome = Astro.url.pathname === withBase();
 const pageMotion = {
@@ -93,7 +95,7 @@ const pageMotion = {
     <a class="skip-link" href="#main">
       跳到正文
     </a>
-    <Header section={section} />
+    <Header {section} {navigation} />
     <div
       class:list={['wallpaper-banner', 'shell', { 'is-home': isHome }]}
       style={
@@ -110,7 +112,7 @@ const pageMotion = {
     >
       <aside class="layout-sidebar sidebar-left" aria-label="个人资料与小站导航">
         <div class="sidebar-stack">
-          <Sidebar section={section} />
+          <Sidebar {section} readingPaths={sidebar} />
         </div>
       </aside>
       <main

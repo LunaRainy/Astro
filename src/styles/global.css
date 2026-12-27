@@ -310,13 +310,15 @@ main:focus {
 }
 .project-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
   gap: var(--space-5);
 }
 .project-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  padding: var(--entry-inset);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--paper);
@@ -326,13 +328,14 @@ main:focus {
     translate var(--duration-normal) var(--ease-out),
     background-color var(--duration-normal);
 }
-.project-card:hover {
+.project-card:hover,
+.project-card:focus-within {
   border-color: var(--muted);
 }
-.project-card > .project-card-link {
-  display: block;
-  flex: 1;
-  padding: var(--space-5);
+.project-card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   border-radius: inherit;
 }
 .project-card-top {
@@ -349,6 +352,7 @@ main:focus {
   overflow-wrap: anywhere;
 }
 .project-card-summary {
+  margin-bottom: auto;
   color: var(--body);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
@@ -364,12 +368,30 @@ main:focus {
 .project-card-top .project-status {
   padding-block: var(--space-1);
 }
+.project-card .project-flow + .stack {
+  margin-top: 0;
+  column-gap: var(--space-3);
+}
+.project-card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+.project-card-actions .project-preview-trigger {
+  position: relative;
+  margin: 0;
+  padding-inline: 0;
+}
 .project-card-cta {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-height: var(--control-size);
-  margin-top: var(--space-3);
   color: var(--accent);
   font-size: var(--text-sm);
 }
@@ -471,12 +493,6 @@ main:focus {
   }
   :root:has(.player-root.is-expanded:not([hidden])) {
     --player-clearance: 256px;
-  }
-  .project-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .project-card > .project-card-link {
-    padding: var(--space-5);
   }
   .page-heading {
     padding-block: var(--space-5);

@@ -1,22 +1,13 @@
 ---
 import { site } from '../config/site';
-import { presentation } from '../config/presentation';
+import type { Navigation } from '../config/sections';
 import { withBase } from '../lib/paths';
 import Icon from './Icon.astro';
-const readingIcons: Record<string, string> = {
-  'tech/': 'code',
-  'log/': 'journal',
-  'archive/': 'archive',
-  'life/': 'coffee',
-  'notes/': 'pencil',
-};
 interface Props {
   section?: string;
+  readingPaths: Navigation[number]['items'];
 }
-const { section } = Astro.props;
-const readingPaths = presentation.navbar.links
-  .flatMap((group) => group.items)
-  .filter((item) => Object.hasOwn(readingIcons, item.path));
+const { section, readingPaths } = Astro.props;
 ---
 
 <section class="sidebar-card profile-widget">
@@ -59,7 +50,7 @@ const readingPaths = presentation.navbar.links
               : undefined
         }
       >
-        <Icon name={readingIcons[item.path]} size={17} />
+        <Icon name={item.sidebarIcon || 'book'} size={17} />
         {item.label}
       </a>
     ))}

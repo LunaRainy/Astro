@@ -93,18 +93,118 @@
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
-.home-selected {
-  padding-top: var(--space-2);
-}
-.home-selected > h2 {
-  margin-bottom: var(--space-5);
-  font: 500 var(--text-xl)/1.4 var(--sans);
-}
 .home-journal .section-heading {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
-.journal-projects {
-  padding-top: var(--space-2);
+.home-journal .text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--accent);
+}
+.editor-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-4);
+}
+.editor-picks .pick {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--soft) 58%, var(--paper)),
+    var(--paper) 88%
+  );
+}
+.pick .post-card-link {
+  gap: var(--space-2);
+  border-radius: inherit;
+  padding: var(--space-4) var(--entry-inset);
+}
+.pick .post-card-title {
+  font-size: clamp(1.0625rem, 2.2cqi, 1.25rem);
+  margin: 0;
+  text-wrap: pretty;
+}
+.pick-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--accent);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.pick-label span {
+  font: 500 0.875rem/1.5 var(--mono);
+  padding-inline-end: var(--space-2);
+  border-inline-end: 1px solid var(--line);
+}
+.pick-label small {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: inherit;
+}
+.pick p {
+  color: var(--body);
+  font-size: var(--text-sm);
+  margin: 0;
+  line-height: 1.7;
+}
+#latest .feed-toolbar {
+  margin-bottom: var(--space-3);
+}
+#latest .feed-actions {
+  column-gap: var(--space-4);
+}
+[data-latest-filters] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+[data-latest-filters] button {
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  border-radius: var(--radius-control);
+}
+[data-latest-filters] button:hover,
+[data-latest-filters] button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--soft);
+}
+[data-latest-filters] button[aria-pressed='true'] {
+  font-weight: 550;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@container (max-width: 40rem) {
+  .editor-picks {
+    gap: var(--space-2);
+  }
+  .pick p {
+    display: none;
+  }
+  .pick .post-card-link {
+    padding-block: var(--space-3);
+    gap: var(--space-1);
+  }
+  .pick .post-card-title {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  #latest .feed-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--space-1);
+  }
+  #latest .feed-toolbar {
+    row-gap: var(--space-1);
+  }
 }
 @container (max-width: 42rem) {
   .home-journal {

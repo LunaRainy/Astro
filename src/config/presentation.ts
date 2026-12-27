@@ -27,7 +27,6 @@ export const presentation = {
   navbar: {
     logo: 'shore.svg',
     title: site.title,
-    links: site.navigation,
   },
 };
 

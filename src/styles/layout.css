@@ -345,6 +345,18 @@
   padding-top: 0;
   margin-inline: auto;
 }
+.site-layout[data-page-kind='post'] > .site-main {
+  container: reading-column / inline-size;
+}
+/* Keep room for the article before reserving a column for the outline. */
+@media (max-width: 63.999rem) {
+  .site-layout[data-page-kind='post'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site-layout[data-page-kind='post'] > .layout-sidebar {
+    display: none;
+  }
+}
 :root:is([data-wallpaper='fullscreen'], [data-wallpaper='transparent'])
   .site-layout[data-page-kind='post']
   .article-layout

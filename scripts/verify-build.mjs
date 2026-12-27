@@ -32,6 +32,7 @@ assert(
   !files.some((file) => relative(root, file).split(sep).join('/') === 'music/paper-light.wav'),
   'Retired demo audio must not be republished in the main music directory',
 );
+const articleImages = new Set();
 const indexablePages = new Set();
 const sitemapPages = new Set();
 let links = 0,
@@ -132,6 +133,10 @@ for (const file of pages) {
   assert.equal(display.defaults.layout, 'list');
   assert(display.fonts.some((font) => font.id === display.defaults.font));
   if (path === '') {
+    assert(
+      !/<(?:div|nav)\b[^>]*\bdata-(?:page-size|pagination)\b/.test(html),
+      'Home feed should never paginate',
+    );
     assert.equal(
       (html.match(/\bdata-post-feed(?:\s|>|=)/g) || []).length,
       1,
@@ -193,6 +198,25 @@ for (const file of pages) {
     if (structured['@type'] === 'BlogPosting') {
       articlePage = true;
       articles++;
+      const image = new URL(structured.image);
+      assert(
+        image.pathname.startsWith(base + 'og/') && image.pathname.endsWith('.png'),
+        `Invalid article image: ${file}`,
+      );
+      assert(!articleImages.has(image.href), `Duplicate article share image: ${file}`);
+      articleImages.add(image.href);
+      assert(
+        html.includes(`<meta property="og:image" content="${image.href}"`),
+        `OG image mismatch: ${file}`,
+      );
+      assert(
+        html.includes(`<meta name="twitter:image" content="${image.href}"`),
+        `Twitter image mismatch: ${file}`,
+      );
+      await exists(image);
+      const png = await readFile(join(root, decodeURIComponent(image.pathname.slice(base.length))));
+      assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a');
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
       assert.equal(structured.mainEntityOfPage, url.href, `Incorrect article URL: ${file}`);
       assert(
         Number.isFinite(Date.parse(structured.datePublished)),
@@ -325,6 +349,7 @@ const report = {
   localLinksChecked: links,
   searchEntries: search.length,
   articles,
+  articleShareImages: articleImages.size,
   sitemapUrlsChecked: sitemapUrls,
   rssItems,
   mathPages,

@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { projectPath } from '../lib/paths';
+import Icon from './Icon.astro';
+import ProjectFlow from './ProjectFlow.astro';
 import ProjectPreview from './ProjectPreview.astro';
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -13,20 +15,27 @@ const titleId = `project-card-title-${project.id}`;
 ---
 
 <article class="project-card">
-  <a class="project-card-link" href={projectPath(project.id)}>
-    <div class="project-card-top">
-      <span class="project-status">{data.status}</span>
-    </div>
-    <Heading id={titleId} class="project-card-title">
-      {data.name}
-    </Heading>
-    <p class="project-card-summary">{data.description}</p>
-    <div class="stack" aria-label="技术栈">
-      {data.stack.map((tag) => (
-        <span>{tag}</span>
-      ))}
-    </div>
-    <span class="project-card-cta">项目详情</span>
-  </a>
-  <ProjectPreview project={project} />
+  <div class="project-card-top">
+    <span class="project-status">{data.status}</span>
+  </div>
+  <Heading id={titleId} class="project-card-title">
+    {data.name}
+  </Heading>
+  <p class="project-card-summary">{data.description}</p>
+  <ProjectFlow {project} />
+  <div class="stack" aria-label="技术栈">
+    {data.stack.map((tag) => (
+      <span>{tag}</span>
+    ))}
+  </div>
+  <div class="project-card-actions">
+    <a
+      class="project-card-link project-card-cta"
+      href={projectPath(project.id)}
+      aria-label={`项目详情：${data.name}`}
+    >
+      项目详情 <Icon name="arrow" size={16} />
+    </a>
+    <ProjectPreview {project} />
+  </div>
 </article>

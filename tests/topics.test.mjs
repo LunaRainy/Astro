@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildTopics, relatedReading } from '../src/lib/topics.ts';
+import { selectHomePosts } from '../src/lib/post-query.ts';
+import { sectionsFor } from '../src/config/sections.ts';
+
+const post = (id, extras = {}) => ({
+  id,
+  data: {
+    draft: false,
+    kind: 'tech',
+    format: 'article',
+    category: id,
+    tags: [],
+    publishedAt: new Date('2026-01-01'),
+    ...extras,
+  },
+});
+const ids = (rows) => rows.map((row) => row.id);
+
+test('editor picks keep their order, reject drafts and fill six distinct recent slots', () => {
+  const posts = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id) => post(id));
+  const { selected, recent } = selectHomePosts([...posts, post('hidden', { draft: true })], 2, 6, [
+    'missing',
+    'hidden',
+    'g',
+    'g',
+    'a',
+  ]);
+  assert.deepEqual(ids(selected), ['g', 'a']);
+  assert.deepEqual(ids(recent), ['b', 'c', 'd', 'e', 'f', 'h']);
+});
+test('topics resolve published references in reading order and hide empty topics', () => {
+  const a = post('a', { tags: ['UART'] }),
+    b = post('b'),
+    c = post('c', { tags: ['UART'] }),
+    d = post('d', { draft: true, tags: ['UART'] });
+  const rows = [a, b, c, d, post('unrelated')];
+  const plans = [
+    { id: 'one', posts: ['b', 'a', 'd', 'unknown', 'a'], projects: ['device', 'missing'] },
+    { id: 'two', posts: ['a'], projects: ['device'] },
+    { id: 'empty', posts: ['d'], projects: [] },
+  ];
+  const topics = buildTopics(plans, rows, [{ id: 'device' }]);
+  assert.deepEqual(ids(topics), ['one', 'two']);
+  assert.deepEqual(ids(topics[0].posts), ['b', 'a']);
+  const links = relatedReading(a, rows, topics);
+  assert.deepEqual(ids(links.series), ['one', 'two']);
+  assert.deepEqual(ids(links.related), ['b', 'c']);
+  assert.deepEqual(ids(links.projects), ['device']);
+});
+test('unpublished sections disappear from homepage, sidebar, directory and search together', () => {
+  for (const count of [0, 1]) {
+    const { navigation, home, sidebar, scopes } = sectionsFor(
+      count ? [post('reading', { kind: 'reading' })] : [],
+      count,
+    );
+    for (const list of [navigation.flatMap((g) => g.items), home, sidebar])
+      assert.equal(
+        list.some((item) => item.path === 'reading/'),
+        Boolean(count),
+      );
+    assert.equal(Object.hasOwn(scopes, 'reading'), Boolean(count));
+    assert.equal(Object.hasOwn(scopes, 'project'), Boolean(count));
+    assert(!Object.hasOwn(scopes, 'tech'));
+  }
+});

@@ -6,11 +6,18 @@ import JournalEntry from './JournalEntry.astro';
 import '../styles/pagination.css';
 interface Props {
   posts: CollectionEntry<'posts'>[];
+  paginate?: boolean;
   heading?: 'h2' | 'h3';
   dateMode?: 'published' | 'updated';
   variant?: 'articles' | 'journal' | 'reading';
 }
-const { posts, heading = 'h2', dateMode = 'published', variant = 'articles' } = Astro.props;
+const {
+  posts,
+  paginate = true,
+  heading = 'h2',
+  dateMode = 'published',
+  variant = 'articles',
+} = Astro.props;
 ---
 
 <div class="feed-toolbar">
@@ -27,7 +34,7 @@ const { posts, heading = 'h2', dateMode = 'published', variant = 'articles' } = 
 <div
   class="post-feed"
   id="article-list"
-  data-page-size={presentation.posts.pageSize}
+  data-page-size={paginate ? presentation.posts.pageSize : undefined}
   data-post-feed
   data-feed-variant={variant}
 >
@@ -39,15 +46,29 @@ const { posts, heading = 'h2', dateMode = 'published', variant = 'articles' } = 
     ),
   )}
 </div>
-<nav class="pagination" aria-label="文章分页" data-pagination hidden>
-  <button class="pagination-arrow" type="button" aria-label="上一页" aria-disabled="true" disabled>
-    ‹
-  </button>
-  <div class="pagination-group"></div>
-  <button class="pagination-arrow" type="button" aria-label="下一页" aria-disabled="true" disabled>
-    ›
-  </button>
-</nav>
+{paginate && (
+  <nav class="pagination" aria-label="文章分页" data-pagination hidden>
+    <button
+      class="pagination-arrow"
+      type="button"
+      aria-label="上一页"
+      aria-disabled="true"
+      disabled
+    >
+      ‹
+    </button>
+    <div class="pagination-group"></div>
+    <button
+      class="pagination-arrow"
+      type="button"
+      aria-label="下一页"
+      aria-disabled="true"
+      disabled
+    >
+      ›
+    </button>
+  </nav>
+)}
 <script>
   import '../scripts/post-feed';
 </script>

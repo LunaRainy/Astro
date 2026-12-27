@@ -11,9 +11,11 @@ test.beforeEach(async ({ context }) => {
 test('pagination follows links, refresh and browser history in the fixed list', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/tech/');
   const nav = page.getByRole('navigation', { name: '文章分页', exact: true });
   const visibleCards = page.locator('[data-post-feed] > .post-card:visible');
+  const remainder = (await page.locator('[data-post-feed] > .post-card').count()) - 5;
+  expect(remainder).toBeGreaterThan(0);
   await expect(visibleCards).toHaveCount(5);
   await expect(nav.locator('[aria-current="page"]')).toHaveText('1');
   await expect(nav.locator('[aria-label="上一页"]')).toHaveAttribute('aria-disabled', 'true');
@@ -21,19 +23,19 @@ test('pagination follows links, refresh and browser history in the fixed list', 
   await expect(nav.getByRole('link', { name: '上一页', exact: true })).toHaveCount(0);
   await nav.getByRole('link', { name: '下一页', exact: true }).click();
   await expect(page).toHaveURL(/page=2/);
-  await expect(visibleCards).toHaveCount(1);
+  await expect(visibleCards).toHaveCount(remainder);
   await expect(nav.locator('[aria-label="下一页"]')).toHaveAttribute('aria-disabled', 'true');
   await expect(nav.getByRole('button', { name: '下一页', exact: true })).toBeDisabled();
   await page.reload();
-  await expect(visibleCards).toHaveCount(1);
+  await expect(visibleCards).toHaveCount(remainder);
   await expect(page.locator('[data-layout-picker]')).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('data-layout', 'list');
   await nav.getByRole('link', { name: '上一页', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(visibleCards).toHaveCount(5);
   await page.goBack();
-  await expect(visibleCards).toHaveCount(1);
-  await page.goto('/?page=999');
+  await expect(visibleCards).toHaveCount(remainder);
+  await page.goto('/tech/?page=999');
   await expect(nav.locator('[aria-current="page"]')).toHaveText('2');
 });
 
@@ -42,7 +44,7 @@ test('pagination fits narrow screens and category highlighting respects reduced 
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/tech/');
   const nav = page.getByRole('navigation', { name: '文章分页', exact: true });
   await expect(nav).toBeVisible();
   const box = await nav.boundingBox();
@@ -70,17 +72,18 @@ test('seven pagination slots fit at 320px and ellipses adapt around a middle pag
 }) => {
   await page.route(/\/(?:\?page=\d+)?$/, async (route) => {
     const response = await route.fetch();
+    const original = await response.text();
     const extraCards = '<article class="post-card">Additional pagination fixture</article>'.repeat(
-      54,
+      60 - (original.match(/<article[^>]*class="post-card"/g) || []).length,
     );
-    const html = (await response.text()).replace(
+    const html = original.replace(
       /<\/div>\s*<nav class="pagination"/,
       `${extraCards}</div><nav class="pagination"`,
     );
     await route.fulfill({ response, body: html });
   });
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('/?page=6');
+  await page.goto('/tech/?page=6');
   const nav = page.getByRole('navigation', { name: '文章分页', exact: true });
   await expect(nav.locator('.pagination-group')).toHaveText('1…567…12');
   await expect(nav.locator('[aria-current="page"]')).toHaveText('6');

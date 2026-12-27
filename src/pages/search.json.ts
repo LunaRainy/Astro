@@ -1,27 +1,30 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { publishedPosts } from '../lib/content';
 import { postPath, projectPath } from '../lib/paths';
 import type { SearchEntry } from '../lib/search';
 export const GET: APIRoute = async () => {
   const posts = await publishedPosts();
   const projects = await getCollection('projects');
-  const rows: SearchEntry[] = posts.map((post) => ({
-    id: post.id,
-    title: post.data.title,
-    description: post.data.description,
-    body: (post.body || '')
-      .replace(/^import .+$/gm, '')
-      .replace(/<[^>]+>/g, '')
-      .replace(/[#*`>]/g, '')
-      .replace(/\s+/g, ' '),
-    url: postPath(post.id),
-    kind: post.data.kind,
-    category: post.data.category,
-    tags: post.data.tags,
-    date: post.data.publishedAt.toISOString(),
-    demo: post.data.demo,
-  }));
+  const rows = await Promise.all(
+    posts.map(async (post): Promise<SearchEntry> => {
+      const { remarkPluginFrontmatter } = await render(post);
+      const body = remarkPluginFrontmatter.searchText;
+      if (typeof body !== 'string') throw new Error(`Missing search text for ${post.id}`);
+      return {
+        id: post.id,
+        title: post.data.title,
+        description: post.data.description,
+        body,
+        url: postPath(post.id),
+        kind: post.data.kind,
+        category: post.data.category,
+        tags: post.data.tags,
+        date: post.data.publishedAt.toISOString(),
+        demo: post.data.demo,
+      };
+    }),
+  );
   rows.push(
     ...projects.map((project): SearchEntry => ({
       id: project.id,

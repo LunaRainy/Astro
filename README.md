@@ -53,13 +53,14 @@ git push origin main
 
 ## 常用文件
 
-| 内容 | 路径 |
-| --- | --- |
-| 站点信息与导航 | `src/config/site.ts` |
-| 外观与布局 | `src/config/presentation.ts`、`src/styles/` |
-| 文章 | `src/content/posts/` |
-| 项目、随记、音乐 | `src/data/` |
-| 公共图片与资源 | `public/` |
+| 内容                             | 路径                                           |
+| -------------------------------- | ---------------------------------------------- |
+| 站点信息与导航                   | `src/config/site.ts`、`src/config/sections.ts` |
+| 首页技术选读、专题顺序与关联项目 | `src/config/topics.ts`                         |
+| 外观与布局                       | `src/config/presentation.ts`、`src/styles/`    |
+| 文章                             | `src/content/posts/`                           |
+| 项目、随记、音乐                 | `src/data/`                                    |
+| 公共图片与资源                   | `public/`                                      |
 
 本地完整检查：`npm run verify`。首次部署的 Pages Source 选择 GitHub Actions。
 

@@ -1,0 +1,98 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Topic } from '../lib/topics';
+import { postPath, projectPath, topicPath } from '../lib/paths';
+interface Props {
+  series?: Topic[];
+  related?: CollectionEntry<'posts'>[];
+  projects?: CollectionEntry<'projects'>[];
+}
+const { series = [], related = [], projects = [] } = Astro.props;
+---
+
+{(series.length > 0 || related.length > 0 || projects.length > 0) && (
+  <nav class="continue-reading" aria-label="延伸阅读">
+    {series.length > 0 && (
+      <div>
+        <h2>所属专题</h2>
+        <ul>
+          {series.map((t) => (
+            <li>
+              <a href={topicPath(t.id)}>{t.title}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {related.length > 0 && (
+      <div>
+        <h2>相关文章</h2>
+        <ul>
+          {related.map((p) => (
+            <li>
+              <a href={postPath(p.id)}>{p.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {projects.length > 0 && (
+      <div>
+        <h2>相关项目</h2>
+        <ul>
+          {projects.map((p) => (
+            <li>
+              <a href={projectPath(p.id)}>{p.data.name}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </nav>
+)}
+<style>
+  .continue-reading {
+    margin-top: var(--space-6);
+    padding-block: var(--space-3);
+    border-block: 1px solid var(--line);
+  }
+  .continue-reading div {
+    display: grid;
+    grid-template-columns: minmax(4.25rem, auto) 1fr;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-block: var(--space-2);
+  }
+  h2 {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--muted);
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+    margin: 0;
+    min-width: 0;
+  }
+  a {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 0.96875rem;
+    line-height: 1.65;
+    padding-block: 0.4rem;
+    overflow-wrap: anywhere;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+  @media (max-width: 40rem) {
+    .continue-reading div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+    a {
+      padding-block: 0.6rem;
+    }
+  }
+</style>

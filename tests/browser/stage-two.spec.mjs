@@ -40,7 +40,7 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
         const opening = await page.locator('[data-home-opening]').boundingBox();
         expect(opening.height).toBeLessThan(270);
         expect(
-          (await page.locator('#latest .post-card-title').first().boundingBox()).y,
+          (await page.locator('[data-home-selected] .post-card-title').first().boundingBox()).y,
         ).toBeLessThan(650);
       }
       await noOverflow(page);

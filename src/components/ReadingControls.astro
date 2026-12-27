@@ -23,7 +23,6 @@ import Icon from './Icon.astro';
     <Icon name="link" size={16} />
     <span>复制链接</span>
   </button>
-  <span class="sr-only" data-reading-feedback role="status"></span>
 </div>
 <style>
   .reading-controls {
@@ -83,10 +82,8 @@ import Icon from './Icon.astro';
   .reading-share {
     margin-left: auto;
   }
-  @media (max-width: 68rem) {
-    .reading-width-control {
-      display: none !important;
-    }
+  .reading-controls .reading-width-control {
+    display: var(--reading-width-display, none);
   }
   @media (max-width: 40rem) {
     .reading-controls {

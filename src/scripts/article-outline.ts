@@ -11,7 +11,8 @@ export function mountOutline(article: HTMLElement, signal: AbortSignal) {
   const switcher = document.querySelector<HTMLElement>('[data-rail-switch]');
   if (!fallback || !nav || !stack || !tools || !dialog || !trigger || !switcher) return;
   const options = { signal };
-  const compact = matchMedia('(max-width: 53.999rem)');
+  // Match the article sidebar in layout.css, independently of the site index.
+  const compact = matchMedia('(max-width: 63.999rem)');
   const site = [...stack.querySelectorAll<HTMLElement>('.sidebar-card')];
   const buttons = [...switcher.querySelectorAll('button')];
   let showOutline = true;

@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import ReadingLinks from '../../components/ReadingLinks.astro';
+import { publishedTopics } from '../../lib/content';
+import { postPath, withBase, readingMinutes } from '../../lib/paths';
+export async function getStaticPaths() {
+  return (await publishedTopics()).map((topic) => ({ params: { id: topic.id }, props: { topic } }));
+}
+const { topic } = Astro.props;
+---
+
+<Base title={topic.title} description={topic.summary} section="topics/">
+  <div class="shell topic">
+    <a href={withBase('topics/')} class="text-link">
+      全部专题
+    </a>
+    <PageHeading title={topic.title}>
+      <p>{topic.summary}</p>
+    </PageHeading>
+    <ol aria-label="建议阅读顺序">
+      {topic.posts.map((p) => (
+        <li>
+          <a href={postPath(p.id)}>
+            <h2>{p.data.title}</h2>
+            <p>{p.data.description}</p>
+            <small>
+              {p.data.category} · {readingMinutes(p.body)} 分钟
+            </small>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <ReadingLinks projects={topic.projects} />
+  </div>
+</Base>
+<style>
+  .topic {
+    max-width: var(--layout-reading);
+  }
+  ol {
+    list-style: decimal-leading-zero;
+    padding-inline-start: 2rem;
+  }
+  li::marker {
+    font: 500 1rem var(--mono);
+    color: var(--accent);
+  }
+  li a {
+    display: block;
+    padding: var(--space-4) 0 var(--space-4) var(--space-2);
+    overflow-wrap: anywhere;
+  }
+  li + li {
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  li a:hover h2 {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  p {
+    color: var(--body);
+    margin: var(--space-2) 0;
+  }
+  small {
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+</style>

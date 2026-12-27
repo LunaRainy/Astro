@@ -2,17 +2,25 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHeading from '../../components/PageHeading.astro';
+import ReadingLinks from '../../components/ReadingLinks.astro';
+import ProjectFlow from '../../components/ProjectFlow.astro';
+import { publishedTopics } from '../../lib/content';
 import Media from '../../components/Media.astro';
 import Icon from '../../components/Icon.astro';
 import { withBase } from '../../lib/paths';
 import '../../styles/prose.css';
 export async function getStaticPaths() {
+  const topics = await publishedTopics();
   return (await getCollection('projects')).map((project) => ({
     params: { id: project.id },
-    props: { project },
+    props: {
+      project,
+      series: topics.filter((topic) => topic.projects.some((p) => p.id === project.id)),
+    },
   }));
 }
-const { project } = Astro.props;
+const { project, series } = Astro.props;
+const related = [...new Map(series.flatMap((topic) => topic.posts).map((p) => [p.id, p])).values()];
 const { data } = project;
 ---
 
@@ -31,6 +39,7 @@ const { data } = project;
         ))}
       </div>
     </PageHeading>
+    <ProjectFlow {project} />
     {data.screenshot && (
       <Media
         src={data.screenshot}
@@ -59,6 +68,7 @@ const { data } = project;
         </ul>
       </section>
     )}
+    <ReadingLinks {series} {related} />
     <a class="text-link project-detail-return" href={withBase('projects/')}>
       项目列表 <Icon name="arrow" size={15} />
     </a>
