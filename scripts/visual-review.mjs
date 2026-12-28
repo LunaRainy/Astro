@@ -6,6 +6,7 @@ const origin = process.env.E2E_URL || 'http://localhost:4173';
 const output = path.resolve(process.env.VISUAL_OUTPUT || 'reports/visual-review');
 const routes = [
   ['home', '/'],
+  ['about', '/about/'],
   ['article', '/posts/start-with-one-question/'],
   ['tech', '/tech/'],
   ['topics', '/topics/'],
@@ -65,6 +66,19 @@ try {
           if (overflow > 1 || errors.length)
             throw new Error(`${name} ${width} ${theme}: ${JSON.stringify({ overflow, errors })}`);
           results.push({ name, width, theme, overflow });
+          if (name === 'home') {
+            const cover = page.locator('[data-home-opening]');
+            await cover.screenshot({ path: path.join(output, `cover-${width}-${theme}.png`) });
+            if (width === 390) {
+              await page.setViewportSize({ width: 320, height });
+              await cover.screenshot({ path: path.join(output, `cover-320-${theme}.png`) });
+              await page.setViewportSize({ width, height });
+            } else {
+              await page.setViewportSize({ width: 879, height: 782 });
+              await page.screenshot({ path: path.join(output, `home-879-${theme}.png`) });
+              await page.setViewportSize({ width, height });
+            }
+          }
         }
         // Capture the actual reading viewport, where a full-page image can hide sticky overlaps.
         await page.goto(new URL('/log/', origin).href);

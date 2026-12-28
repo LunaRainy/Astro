@@ -71,6 +71,7 @@ function mount({
   deferredMetadata = false,
   mediaSession,
   dialog,
+  musicPage = true,
 } = {}) {
   const plays = [];
   class InputStub extends ElementStub {
@@ -119,6 +120,12 @@ function mount({
   const audio = new AudioStub();
   const feedback = new ElementStub();
   const root = new ElementStub();
+  const dock = { content: {} };
+  root.mounts = 0;
+  root.append = (controls) => {
+    assert.equal(controls, dock.content);
+    root.mounts++;
+  };
   const panel = new ElementStub('[data-player-panel]');
   const capsule = new ElementStub('[data-player-capsule]');
   const restore = new ElementStub('[data-player-restore]');
@@ -150,14 +157,6 @@ function mount({
     if (selector === 'dialog') return dialog;
     if (selector === '.capsule-expand') return restore;
     if (selector === '[data-player-minimize]') return minimize;
-    if (selector === '[data-playlist]')
-      return {
-        textContent: JSON.stringify(
-          tracks || [
-            { id: 'available', title: 'Example', artist: 'Example', src: 'music/example.wav' },
-          ],
-        ),
-      };
     return null;
   };
   const listeners = new Map();
@@ -165,7 +164,19 @@ function mount({
   const document = {
     body: { dataset: { base: '/blog/' } },
     getElementById: () => root,
-    querySelector: (selector) => (selector === '[data-reading-article]' && article ? root : null),
+    querySelector(selector) {
+      if (selector === '[data-reading-article]' && article) return root;
+      if (musicPage && selector === '[data-player-dock]') return dock;
+      if (musicPage && selector === '[data-playlist]')
+        return {
+          textContent: JSON.stringify(
+            tracks || [
+              { id: 'available', title: 'Example', artist: 'Example', src: 'music/example.wav' },
+            ],
+          ),
+        };
+      return null;
+    },
     querySelectorAll(selector) {
       queries++;
       return elements.get(selector) || [];
@@ -174,6 +185,12 @@ function mount({
       const handlers = listeners.get(type) || [];
       handlers.push(handler);
       listeners.set(type, handlers);
+    },
+    removeEventListener(type, handler) {
+      listeners.set(
+        type,
+        (listeners.get(type) || []).filter((fn) => fn !== handler),
+      );
     },
   };
   const key = 'shijian:/blog/:player-v3';
@@ -228,6 +245,9 @@ function mount({
     },
     setArticle(value) {
       article = value;
+    },
+    setMusicPage(value) {
+      musicPage = value;
     },
     feedback,
     panel,
@@ -452,10 +472,11 @@ test('an obsolete play rejection cannot cancel or replace the selected request',
   app.plays[0].reject(new Error('Old request'));
   await settle();
   assert.equal(app.root.dataset.playbackState, 'loading');
-  assert.equal(app.feedback.textContent, '');
+  assert.match(app.feedback.textContent, /加载.*取消/);
   app.plays[1].resolve();
   await settle();
   assert.equal(app.root.dataset.playbackState, 'playing');
+  assert.equal(app.feedback.textContent, '');
   assert.equal(app.audio.src, '/blog/music/second.mp3');
 });
 
@@ -591,10 +612,32 @@ test('the persistent queue binds on first open and closes on swap without steali
   const opener = new ElementStub('[data-queue-open]');
   opener.isConnected = true;
   const close = new ElementStub('[data-queue-close]');
+  const rows = [];
+  const template = {
+    content: {
+      firstElementChild: {
+        cloneNode() {
+          const row = new ElementStub();
+          row.firstElementChild = new ElementStub();
+          const children = new Map();
+          row.querySelector = (selector) => {
+            if (!children.has(selector)) children.set(selector, new ElementStub());
+            return children.get(selector);
+          };
+          return row;
+        },
+      },
+    },
+  };
   const dialog = Object.assign(new EventTarget(), {
     isConnected: true,
     open: false,
-    querySelector: () => close,
+    querySelector(selector) {
+      if (selector === '[data-queue-item]') return template;
+      if (selector === '.queue-tracks') return { append: (row) => rows.push(row) };
+      if (selector === '.queue-intro') return new ElementStub();
+      return close;
+    },
     showModal() {
       this.open = true;
     },
@@ -603,9 +646,19 @@ test('the persistent queue binds on first open and closes on swap without steali
       this.dispatchEvent(new Event('close'));
     },
   });
-  const app = mount({ dialog });
+  const app = mount({ dialog, tracks: threeTracks });
   assert.equal(getEventListeners(dialog, 'close').length, 0);
+  assert.equal(rows.length, 0);
+  app.setMusicPage(false);
+  await app.dispatch('astro:before-swap', null);
+  await app.dispatch('astro:page-load', null);
   await app.dispatch('click', opener);
+  assert.deepEqual(
+    rows.map((row) => row.dataset.playTrack),
+    ['first', 'second', 'third'],
+  );
+  assert.equal(rows[0].querySelector('img').src, '/blog/images/avatar.svg');
+  assert.equal(rows[1].querySelector('strong').textContent, 'second');
   assert.equal(dialog.open, true);
   assert.equal(close.focused, true);
   await app.dispatch('astro:before-swap', null);
@@ -613,9 +666,45 @@ test('the persistent queue binds on first open and closes on swap without steali
   assert.equal(opener.focused, false);
   await app.dispatch('astro:page-load', null);
   await app.dispatch('click', opener);
+  assert.equal(rows.length, 3);
   assert.equal(getEventListeners(dialog, 'close').length, 1);
   await app.dispatch('click', close);
   assert.equal(dialog.open, false);
   assert.equal(opener.focused, true);
   assert.equal(app.audio.loadCalls, 0);
+});
+
+test('a late music module waits for the room and mounts the dock exactly once', async () => {
+  const app = mount({ musicPage: false });
+  assert.equal(app.root.mounts, 0);
+  assert.equal(app.audio.dataset.instance, undefined);
+  for (const inRoom of [true, false, true]) {
+    app.setMusicPage(inRoom);
+    await app.dispatch('astro:page-load', null);
+    assert.equal(app.root.mounts, 1);
+    assert.equal(app.audio.loadCalls, 0);
+    assert.equal(app.audio.playCalls, 0);
+    await app.dispatch('astro:before-swap', null);
+  }
+  await app.toggle();
+  assert.equal(app.audio.playCalls, 1);
+});
+
+test('selecting the pending song cancels without a second request or hiding the dock', async () => {
+  const app = mount({ tracks: threeTracks, deferredPlay: true });
+  const selected = new ElementStub();
+  selected.dataset.playTrack = 'second';
+  await app.dispatch('click', selected);
+  assert.match(app.feedback.textContent, /加载.*取消/);
+  app.setMusicPage(false);
+  await app.dispatch('astro:before-swap', null);
+  await app.dispatch('astro:page-load', null);
+  await app.dispatch('click', selected);
+  app.plays[0].reject(new DOMException('Cancelled', 'AbortError'));
+  await settle();
+  assert.equal(app.audio.playCalls, 1);
+  assert.equal(app.audio.src, '');
+  assert.equal(app.root.hidden, false);
+  assert.equal(app.feedback.textContent, '');
+  assert.equal(app.root.dataset.playbackState, 'paused');
 });

@@ -4,12 +4,17 @@ import { createPlayback } from './player/engine';
 import { createPlayerView } from './player/view';
 import { bindPlayerControls } from './player/controls';
 
-const root = document.getElementById('persistent-player');
-const audio = root?.querySelector<HTMLAudioElement>('audio');
-const playlist: Track[] = JSON.parse(root?.querySelector('[data-playlist]')?.textContent || '[]');
-
-if (root && audio && playlist.length) {
-  // This entry is loaded by the music page only. Astro preserves the root and its audio.
+function mountPlayer() {
+  const root = document.getElementById('persistent-player');
+  const audio = root?.querySelector<HTMLAudioElement>('audio');
+  const dock = document.querySelector<HTMLTemplateElement>('[data-player-dock]');
+  const data = document.querySelector('[data-playlist]');
+  if (!root || !audio || !dock || !data?.textContent) return;
+  const playlist: Track[] = JSON.parse(data.textContent);
+  if (!playlist.length) return;
+  document.removeEventListener('astro:page-load', mountPlayer);
+  // Astro keeps this root even when the first document was an article without any controls.
+  root.append(dock.content);
   audio.dataset.instance = crypto.randomUUID?.() || String(Date.now());
   const prefs = playerPreferences(document.body.dataset.base || '/', playlist);
   const view = createPlayerView(root, playlist, prefs.minimized, prefs.saveMinimized);
@@ -33,11 +38,12 @@ if (root && audio && playlist.length) {
     const buttons = document.querySelector('.full-player .player-buttons');
     if (buttons) observer.observe(buttons);
   };
-  document.addEventListener('astro:page-load', () => {
-    observeTransport();
+  function refresh() {
     view.refreshControls();
     player.render();
-  });
+    observeTransport();
+  }
+  document.addEventListener('astro:page-load', refresh);
   document.addEventListener('astro:before-swap', () => {
     if (observer) observer.disconnect();
     view.closeQueue(false);
@@ -48,6 +54,9 @@ if (root && audio && playlist.length) {
     if (document.hidden) player.remember();
   });
   window.addEventListener('pagehide', player.remember);
-  observeTransport();
-  player.render();
+  refresh();
 }
+
+// A fast navigation can replace the music room while this module is still downloading.
+document.addEventListener('astro:page-load', mountPlayer);
+mountPlayer();

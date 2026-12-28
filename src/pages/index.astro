@@ -1,13 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostFeed from '../components/PostFeed.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import HomeOpening from '../components/HomeOpening.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../config/site';
 import { homePicks } from '../config/topics';
 import { postSections } from '../config/sections';
-import { withBase, postPath, readingMinutes } from '../lib/paths';
+import { withBase, postPath, projectPath, readingMinutes } from '../lib/paths';
 import { publishedPosts, siteSections } from '../lib/content';
 import { selectHomePosts } from '../lib/post-query';
 import { getCollection } from 'astro:content';
@@ -22,18 +21,24 @@ const filters = Object.values(postSections).filter(({ kind }) =>
 ---
 
 <Base description={site.homeDescription}>
+  <HomeOpening slot="opening">
+    <nav class="library-areas" aria-label="资料分类">
+      {home.map((area) => (
+        <a href={withBase(area.path)}>
+          <Icon
+            name={area.sidebarIcon ?? (area.kind === 'project' ? 'project' : 'music')}
+            size={18}
+          />
+          {area.label}
+        </a>
+      ))}
+    </nav>
+  </HomeOpening>
   <div class="home-journal" data-home-dashboard data-library-home>
-    <HomeOpening>
-      <nav class="library-areas" aria-label="资料分类">
-        {home.map((area) => (
-          <a href={withBase(area.path)}>{area.label}</a>
-        ))}
-      </nav>
-    </HomeOpening>
     {selected.length > 0 && (
       <section class="home-selected" aria-labelledby="selected-heading" data-home-selected>
         <div class="section-heading">
-          <h2 id="selected-heading">技术选读</h2>
+          <h2 id="selected-heading">文章选读</h2>
           <a class="text-link" href={withBase('topics/')}>
             全部专题 <Icon name="arrow" size={15} />
           </a>
@@ -82,16 +87,21 @@ const filters = Object.values(postSections).filter(({ kind }) =>
     {projects.length > 0 && (
       <section class="journal-projects" aria-labelledby="projects-heading">
         <div class="section-heading">
-          <h2 id="projects-heading">项目实践</h2>
+          <h2 id="projects-heading">个人项目</h2>
           <a class="text-link" href={withBase('projects/')}>
             所有项目 <Icon name="arrow" size={15} />
           </a>
         </div>
-        <div class="project-grid">
+        <ul class="home-projects">
           {projects.map((project) => (
-            <ProjectCard project={project} />
+            <li>
+              <a href={projectPath(project.id)}>
+                {project.data.name}
+                <Icon name="arrow" size={16} />
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
     )}
   </div>

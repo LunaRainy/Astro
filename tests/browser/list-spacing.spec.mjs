@@ -9,11 +9,14 @@ test.beforeEach(async ({ context }) => {
 });
 
 for (const width of [360, 768, 1024, 1440]) {
-  test(`list entries keep their inset and document flow at ${width}px`, async ({ page }) => {
+  test(`list entries keep their inset and document flow at ${width}px`, async ({
+    page,
+    catalog,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const theme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme: theme });
-      for (const route of ['/', '/tech/', '/log/', '/life/']) {
+      for (const route of ['/', '/tech/', '/log/', '/life/', '/reading/']) {
         await page.goto(route);
         await expect(page.locator('html')).toHaveAttribute('data-sidebar', 'left');
         await expect(page.locator('html')).toHaveAttribute('data-layout', 'list');
@@ -23,7 +26,26 @@ for (const width of [360, 768, 1024, 1440]) {
           ),
         ).toHaveCount(0);
         const cards = page.locator('[data-post-feed] > .post-card:visible');
-        expect(await cards.count()).toBeGreaterThan(0);
+        if (route === '/') {
+          await expect(page.locator('[data-pagination]')).toHaveCount(0);
+          const picks = await page.locator('[data-home-selected] a.post-card-link').count();
+          await expect(cards).toHaveCount(Math.min(6, catalog.posts.length - picks));
+        } else {
+          const urls = catalog.urls(route.split('/')[1]);
+          const feed = page.locator('[data-post-feed]');
+          const nav = page.locator('[data-pagination]');
+          if (urls.length) {
+            const size = Number(await feed.getAttribute('data-page-size'));
+            expect(size).toBeGreaterThan(0);
+            await expect(page.locator('[data-post-feed] > .post-card')).toHaveCount(urls.length);
+            await expect(cards).toHaveCount(Math.min(size, urls.length));
+            await expect(nav).toBeVisible({ visible: urls.length > size });
+          } else {
+            await expect(feed).toHaveCount(0);
+            await expect(nav).toHaveCount(0);
+            await expect(page.locator('.empty-state')).toBeVisible();
+          }
+        }
         let bottom = 0;
         for (const card of await cards.all()) {
           const metrics = await card.evaluate((node) => {
@@ -52,7 +74,6 @@ for (const width of [360, 768, 1024, 1440]) {
           if (bottom) expect(metrics.y - bottom).toBeGreaterThanOrEqual(8);
           bottom = metrics.bottom;
         }
-        if (route === '/log/') await expect(page.locator('[data-pagination]')).toBeHidden();
         expect(
           await page.evaluate(
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -92,8 +113,11 @@ test('long article never has a sticky outline over prose across breakpoints', as
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const links = page.locator('[data-toc-link]');
   await expect(links).toHaveCount(await page.locator('.prose h2,.prose h3').count());
-  await links.nth(16).click();
-  await expect(links.nth(16)).toHaveAttribute('aria-current', 'location');
+  const count = await links.count();
+  expect(count).toBeGreaterThan(1);
+  const target = links.nth(Math.floor(count / 2));
+  await target.click();
+  await expect(target).toHaveAttribute('aria-current', 'location');
   for (const width of [1440, 390, 768, 863, 864, 1023, 1024]) {
     await page.setViewportSize({ width, height: 700 });
     const mobile = width < 1024;

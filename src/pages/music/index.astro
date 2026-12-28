@@ -16,20 +16,20 @@ const scores = await publishedScores();
     <PageHeading title="音乐台" />
     {first ? (
       <div class="music-room">
+        <script
+          type="application/json"
+          data-playlist
+          set:html={JSON.stringify(tracks).replace(/</g, '\\u003c')}
+        />
         <section
           class="full-player"
+          inert
           data-player-controls
           tabindex="0"
           aria-label="音乐控制面板，空格播放，方向键快进快退"
         >
           <div class="record-art">
-            <img
-              data-player-cover="full"
-              src={withBase(coverPath(first, 'full'))}
-              alt="当前音乐封面"
-              width="200"
-              height="200"
-            />
+            <img data-player-cover="full" alt="当前音乐封面" width="200" height="200" />
           </div>
           <h2 data-player-title>{first.title}</h2>
           <p data-player-artist>{first.artist}</p>
@@ -98,11 +98,11 @@ const scores = await publishedScores();
           </h2>
           {tracks.map((track, index) => (
             <div class="music-track-row">
-              <button
+              <a
                 class="queue-track"
-                type="button"
+                href={withBase(track.src)}
+                data-astro-reload
                 data-play-track={track.id}
-                aria-label={`播放 ${track.title}`}
               >
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 <img
@@ -118,8 +118,8 @@ const scores = await publishedScores();
                   </strong>
                   <small>{track.artist}</small>
                 </span>
-                <span data-track-state={track.id}>播放</span>
-              </button>
+                <span data-track-state={track.id}>打开音频</span>
+              </a>
             </div>
           ))}
           <details class="music-credits">

@@ -17,7 +17,7 @@ export function bindPlayerControls(player: Playback, view: PlayerView) {
       view.toggleExpanded();
       player.render();
     }
-    if (el.matches('[data-queue-open]')) view.openQueue(el);
+    if (el.matches('[data-queue-open]') && view.openQueue(el)) player.render();
     if (el.matches('[data-queue-close]')) view.closeQueue();
     if (el.dataset.playTrack) player.select(el.dataset.playTrack);
   });

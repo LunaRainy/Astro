@@ -1,6 +1,21 @@
 /* Global shell and appearance surfaces; page components own their internal layouts. */
 body {
   isolation: isolate;
+  --wallpaper-image: var(--day-large);
+  --coast-image: var(--day-large);
+}
+:root[data-theme='dark'] body {
+  --wallpaper-image: var(--night-large);
+  --coast-image: var(--night-large);
+}
+/* Cover crops the panorama to about 490 CSS px even on a narrow phone. */
+@media (max-width: 50rem) and (max-resolution: 1.5dppx) {
+  :root body {
+    --coast-image: var(--day-small);
+  }
+  :root[data-theme='dark'] body {
+    --coast-image: var(--night-small);
+  }
 }
 :root[data-solid='true'] {
   --glass: var(--paper);
@@ -20,7 +35,7 @@ body {
   inset: 0;
   opacity: 0;
   background-size: cover;
-  background-position: 50% 45%;
+  background-position: 70% 50%;
   transition: opacity var(--duration-normal) var(--ease-out);
 }
 .site-scene::after {
@@ -81,9 +96,18 @@ body {
   display: grid;
   place-items: center;
 }
+@font-face {
+  font-family: 'Nunito';
+  font-weight: 800;
+  font-display: swap;
+  src: url('../assets/fonts/nunito-latin-800-normal.woff2') format('woff2');
+}
 .brand-name {
-  font: 550 1.25rem/1.2 var(--sans);
-  letter-spacing: -0.035em;
+  font:
+    800 1.3rem/1.2 'Nunito',
+    ui-rounded,
+    var(--sans);
+  letter-spacing: -0.01em;
 }
 .header-context {
   gap: var(--space-4);
@@ -257,11 +281,6 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-5);
-}
-@media (min-width: 54rem) {
-  :root:has([data-companion-root]:not([hidden])) .site-footer {
-    padding-inline-start: calc(var(--sidebar-width) + var(--layout-gap));
-  }
 }
 .site-footer nav a {
   display: inline-flex;

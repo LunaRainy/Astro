@@ -2,7 +2,7 @@
 
 [ZH](README.md) · **English**
 
-A personal blog by 红叶清雨, covering technology, projects, everyday life and music. Built with Astro, TypeScript and Markdown.
+A personal blog by 红叶清雨, focused on social science research and workers’ rights, with personal essays and chromatic harmonica scores. Built with Astro, TypeScript and Markdown.
 
 [Blog](https://lunarainy.github.io/Astro/) · [Deployment status](https://github.com/LunaRainy/Astro/actions)
 

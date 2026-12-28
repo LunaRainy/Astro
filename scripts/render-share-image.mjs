@@ -20,8 +20,8 @@ async function stationery() {
     <rect x="76" y="498" width="470" height="2" fill="#a8c6c7"/>
   </svg>`);
   const leaf = await sharp('public/shore.svg').resize(64, 64).png().toBuffer();
-  return sharp('public/images/coastal-summer-1280.webp')
-    .resize(1200, 630)
+  return sharp('public/images/shore-day-1600.webp')
+    .resize(1200, 630, { position: 'right' })
     .composite([{ input: wash }, { input: leaf, left: 68, top: 48 }])
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -55,13 +55,17 @@ export async function renderShareImage({ title, category, author, site, date }) 
   const paper = await (background ??= stationery());
   const heading = await label(title.replace(/：(?=.{6})/u, '：\n'), 68, '#1a3544', 760, 264);
   const top = Math.round(335 - heading.raw.height / 2);
-  return sharp(paper.data, { raw: paper.info })
-    .composite([
-      { ...(await label(site, 40, '#23495a', 620, 52)), left: 144, top: 63 },
-      { ...(await label(category, 32, '#a24a3b', 710, 42)), left: 76, top: top - 63 },
-      { ...heading, left: 74, top },
-      { ...(await label(`${author}   ·   ${date}`, 30, '#385a65', 710, 45)), left: 76, top: 532 },
-    ])
-    .png({ palette: true, effort: 2, colours: 256 })
-    .toBuffer();
+  return (
+    sharp(paper.data, { raw: paper.info })
+      .composite([
+        { ...(await label(site, 40, '#23495a', 620, 52)), left: 144, top: 63 },
+        { ...(await label(category, 32, '#a24a3b', 710, 42)), left: 76, top: top - 63 },
+        { ...heading, left: 74, top },
+        { ...(await label(`${author}   ·   ${date}`, 30, '#385a65', 710, 45)), left: 76, top: 532 },
+      ])
+      // Keep the sky and paper gradients in truecolour. Palette dithering speckles both.
+      .removeAlpha()
+      .png({ compressionLevel: 9, adaptiveFiltering: true })
+      .toBuffer()
+  );
 }

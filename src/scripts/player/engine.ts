@@ -21,7 +21,6 @@ export interface PlaybackSnapshot extends Clock {
   mode: PlayMode;
   phase: PlaybackPhase;
   playing: boolean;
-  loaded: boolean;
   feedback: string;
   volume: number;
   muted: boolean;
@@ -84,7 +83,6 @@ export function createPlayback(
       mode,
       phase,
       playing,
-      loaded: Boolean(loadedId),
       feedback,
       volume: audio.volume,
       muted: audio.muted,
@@ -249,7 +247,7 @@ export function createPlayback(
     pause: () => audio.pause(),
     select(id: string) {
       const chosen = playlist.findIndex((track) => track.id === id);
-      if (chosen === index && !audio.paused) toggle();
+      if (chosen === index && (phase === 'loading' || !audio.paused)) toggle();
       else void play(chosen);
     },
     toggleMute() {

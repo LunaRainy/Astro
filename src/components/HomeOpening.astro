@@ -1,32 +1,37 @@
 ---
 import { site } from '../config/site';
-import { presentation } from '../config/presentation';
 import { withBase } from '../lib/paths';
 ---
 
-<header class="home-opening library-heading" data-home-opening="shore">
-  <div class="opening-title">
-    <p class="opening-author">
-      <span class="opening-avatar avatar avatar-portrait" style="--avatar-size:24px">
-        <img src={withBase(site.avatar)} alt="" width="384" height="614" decoding="async" />
-      </span>
-      <span>夏日海岸手记</span>
-    </p>
-    <h1>{site.title}</h1>
+<header class="home-opening" data-home-opening="shore">
+  <div class="opening-scene">
+    <div
+      class="opening-art"
+      role="img"
+      aria-label="红叶风铃悬在海湾上方，远处的云朵和灯塔倒映在海面上"
+    ></div>
+    <div class="opening-title">
+      <p class="opening-author">
+        <svg
+          aria-hidden="true"
+          width="58"
+          height="16"
+          viewBox="0 0 58 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.6"
+        >
+          <path d="M1 11Q6 7 11 11T21 11T31 11T41 11 M45 6Q49 6 50 1Q51 6 55 6Q51 7 50 12Q49 7 45 6Z" />
+        </svg>
+        夏日海岸手记
+      </p>
+      <h1>{site.title}</h1>
+      <p class="library-intro">
+        <a href={withBase('about/')}>个人博客</a>
+      </p>
+    </div>
   </div>
-  <p class="library-intro">
-    {site.author}的 STM32、ESP32 与 Linux 开发笔记，日常随记与半音阶口琴谱。
-  </p>
-  <figure class="opening-art">
-    <img
-      src={withBase(presentation.wallpaper.responsive.small)}
-      srcset={`${withBase(presentation.wallpaper.responsive.small)} 800w, ${withBase(presentation.wallpaper.responsive.large)} 1280w`}
-      sizes="(max-width: 640px) 88px, 340px"
-      alt="树荫、绣球与夏日水岸"
-      width="800"
-      height="450"
-      decoding="async"
-    />
-  </figure>
   <slot />
 </header>

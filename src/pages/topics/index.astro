@@ -7,9 +7,9 @@ import { topicPath } from '../../lib/paths';
 const topics = await publishedTopics();
 ---
 
-<Base title="技术专题" description="按主题串起固件升级、设备通信与博客开发中的技术文章和项目。">
+<Base title="专题" description="从劳动与生活到个人项目，按主题整理文章和延伸阅读。">
   <div class="shell topics">
-    <PageHeading title="技术专题" />
+    <PageHeading title="专题" />
     {topics.map((topic, i) => (
       <a class="topic" href={topicPath(topic.id)}>
         <span class="index" aria-hidden="true">

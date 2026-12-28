@@ -191,8 +191,32 @@
 .player-root[data-playback-state='error'] .capsule-alert {
   color: var(--danger);
 }
+/* Distinguish a cancellable request from a paused or playing track. */
 .player-play[aria-busy='true'] {
-  animation: player-pulse 1s ease-in-out infinite alternate;
+  position: relative;
+}
+.player-play[aria-busy='true'] > span {
+  display: none;
+}
+.player-play[aria-busy='true']::before {
+  content: '';
+  width: 0.65rem;
+  height: 0.65rem;
+  background: currentColor;
+  border-radius: 2px;
+}
+.player-play[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-inline-start-color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .player-play[aria-busy='true']::after {
+    animation: record-turn 900ms linear infinite;
+  }
 }
 .queue-dialog {
   interpolate-size: allow-keywords;
@@ -333,6 +357,31 @@ dialog.queue-dialog[open] {
   border-radius: var(--radius-lg);
   background: var(--music-tint);
   text-align: center;
+}
+/* Keep space for the transport during module load; the native playlist stays usable. */
+.full-player[inert] {
+  position: relative;
+}
+.full-player[inert] > * {
+  visibility: hidden;
+}
+.full-player[inert]::after {
+  content: '音乐台加载中…';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+@media (scripting: none) {
+  .full-player[inert] {
+    display: none;
+  }
+}
+.full-player .player-feedback {
+  display: block;
+  min-height: 1.6em;
+  margin: var(--space-2) 0 0;
 }
 .record-art {
   position: relative;
@@ -709,11 +758,6 @@ dialog.queue-dialog[open] {
   margin-top: var(--space-6);
 }
 
-@keyframes player-pulse {
-  to {
-    opacity: 0.45;
-  }
-}
 @media (max-width: 800px) {
   .mini-volume {
     display: none;

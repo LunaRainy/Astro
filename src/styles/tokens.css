@@ -1,16 +1,17 @@
 /* Color, type and motion have one owner. Layout files consume these values. */
 :root {
-  --bg: #f4f6f6;
+  --bg: #f1f7f9;
   --paper: #ffffff;
   --floating: var(--paper);
-  --text: #28343f;
-  --body: #46535f;
-  --muted: #5d696f;
-  --line: #dfe5eb;
-  --accent: hsl(var(--theme-hue, 205) 28% 34%);
+  --text: #16354b;
+  --body: #38536a;
+  --muted: #516979;
+  --line: #d6e5eb;
+  --accent: hsl(var(--theme-hue, 205) 52% 27%);
   --accent-contrast: #fff;
-  --soft: hsl(var(--theme-hue, 205) 16% 94%);
-  --ribbon: #b65c66;
+  --soft: hsl(var(--theme-hue, 205) 37% 94%);
+  --ribbon: #b54b37;
+  --display: 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Liberation Serif', serif;
   --sand: #f3e8e3;
   --focus: var(--accent);
   --hover: var(--soft);
@@ -87,23 +88,23 @@
   --z-menu: 25;
   --z-header: 40;
   --z-dock: 50;
-  --z-companion: 55;
   --z-player: 60;
   --z-progress: 100;
   --z-skip: 200;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --bg: #181e25;
-  --paper: #242d37;
-  --text: #d4d8e0;
+  --bg: #0b192b;
+  --ribbon: #ffab8f;
+  --paper: #12273e;
+  --text: #e2eeff;
   --body: #c9cfd8;
   --muted: #9da8b6;
-  --line: #3b464b;
-  --accent: hsl(var(--theme-hue, 205) 33% 74%);
+  --line: #2b455c;
+  --accent: hsl(var(--theme-hue, 205) 64% 76%);
   --accent-contrast: #142832;
   --danger: #eba2ae;
-  --soft: hsl(var(--theme-hue, 205) 18% 23%);
+  --soft: hsl(var(--theme-hue, 205) 38% 22%);
   --sand: #403838;
   --selection: hsl(var(--theme-hue, 205) 24% 35%);
   --selection-text: #eff7fb;
