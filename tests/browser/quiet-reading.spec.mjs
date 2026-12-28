@@ -84,7 +84,7 @@ for (const width of [360, 390, 768, 1024, 1440, 1920])
       if (await page.locator('[data-home-selected]').count()) {
         await expect(page.locator('[data-home-selected] ~ #latest')).toBeVisible();
       }
-      await expect(page.locator('.library-intro')).toContainText('红叶清雨');
+      await expect(page.locator('.library-intro')).toHaveText('个人博客');
       for (const [kind, variant] of [
         ['log', 'journal'],
         ['reading', 'reading'],

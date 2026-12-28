@@ -52,7 +52,7 @@
 
 全站使用同一套现代黑体。英文为站内 Inter 可变字体，中文依次使用设备上的 MiSans、鸿蒙黑体、思源黑体、Noto Sans SC、苹方和微软雅黑。具体中文字体由设备可用字库决定。正文为 400 字重，标题与强调文字为 500–550。字体面板已移除，旧宋体、圆体等偏好会回到统一字体。
 
-字体栈在 `src/config/presentation.ts`，Inter 的 WOFF2 与 `@font-face` 分别位于 `src/assets/fonts/` 和 `src/styles/global.css`。字体许可证位于 `public/fonts/Inter-OFL.txt`。代码和数字谱继续使用等宽字体。
+字体栈在 `src/config/presentation.ts`，Inter 的 WOFF2 与 `@font-face` 分别位于 `src/assets/fonts/` 和 `src/styles/global.css`。导航栏站名在 `src/styles/shell.css` 单独使用 Nunito 800（来自 `@fontsource/nunito` 6.0.1 的 Latin WOFF2），不改变横幅大标题或正文。两款字体的许可证位于 `public/fonts/`。代码和数字谱继续使用等宽字体。
 
 深色模式标题、正文、辅助文字分别采用 `#d4d8e0`、`#c9cfd8`、`#8e98a6`。正文行高 1.85，段落间距 2.5em，二级标题上方留白 3.5rem。
 

@@ -73,6 +73,10 @@ try {
               await page.setViewportSize({ width: 320, height });
               await cover.screenshot({ path: path.join(output, `cover-320-${theme}.png`) });
               await page.setViewportSize({ width, height });
+            } else {
+              await page.setViewportSize({ width: 879, height: 782 });
+              await page.screenshot({ path: path.join(output, `home-879-${theme}.png`) });
+              await page.setViewportSize({ width, height });
             }
           }
         }

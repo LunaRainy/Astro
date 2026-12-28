@@ -51,7 +51,9 @@ test('the homepage and profile introduce the same interests and link to publishe
   catalog,
 }) => {
   await page.goto('/');
-  await expect(page.locator('.library-intro')).toContainText(site.homeTopic);
+  await expect(page.locator('.brand-mark img')).toHaveAttribute('src', '/favicon.png');
+  await expect(page.locator('.brand-name')).toHaveCSS('font-family', /Nunito/);
+  await expect(page.locator('.library-intro a')).toHaveText('个人博客');
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
     'content',
     site.homeDescription,
@@ -59,6 +61,7 @@ test('the homepage and profile introduce the same interests and link to publishe
   const labels = [...site.focus, ...site.interests];
   await expect(page.locator('.profile-topics span')).toHaveText(labels);
   await page.locator('.library-intro a').click();
+  await expect(page.locator('article.prose')).toContainText(site.homeTopic);
   await expect(page.locator('.about-interests span')).toHaveText(labels);
   const plan = topics.find((topic) => topic.id === laborTopicId);
   const entries = published(plan.posts, catalog.posts);

@@ -22,7 +22,7 @@ export const presentation = {
     },
   ],
   navbar: {
-    logo: 'shore.svg',
+    logo: 'favicon.png',
     title: site.title,
   },
 };
