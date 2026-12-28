@@ -215,6 +215,8 @@ for (const file of pages) {
       const png = await readFile(join(root, decodeURIComponent(image.pathname.slice(base.length))));
       assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a');
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+      // IHDR colour type: RGB or RGBA. Indexed palettes introduce dithering in the sky.
+      assert([2, 6].includes(png[25]), 'Expected a truecolour share image: ' + file);
       assert.equal(structured.mainEntityOfPage, url.href, `Incorrect article URL: ${file}`);
       assert(
         Number.isFinite(Date.parse(structured.datePublished)),

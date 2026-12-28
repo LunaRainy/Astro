@@ -172,7 +172,7 @@
 .wallpaper-banner.is-home {
   height: 0;
   background-size: cover;
-  background-position: center 56%;
+  background-position: center 18%;
 }
 :root[data-wallpaper='banner'][data-scene='coast'] .wallpaper-banner.is-home {
   background-image: var(--coast-image);

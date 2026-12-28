@@ -23,7 +23,7 @@ async function openSettings(page) {
 }
 const done = (page) => page.locator('.appearance-actions [data-appearance-close]').click();
 
-for (const width of [360, 390, 768, 1024, 1440, 1920]) {
+for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
   test(`shore opening and real content paths ${width}`, async ({ page, catalog }) => {
     await page.setViewportSize({ width, height: 900 });
     const expected = new Set(['/topics/', '/music/']);
@@ -64,6 +64,22 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     }
   });
 }
+
+test.describe('high-density phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
+  test('loads the large artwork for the active theme only', async ({ page }) => {
+    const images = new Set();
+    page.on('request', (request) => {
+      const file = new URL(request.url()).pathname.split('/').pop();
+      if (file.startsWith('shore-') && file.endsWith('.webp')) images.add(file);
+    });
+    await page.goto('/');
+    expect([...images]).toEqual(['shore-day-1600.webp']);
+    await page.locator('[data-theme-toggle]').click();
+    await expect.poll(() => [...images]).toEqual(['shore-day-1600.webp', 'shore-night-1600.webp']);
+    await noOverflow(page);
+  });
+});
 
 for (const width of [390, 1440])
   for (const theme of ['light', 'dark']) {

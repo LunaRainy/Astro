@@ -8,7 +8,8 @@ body {
   --wallpaper-image: var(--night-large);
   --coast-image: var(--night-large);
 }
-@media (max-width: 50rem) {
+/* Cover crops the panorama to about 490 CSS px even on a narrow phone. */
+@media (max-width: 50rem) and (max-resolution: 1.5dppx) {
   :root body {
     --coast-image: var(--day-small);
   }
@@ -34,7 +35,7 @@ body {
   inset: 0;
   opacity: 0;
   background-size: cover;
-  background-position: 78% 50%;
+  background-position: 70% 50%;
   transition: opacity var(--duration-normal) var(--ease-out);
 }
 .site-scene::after {

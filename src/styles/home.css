@@ -134,14 +134,14 @@
   .opening-art {
     background-position:
       center,
-      100% center;
+      74% center;
     background-image:
-      linear-gradient(98deg, #f2fcfff5 4%, #ebf9ffdb 32%, #eefaff73 51%, transparent 70%),
+      linear-gradient(55deg, #f2fcfff5 10%, #ebf9ffdf 39%, #eefaff85 49%, transparent 59%),
       var(--coast-image);
   }
   :root[data-theme='dark'] .opening-art {
     background-image:
-      linear-gradient(98deg, #05162df7 4%, #04182fcc 32%, #06193375 51%, transparent 70%),
+      linear-gradient(55deg, #05162df7 10%, #04182fd4 39%, #06193385 49%, transparent 59%),
       var(--coast-image);
   }
   .opening-author {
@@ -178,6 +178,17 @@
   .library-areas a {
     font-size: 0.8125rem;
     padding-inline: 0.125rem;
+  }
+}
+/* Keep the moon clear of the caption without cutting off the wind bell. */
+@container coast (max-width: 22.5rem) {
+  .opening-scene {
+    min-height: max(10rem, 51cqi);
+  }
+}
+@container coast (max-width: 20rem) {
+  .opening-author svg {
+    display: none;
   }
 }
 .home-journal :is(.section-heading, .feed-summary) h2 {

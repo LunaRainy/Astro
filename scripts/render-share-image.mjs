@@ -55,13 +55,17 @@ export async function renderShareImage({ title, category, author, site, date }) 
   const paper = await (background ??= stationery());
   const heading = await label(title.replace(/：(?=.{6})/u, '：\n'), 68, '#1a3544', 760, 264);
   const top = Math.round(335 - heading.raw.height / 2);
-  return sharp(paper.data, { raw: paper.info })
-    .composite([
-      { ...(await label(site, 40, '#23495a', 620, 52)), left: 144, top: 63 },
-      { ...(await label(category, 32, '#a24a3b', 710, 42)), left: 76, top: top - 63 },
-      { ...heading, left: 74, top },
-      { ...(await label(`${author}   ·   ${date}`, 30, '#385a65', 710, 45)), left: 76, top: 532 },
-    ])
-    .png({ palette: true, effort: 2, colours: 256 })
-    .toBuffer();
+  return (
+    sharp(paper.data, { raw: paper.info })
+      .composite([
+        { ...(await label(site, 40, '#23495a', 620, 52)), left: 144, top: 63 },
+        { ...(await label(category, 32, '#a24a3b', 710, 42)), left: 76, top: top - 63 },
+        { ...heading, left: 74, top },
+        { ...(await label(`${author}   ·   ${date}`, 30, '#385a65', 710, 45)), left: 76, top: 532 },
+      ])
+      // Keep the sky and paper gradients in truecolour. Palette dithering speckles both.
+      .removeAlpha()
+      .png({ compressionLevel: 9, adaptiveFiltering: true })
+      .toBuffer()
+  );
 }
