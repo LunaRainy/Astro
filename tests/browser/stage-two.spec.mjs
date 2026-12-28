@@ -75,7 +75,10 @@ test.describe('high-density phone', () => {
     });
     await page.goto('/');
     expect([...images]).toEqual(['shore-day-1600.webp']);
-    await page.locator('[data-theme-toggle]').click();
+    await openSettings(page);
+    await page.locator('[data-theme-choice="dark"]').click();
+    await done(page);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect.poll(() => [...images]).toEqual(['shore-day-1600.webp', 'shore-night-1600.webp']);
     await noOverflow(page);
   });
