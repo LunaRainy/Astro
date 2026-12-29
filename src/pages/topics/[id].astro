@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PageHeading from '../../components/PageHeading.astro';
 import ReadingLinks from '../../components/ReadingLinks.astro';
+import PostTitleText from '../../components/PostTitleText.astro';
 import { publishedTopics } from '../../lib/content';
 import { topicPostPath, withBase, readingMinutes, formatDate } from '../../lib/paths';
 export async function getStaticPaths() {
@@ -30,7 +31,9 @@ const lastUpdated = new Date(
       {topic.posts.map((p) => (
         <li>
           <a href={topicPostPath(p.id, topic.id)}>
-            <h2>{p.data.title}</h2>
+            <h2>
+              <PostTitleText title={p.data.title} />
+            </h2>
             <p>{p.data.description}</p>
             <small>
               {p.data.category} · {readingMinutes(p.body)} 分钟

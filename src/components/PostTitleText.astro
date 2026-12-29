@@ -1,0 +1,25 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const split = title.indexOf('：') + 1;
+---
+
+{split > 1 && split < title.length ? (
+  <span class="title-pair">
+    {title.slice(0, split)}
+    <wbr />
+    {title.slice(split)}
+  </span>
+) : (
+  title
+)}
+
+<style>
+  /* Prefer the subtitle boundary. A clause wider than the entire line can still wrap. */
+  .title-pair {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+</style>

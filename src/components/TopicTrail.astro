@@ -2,6 +2,7 @@
 import type { Topic } from '../lib/topics';
 import { readingMinutes, topicPath, topicPostPath, withBase } from '../lib/paths';
 import Icon from './Icon.astro';
+import PostTitleText from './PostTitleText.astro';
 
 interface Props {
   postId: string;
@@ -38,7 +39,9 @@ const { postId, series } = Astro.props;
           <a class="next-entry" href={topicPostPath(next.id, topic.id)} rel="next">
             <small>接着读 · 约 {readingMinutes(next.body)} 分钟</small>
             <strong>
-              <span>{next.data.title}</span>
+              <span>
+                <PostTitleText title={next.data.title} />
+              </span>
               <Icon name="arrow" size={18} />
             </strong>
           </a>

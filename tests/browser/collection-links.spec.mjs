@@ -224,6 +224,50 @@ test('each topic preserves the chosen path even through shared articles and ends
   }
 });
 
+test('Chinese titles keep their text and prefer the subtitle boundary on narrow screens', async ({
+  page,
+  catalog,
+}) => {
+  const topic = catalog.topics.find((row) => row.id === laborTopicId);
+  if (!topic) return;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(topic.url);
+  await page.evaluate(() => document.fonts.ready);
+  for (const link of await page.locator('main ol a').all()) {
+    const [url] = await paths(link);
+    const title = catalog.posts.find((post) => post.url === url).title;
+    const heading = link.locator('h2');
+    expect((await heading.textContent()).trim()).toBe(title);
+    if (!title.includes('：') || title.startsWith('：') || title.endsWith('：')) continue;
+    const metrics = await heading.evaluate((el) => {
+      const split = el.querySelector('wbr');
+      const before = document.createRange();
+      before.selectNodeContents(el);
+      before.setEndBefore(split);
+      const after = document.createRange();
+      after.selectNodeContents(el);
+      after.setStartAfter(split);
+      const ranges = [before, after];
+      const heights = ranges.map((range) => range.getBoundingClientRect().height);
+      const width = el.getBoundingClientRect().width;
+      // Measure against the actual font, not the number of Chinese characters.
+      el.style.whiteSpace = 'nowrap';
+      const natural = ranges.map((range) => range.getBoundingClientRect());
+      el.style.removeProperty('white-space');
+      return {
+        fits: natural.every((box) => box.width <= width),
+        heights,
+        single: natural.map((box) => box.height),
+      };
+    });
+    if (metrics.fits) expect(metrics.heights).toEqual(metrics.single);
+  }
+  await page.setViewportSize({ width: 320, height: 740 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(1);
+});
+
 test('research sources have accessible two-way footnotes and optional context', async ({
   page,
 }) => {

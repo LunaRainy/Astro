@@ -8,6 +8,7 @@ import ReadingControls from '../components/ReadingControls.astro';
 import ImageViewer from '../components/ImageViewer.astro';
 import ReadingLinks from '../components/ReadingLinks.astro';
 import ResearchNote from '../components/ResearchNote.astro';
+import PostTitleText from '../components/PostTitleText.astro';
 import TopicTrail from '../components/TopicTrail.astro';
 import type { relatedReading } from '../lib/topics';
 import { postSections, scoreSection } from '../config/sections';
@@ -76,7 +77,9 @@ const jsonLd = {
           <span class="meta-dot"></span>
           <a href={taxonomyPath('categories', data.category)}>{data.category}</a>
         </div>
-        <h1 id="article-title">{data.title}</h1>
+        <h1 id="article-title">
+          <PostTitleText title={data.title} />
+        </h1>
         <div class="article-info">
           <time
             datetime={data.publishedAt.toISOString()}
