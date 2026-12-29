@@ -26,6 +26,12 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath, searchText],
+      remarkRehype: {
+        footnoteLabel: '参考资料',
+        footnoteLabelTagName: 'span',
+        footnoteBackLabel: (index, repetition) =>
+          `返回正文注释 ${index + 1}${repetition > 1 ? `，第 ${repetition} 处引用` : ''}`,
+      },
       rehypePlugins: [rehypeKatex, contentAssets],
     }),
     shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, wrap: false },

@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 import { deployment } from './deployment.mjs';
 import { isIndexablePath } from '../src/lib/indexing.mjs';
+import { parseSearchIndex, searchEntries } from '../src/lib/search.ts';
 import { compiledElements, verifyPresentation } from './verify-presentation.mjs';
 import { pageScripts, verifyJavaScriptBudgets } from './javascript-budget.mjs';
 
@@ -41,6 +42,9 @@ assert(
   'Retired demo audio must not be republished in the main music directory',
 );
 const articleImages = new Set();
+const articleUrls = new Set();
+const topicUrls = new Set();
+const projectUrls = new Set();
 const indexablePages = new Set();
 const sitemapPages = new Set();
 const scriptPages = new Map();
@@ -72,7 +76,9 @@ for (const file of pages) {
     .replace(/\\/g, '/')
     .replace(/index\.html$/, '');
   const url = new URL(base + path, site);
+  if (/^topics\/.+\/$/.test(path)) topicUrls.add(url.href);
   const noindex = /<meta\b[^>]*name="robots"[^>]*content="[^"]*\bnoindex\b/.test(html);
+  if (!noindex && /^projects\/.+\/$/.test(path)) projectUrls.add(url.href);
   if (!isIndexablePath(url.pathname, base))
     assert(noindex, `Utility page must declare noindex: ${file}`);
   if (!noindex) indexablePages.add(url.href);
@@ -196,6 +202,7 @@ for (const file of pages) {
     if (structured['@type'] === 'BlogPosting') {
       articlePage = true;
       articles++;
+      articleUrls.add(url.href);
       const image = new URL(structured.image);
       assert(
         image.pathname.startsWith(base + 'og/') && image.pathname.endsWith('.png'),
@@ -303,14 +310,41 @@ for (const name of [
   'search.json',
 ])
   await access(join(root, name));
-const search = JSON.parse(await readFile(join(root, 'search.json'), 'utf8'));
+const search = parseSearchIndex(JSON.parse(await readFile(join(root, 'search.json'), 'utf8')));
 assert(search.every((row) => !row.id.includes('draft-template')));
-for (const row of search) await exists(new URL(row.url, site));
-assert.equal(
-  articles,
-  search.filter((row) => row.kind !== 'project').length,
-  'Article/search mismatch',
+assert(
+  search.every((row) => !row.demo),
+  'Samples must not enter the public search index',
 );
+for (const row of search) await exists(new URL(row.url, site));
+const indexedUrls = (rows) => new Set(rows.map((row) => new URL(row.url, site).href));
+assert.equal(indexedUrls(search).size, search.length, 'Duplicate search destination');
+const postRows = search.filter((row) => ['tech', 'life', 'log', 'reading'].includes(row.kind));
+const topicRows = search.filter((row) => row.kind === 'topic');
+assert.deepEqual(indexedUrls(postRows), articleUrls, 'Article/search mismatch');
+assert.deepEqual(indexedUrls(topicRows), topicUrls, 'Topic/search mismatch');
+assert.deepEqual(
+  indexedUrls(search.filter((row) => row.kind === 'project')),
+  projectUrls,
+  'Project/search mismatch',
+);
+assert.deepEqual(
+  indexedUrls(search.filter((row) => row.kind === 'page')),
+  new Set([new URL(base + 'about/', site).href]),
+  'About/search mismatch',
+);
+for (const topic of topicRows) {
+  assert.equal(
+    searchEntries(search, topic.title)[0]?.url,
+    topic.url,
+    'Missing exact topic match: ' + topic.title,
+  );
+  for (const id of topic.picks ?? [])
+    assert(
+      postRows.some((post) => post.id === id),
+      'Unavailable topic pick: ' + id,
+    );
+}
 // Validate the content that is actually published; examples may be removed.
 for (const name of ['sitemap-index.xml', 'sitemap-0.xml']) {
   const xml = await readFile(join(root, name), 'utf8');
@@ -334,6 +368,11 @@ assert.equal(feedLinks[0], new URL(base, site).href, 'RSS channel must point to 
 for (const href of feedLinks) await exists(new URL(href));
 rssItems = (rss.match(/<item>/g) || []).length;
 assert.equal(rssItems, articles, 'Article/RSS mismatch');
+assert.deepEqual(
+  new Set(feedLinks.slice(1)),
+  articleUrls,
+  'RSS must link only to published articles',
+);
 const robots = await readFile(join(root, 'robots.txt'), 'utf8');
 assert(robots.includes(`Sitemap: ${new URL(base + 'sitemap-index.xml', site).href}`));
 const notFound = await readFile(join(root, '404.html'), 'utf8');
@@ -352,6 +391,8 @@ const report = {
   pages: pages.length,
   localLinksChecked: links,
   searchEntries: search.length,
+  searchableTopics: topicRows.length,
+  searchableProjects: projectUrls.size,
   articles,
   articleShareImages: articleImages.size,
   sitemapUrlsChecked: sitemapUrls,

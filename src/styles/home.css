@@ -209,6 +209,25 @@
 .home-journal .section-heading {
   margin-bottom: var(--space-3);
 }
+.home-links h2 {
+  font-size: var(--text-sm);
+  margin: var(--space-2) var(--space-3);
+  color: var(--muted);
+}
+.home-links h2:not(:first-child) {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.home-links small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+#selected-heading a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .home-journal .text-link {
   display: inline-flex;
   align-items: center;
@@ -216,85 +235,61 @@
   font-size: var(--text-sm);
   color: var(--accent);
 }
-.home-projects {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-6);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.home-projects a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  gap: var(--space-2);
-  color: var(--accent);
-  overflow-wrap: anywhere;
-}
-.home-projects a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-}
 .editor-picks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-  gap: var(--space-4);
-}
-.editor-picks .pick {
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line);
   background: var(--paper);
-  position: relative;
-  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0 var(--entry-inset);
 }
-.editor-picks .pick::before {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  inset: 0 auto auto var(--entry-inset);
-  width: 2rem;
-  height: 3px;
-  background: var(--accent);
-}
-.editor-picks .pick:nth-child(2)::before {
-  background: var(--ribbon);
-}
-.pick .post-card-link {
-  gap: var(--space-2);
-  border-radius: inherit;
-  padding: var(--space-4) var(--entry-inset);
-}
-.pick .post-card-title {
-  font-size: clamp(1.0625rem, 2.2cqi, 1.25rem);
+.pick-question {
+  padding-block: var(--space-4);
   margin: 0;
+  font:
+    600 clamp(1.125rem, 2.4cqi, 1.5rem)/1.5 'Songti SC',
+    SimSun,
+    serif;
+  letter-spacing: 0.015em;
   text-wrap: pretty;
 }
-.pick-label {
-  display: flex;
+.editor-picks .pick {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.editor-picks .pick:not(:first-child) {
+  border-top: 1px solid var(--line);
+}
+.pick .post-card-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-2);
+  gap: clamp(0.5rem, 2cqi, 1.125rem);
+  min-height: var(--control-size);
+  padding: var(--space-3) 0;
+}
+.pick-number {
   color: var(--accent);
-  font-size: var(--text-xs);
+  font: italic 1.35rem/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.pick .post-card-title {
+  font-size: clamp(1rem, 1.85cqi, 1.1875rem);
+  line-height: 1.55;
   font-weight: 500;
+  margin: 0;
+  text-wrap: pretty;
   overflow-wrap: anywhere;
 }
-.pick-label span {
-  font: italic 1.25rem/1.2 var(--display);
-  padding-inline-end: var(--space-2);
-  border-inline-end: 1px solid var(--line);
-}
-.pick-label small {
-  margin-inline-start: auto;
-  white-space: nowrap;
+.pick small {
   color: var(--muted);
-  font-size: inherit;
+  font-size: var(--text-xs);
+  white-space: nowrap;
 }
-.pick p {
-  color: var(--body);
+#selected-heading .count {
+  color: var(--muted);
   font-size: var(--text-sm);
-  margin: 0;
-  line-height: 1.7;
+  letter-spacing: normal;
+  font-weight: 400;
 }
 #latest .feed-toolbar {
   margin-bottom: var(--space-3);
@@ -327,18 +322,10 @@
 }
 @container (max-width: 40rem) {
   .editor-picks {
-    gap: var(--space-2);
+    padding-inline: var(--space-3);
   }
-  .pick p {
-    display: none;
-  }
-  .pick .post-card-link {
+  .pick-question {
     padding-block: var(--space-3);
-    gap: var(--space-1);
-  }
-  .pick .post-card-title {
-    font-size: 1rem;
-    line-height: 1.5;
   }
   #latest .feed-actions {
     width: 100%;

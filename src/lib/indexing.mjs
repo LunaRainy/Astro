@@ -1,3 +1,6 @@
+// Preserve old links only for samples that were previously published.
+export const legacySampleIds = ['日志1'];
+
 /** Utility and recovery pages stay reachable, but are excluded from search engines. */
 export function isIndexablePath(pathname, base = '/') {
   const prefix = '/' + base.split('/').filter(Boolean).join('/');
@@ -13,6 +16,7 @@ export function isIndexablePath(pathname, base = '/') {
       'writing',
       'legacy',
       'projects/embedded-console',
+      ...legacySampleIds.map((id) => 'posts/' + encodeURIComponent(id)),
     ].includes(path) && !path.startsWith('legacy/')
   );
 }

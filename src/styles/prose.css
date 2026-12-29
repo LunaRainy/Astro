@@ -325,6 +325,27 @@
 .prose li > p {
   margin: 0.4em 0;
 }
+.prose [data-footnotes] {
+  font-size: 0.9em;
+  line-height: 1.8;
+}
+.prose :is([data-footnote-ref], [data-footnote-backref]) {
+  padding: 0.2em 0.25em;
+  text-decoration: none;
+}
+.prose [data-footnote-ref]::before {
+  content: '[';
+}
+.prose [data-footnote-ref]::after {
+  content: ']';
+}
+.prose :is([data-footnote-ref], [data-footnotes] li):target {
+  scroll-margin-block: 1.5em;
+  background: var(--soft);
+  outline: 2px solid var(--accent);
+  outline-offset: 0.2em;
+  border-radius: var(--space-1);
+}
 .prose blockquote {
   margin: var(--space-6) 0;
   border-left: 3px solid var(--accent);

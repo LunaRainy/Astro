@@ -4,7 +4,8 @@ export interface SearchEntry {
   description: string;
   body: string;
   url: string;
-  kind: 'tech' | 'life' | 'log' | 'reading' | 'project';
+  kind: 'tech' | 'life' | 'log' | 'reading' | 'project' | 'topic' | 'page';
+  picks?: string[];
   category: string;
   tags: string[];
   date: string;
@@ -20,7 +21,11 @@ export function parseSearchIndex(value: unknown): SearchEntry[] {
       if (!row || typeof row !== 'object' || Array.isArray(row)) return false;
       return (
         strings.every((field) => typeof row[field] === 'string') &&
-        ['tech', 'life', 'log', 'reading', 'project'].includes(row.kind) &&
+        ['tech', 'life', 'log', 'reading', 'project', 'topic', 'page'].includes(row.kind) &&
+        (row.picks === undefined ||
+          (row.kind === 'topic' &&
+            Array.isArray(row.picks) &&
+            row.picks.every((id: unknown) => typeof id === 'string'))) &&
         Array.isArray(row.tags) &&
         row.tags.every((tag: unknown) => typeof tag === 'string') &&
         typeof row.demo === 'boolean' &&
@@ -42,6 +47,7 @@ export function tokens(query: string): string[] {
 export function searchEntries(entries: SearchEntry[], query: string, kind = 'all'): SearchEntry[] {
   const words = tokens(query);
   if (words.length === 0) return [];
+  const phrase = words.join(' ');
   return entries
     .filter((entry) => kind === 'all' || entry.kind === kind)
     .map((entry) => {
@@ -64,7 +70,7 @@ export function searchEntries(entries: SearchEntry[], query: string, kind = 'all
                 : body.includes(word)
                   ? 1
                   : -1000),
-        0,
+        entry.kind === 'topic' && title === phrase ? 12 : 0,
       );
       return { entry, score };
     })

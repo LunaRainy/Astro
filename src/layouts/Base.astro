@@ -79,6 +79,27 @@ const pageMotion = {
       is:inline
       set:html={displayBootstrap(appearanceKey, appearanceDefaults, presentation.fonts)}
     />
+    {isHome && <script
+      is:inline
+      define:vars={{
+        artwork: {
+          light: [withBase(day.large), withBase(day.small)],
+          dark: [withBase(night.large), withBase(night.small)],
+        },
+      }}
+    >
+      // Use the resolved visitor preference, even when it differs from the OS theme.
+      const { theme, wallpaper } = document.documentElement.dataset;
+      if (wallpaper === 'solid' && artwork[theme]) {
+        const small = matchMedia('(max-width: 50rem) and (max-resolution: 1.5dppx)').matches;
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.fetchPriority = 'high';
+        link.href = artwork[theme][small ? 1 : 0];
+        document.head.append(link);
+      }
+    </script>}
     <script is:inline define:vars={{ readingKey }}>
       try {
         const reading = JSON.parse(localStorage.getItem(readingKey) || '{}');
@@ -120,7 +141,9 @@ const pageMotion = {
       <slot name="opening" />
       <aside class="layout-sidebar sidebar-left" aria-label="个人资料与小站导航">
         <div class="sidebar-stack">
-          <Sidebar {section} readingPaths={sidebar} />
+          <Sidebar {section} readingPaths={Astro.slots.has('home-links') ? [] : sidebar}>
+            <slot name="home-links" />
+          </Sidebar>
         </div>
       </aside>
       <Content

@@ -6,6 +6,8 @@ interface TopicPlan {
   id: string;
   title: string;
   summary: string;
+  question?: string;
+  aliases?: string[];
   posts: string[];
   projects: string[];
 }
@@ -24,7 +26,7 @@ export function buildTopics(
   posts: readonly Post[],
   projects: readonly Project[],
 ): Topic[] {
-  const published = posts.filter((post) => !post.data.draft);
+  const published = posts.filter((post) => !post.data.draft && !post.data.demo);
   return plans
     .map((plan) => ({
       ...plan,
@@ -34,22 +36,41 @@ export function buildTopics(
     .filter((topic) => topic.posts.length > 0);
 }
 
-// Topic membership wins, then shared tags and category. Keep publication order on ties.
-export function relatedReading(post: Post, posts: readonly Post[], topics: readonly Topic[]) {
+export function selectionTopic(selected: readonly Post[], topics: readonly Topic[]) {
+  if (!selected.length) return;
+  return topics.find((topic) =>
+    selected.every((post) => topic.posts.some((p) => p.id === post.id)),
+  );
+}
+
+// The topic trail or the chronological footer already covers these destinations.
+export function relatedReading(
+  post: Post,
+  posts: readonly Post[],
+  topics: readonly Topic[],
+  neighbors: readonly (Post | undefined)[] = [],
+) {
   const series = topics.filter((topic) => topic.posts.some((entry) => entry.id === post.id));
-  const peers = new Set(series.flatMap((topic) => topic.posts.map((item) => item.id)));
+  const covered = new Set(
+    series.length
+      ? series.flatMap((topic) => topic.posts.map((item) => item.id))
+      : neighbors.map((item) => item?.id),
+  );
   const projects = [
     ...new Map(series.flatMap((topic) => topic.projects).map((p) => [p.id, p])).values(),
   ];
   const related = posts
-    .filter((other) => other.id !== post.id && !other.data.draft)
+    .filter(
+      (other) =>
+        other.id !== post.id && !other.data.draft && !other.data.demo && !covered.has(other.id),
+    )
     .map((other) => {
       const tags = new Set(other.data.tags.filter((tag) => post.data.tags.includes(tag)));
       const sameCategory =
         other.data.category === post.data.category && other.data.kind === post.data.kind;
       return {
         other,
-        score: (peers.has(other.id) ? 10 : 0) + tags.size * 2 + Number(sameCategory),
+        score: tags.size * 2 + Number(sameCategory),
       };
     })
     .filter((row) => row.score > 0)

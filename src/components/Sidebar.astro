@@ -18,6 +18,7 @@ const { section, readingPaths } = Astro.props;
         alt={`${site.author}的头像`}
         width="384"
         height="614"
+        loading="lazy"
         decoding="async"
       />
     </span>
@@ -41,21 +42,25 @@ const { section, readingPaths } = Astro.props;
   </nav>
 </section>
 <section class="sidebar-card browse-widget">
-  <nav class="reading-paths" aria-label="阅读栏目">
-    {readingPaths.map((item) => (
-      <a
-        href={withBase(item.path)}
-        aria-current={
-          Astro.url.pathname === withBase(item.path)
-            ? 'page'
-            : section === item.path
-              ? 'location'
-              : undefined
-        }
-      >
-        <Icon name={item.sidebarIcon || 'book'} size={17} />
-        {item.label}
-      </a>
-    ))}
-  </nav>
+  {!readingPaths.length ? (
+    <slot />
+  ) : (
+    <nav class="reading-paths" aria-label="阅读栏目">
+      {readingPaths.map((item) => (
+        <a
+          href={withBase(item.path)}
+          aria-current={
+            Astro.url.pathname === withBase(item.path)
+              ? 'page'
+              : section === item.path
+                ? 'location'
+                : undefined
+          }
+        >
+          <Icon name={item.sidebarIcon || 'book'} size={17} />
+          {item.label}
+        </a>
+      ))}
+    </nav>
+  )}
 </section>

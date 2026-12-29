@@ -156,7 +156,10 @@ function initSearch() {
           link.href = row.url;
           const meta = document.createElement('p');
           meta.className = 'post-meta';
-          const section = searchScopes[row.kind] || row.category;
+          const section =
+            row.kind === 'topic' && row.tags.includes(query)
+              ? '相关专题'
+              : searchScopes[row.kind] || row.category;
           meta.textContent = `${section}${row.category === section ? '' : ' · ' + row.category}${row.demo ? ' · 示例' : ''}`;
           const heading = document.createElement('h2');
           highlight(heading, row.title, query);
@@ -172,6 +175,26 @@ function initSearch() {
             link.append(identifier);
           }
           article.append(link);
+          if (!compact && row.kind === 'topic' && row.title === query && kind.value === 'all') {
+            const picks = document.createElement('div');
+            picks.className = 'search-topic-picks';
+            for (const id of row.picks ?? []) {
+              const entry = entries.find(
+                (item) => item.id === id && !['project', 'topic', 'page'].includes(item.kind),
+              );
+              if (!entry || found.includes(entry)) continue;
+              const pick = document.createElement('a');
+              pick.textContent = entry.title;
+              pick.href = entry.url;
+              picks.append(pick);
+            }
+            if (picks.childElementCount) {
+              const label = document.createElement('p');
+              label.textContent = '专题选读';
+              picks.prepend(label);
+              article.append(picks);
+            }
+          }
           results.append(article);
         }
         status.textContent = found.length
@@ -287,7 +310,9 @@ function initSearch() {
       'click',
       () => {
         const next = page++ * 20;
-        void run().then(() => results.querySelectorAll<HTMLAnchorElement>('a')[next]?.focus());
+        void run().then(() =>
+          results.querySelectorAll<HTMLAnchorElement>('.search-result > a')[next]?.focus(),
+        );
       },
       options,
     );

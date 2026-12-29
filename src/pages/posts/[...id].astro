@@ -1,5 +1,8 @@
 ---
-import { render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { legacySampleIds } from '../../lib/indexing.mjs';
+import { withBase } from '../../lib/paths';
 import PostLayout from '../../layouts/PostLayout.astro';
 import { relatedReading } from '../../lib/topics';
 import { publishedPosts, publishedTopics } from '../../lib/content';
@@ -8,15 +11,37 @@ import { postsWithNeighbors } from '../../lib/post-query';
 export async function getStaticPaths() {
   const posts = await publishedPosts();
   const topics = await publishedTopics(posts);
-  return postsWithNeighbors(posts).map(({ post, previous, next }) => ({
+  const articles = postsWithNeighbors(posts).map(({ post, previous, next }) => ({
     params: { id: post.id },
-    props: { post, previous, next, links: relatedReading(post, posts, topics) },
+    props: { post, previous, next, links: relatedReading(post, posts, topics, [previous, next]) },
   }));
+  const samples = await getCollection(
+    'posts',
+    ({ id, data }) => !data.draft && data.demo && legacySampleIds.includes(id),
+  );
+  return [
+    ...articles,
+    ...samples.map((post) => ({
+      params: { id: post.id },
+      props: { post, previous: undefined, next: undefined, links: undefined },
+    })),
+  ];
 }
 const { post, previous, next, links } = Astro.props;
 const { Content, headings } = await render(post);
 ---
 
-<PostLayout {post} {previous} {next} {headings} {links}>
-  <Content />
-</PostLayout>
+{links ? (
+  <PostLayout {post} {previous} {next} {headings} {links}>
+    <Content />
+  </PostLayout>
+) : (
+  <Base title={post.data.title} description={post.data.description} noindex>
+    <article class="prose">
+      <p class="sample-badge">发布测试存档</p>
+      <h1>{post.data.title}</h1>
+      <Content />
+      <a href={withBase('archive/')}>浏览文章归档</a>
+    </article>
+  </Base>
+)}

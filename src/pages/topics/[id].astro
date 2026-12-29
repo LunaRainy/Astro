@@ -3,11 +3,15 @@ import Base from '../../layouts/Base.astro';
 import PageHeading from '../../components/PageHeading.astro';
 import ReadingLinks from '../../components/ReadingLinks.astro';
 import { publishedTopics } from '../../lib/content';
-import { postPath, withBase, readingMinutes } from '../../lib/paths';
+import { topicPostPath, withBase, readingMinutes, formatDate } from '../../lib/paths';
 export async function getStaticPaths() {
   return (await publishedTopics()).map((topic) => ({ params: { id: topic.id }, props: { topic } }));
 }
 const { topic } = Astro.props;
+const totalMinutes = topic.posts.reduce((sum, post) => sum + readingMinutes(post.body), 0);
+const lastUpdated = new Date(
+  Math.max(...topic.posts.map((p) => (p.data.updatedAt ?? p.data.publishedAt).getTime())),
+);
 ---
 
 <Base title={topic.title} description={topic.summary} section="topics/">
@@ -18,10 +22,14 @@ const { topic } = Astro.props;
     <PageHeading title={topic.title}>
       <p>{topic.summary}</p>
     </PageHeading>
+    <p class="topic-stats">
+      {topic.posts.length} 篇 · 约 {totalMinutes} 分钟
+      <time datetime={lastUpdated.toISOString()}>最近更新 {formatDate(lastUpdated)}</time>
+    </p>
     <ol aria-label="建议阅读顺序">
       {topic.posts.map((p) => (
         <li>
-          <a href={postPath(p.id)}>
+          <a href={topicPostPath(p.id, topic.id)}>
             <h2>{p.data.title}</h2>
             <p>{p.data.description}</p>
             <small>
@@ -37,6 +45,13 @@ const { topic } = Astro.props;
 <style>
   .topic {
     max-width: var(--layout-reading);
+  }
+  .topic-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    color: var(--muted);
+    font-size: var(--text-sm);
   }
   ol {
     list-style: decimal-leading-zero;

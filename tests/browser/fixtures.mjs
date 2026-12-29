@@ -8,9 +8,10 @@ export const test = base.extend({
     const response = await request.get('/search.json');
     expect(response.ok()).toBe(true);
     const entries = await response.json();
-    const posts = entries.filter((row) => row.kind !== 'project');
+    const posts = entries.filter((row) => row.url.startsWith('/posts/'));
     await use({
       posts,
+      topics: entries.filter((row) => row.kind === 'topic'),
       projects: entries.filter((row) => row.kind === 'project'),
       urls: (kind) => posts.filter((row) => row.kind === kind).map((row) => row.url),
     });

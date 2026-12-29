@@ -4,17 +4,23 @@ import PostFeed from '../components/PostFeed.astro';
 import HomeOpening from '../components/HomeOpening.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../config/site';
-import { homePicks } from '../config/topics';
-import { postSections } from '../config/sections';
-import { withBase, postPath, projectPath, readingMinutes } from '../lib/paths';
-import { publishedPosts, siteSections } from '../lib/content';
+import { homePicks, homeReadingTags } from '../config/topics';
+import { postSections, scoreSection } from '../config/sections';
+import { withBase, postPath, topicPath, taxonomyPath, readingMinutes } from '../lib/paths';
+import { publishedPosts, publishedTopics, siteSections } from '../lib/content';
 import { selectHomePosts } from '../lib/post-query';
-import { getCollection } from 'astro:content';
+import { selectionTopic } from '../lib/topics';
 import '../styles/home.css';
 const posts = await publishedPosts();
 const { selected, recent } = selectHomePosts(posts, 2, 6, homePicks);
-const projects = await getCollection('projects', ({ data }) => data.featured);
-const { home } = await siteSections(posts);
+const featured = selectionTopic(selected, await publishedTopics(posts));
+const selectionPath = featured ? topicPath(featured.id) : withBase('topics/');
+const { home, navigation } = await siteSections(posts);
+const tagLinks = homeReadingTags.flatMap((tag) => {
+  const count = posts.filter((p) => p.data.tags.includes(tag)).length;
+  return count ? [{ tag, count }] : [];
+});
+const hasScores = navigation.some((group) => group.items.some((item) => item.score));
 const filters = Object.values(postSections).filter(({ kind }) =>
   recent.some((p) => p.data.kind === kind),
 );
@@ -34,26 +40,48 @@ const filters = Object.values(postSections).filter(({ kind }) =>
       ))}
     </nav>
   </HomeOpening>
+  {(tagLinks.length > 0 || hasScores) && (
+    <nav slot="home-links" class="reading-paths home-links" aria-label="按兴趣阅读">
+      {tagLinks.length > 0 && <h2>我在关注</h2>}
+      {tagLinks.map(({ tag, count }) => (
+        <a href={taxonomyPath('tags', tag)}>
+          {tag}
+          <small>{count} 篇</small>
+        </a>
+      ))}
+      {hasScores && (
+        <>
+          <h2>写作之外</h2>
+          <a href={withBase(scoreSection.path)}>
+            <Icon name="music" size={17} />
+            {scoreSection.label}
+          </a>
+        </>
+      )}
+    </nav>
+  )}
   <div class="home-journal" data-home-dashboard data-library-home>
     {selected.length > 0 && (
       <section class="home-selected" aria-labelledby="selected-heading" data-home-selected>
         <div class="section-heading">
-          <h2 id="selected-heading">文章选读</h2>
-          <a class="text-link" href={withBase('topics/')}>
-            全部专题 <Icon name="arrow" size={15} />
+          <h2 id="selected-heading">
+            {featured ? <a href={selectionPath}>{featured.title}</a> : '文章选读'}
+            {featured && <span class="count">{featured.posts.length} 篇</span>}
+          </h2>
+          <a class="text-link" href={selectionPath}>
+            {featured ? '读完整专题' : '全部专题'} <Icon name="arrow" size={15} />
           </a>
         </div>
         <div class="editor-picks">
+          {featured?.question && <p class="pick-question">{featured.question}</p>}
           {selected.map((post, i) => (
             <article class="post-card pick">
               <a href={postPath(post.id)} class="post-card-link">
-                <span class="pick-label">
-                  <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                  {post.data.tags.slice(0, 2).join(' · ') || post.data.category}
-                  <small>{readingMinutes(post.body)} 分钟</small>
+                <span class="pick-number" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
                 </span>
                 <h3 class="post-card-title">{post.data.title}</h3>
-                <p>{post.data.description}</p>
+                <small>{readingMinutes(post.body)} 分钟</small>
               </a>
             </article>
           ))}
@@ -84,26 +112,6 @@ const filters = Object.values(postSections).filter(({ kind }) =>
         </Fragment>
       </PostFeed>
     </section>
-    {projects.length > 0 && (
-      <section class="journal-projects" aria-labelledby="projects-heading">
-        <div class="section-heading">
-          <h2 id="projects-heading">个人项目</h2>
-          <a class="text-link" href={withBase('projects/')}>
-            所有项目 <Icon name="arrow" size={15} />
-          </a>
-        </div>
-        <ul class="home-projects">
-          {projects.map((project) => (
-            <li>
-              <a href={projectPath(project.id)}>
-                {project.data.name}
-                <Icon name="arrow" size={16} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
   </div>
 </Base>
 <script>

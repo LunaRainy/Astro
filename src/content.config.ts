@@ -2,6 +2,15 @@ import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob, file } from 'astro/loaders';
 
+const noteText = z.string().trim().min(1);
+const research = z.object({
+  type: z.enum(['个人观察', '资料整理', '调查记录', '读书笔记']),
+  materials: noteText,
+  scope: noteText.optional(),
+  limitations: noteText.optional(),
+  revisions: z.array(z.object({ date: z.coerce.date(), note: noteText })).default([]),
+});
+
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
   schema: ({ image }) =>
@@ -18,6 +27,7 @@ const posts = defineCollection({
         draft: z.boolean().default(true),
         featured: z.boolean().default(false),
         demo: z.boolean().default(false),
+        research: research.optional(),
         tone: z.enum(['sage', 'sand', 'night', 'lavender']).default('sage'),
         cover: z.union([z.string().regex(/^(?:https?:\/\/|images\/|media\/)/), image()]).optional(),
         coverAlt: z.string().default('文章封面插画'),

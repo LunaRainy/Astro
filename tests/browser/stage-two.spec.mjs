@@ -26,7 +26,8 @@ const done = (page) => page.locator('.appearance-actions [data-appearance-close]
 for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
   test(`shore opening and real content paths ${width}`, async ({ page, catalog }) => {
     await page.setViewportSize({ width, height: 900 });
-    const expected = new Set(['/topics/', '/music/']);
+    const expected = new Set(['/music/']);
+    if (catalog.topics.length) expected.add('/topics/');
     for (const post of catalog.posts) expected.add(`/${post.kind}/`);
     if (catalog.projects.length) expected.add('/projects/');
     for (const theme of ['light', 'dark']) {
@@ -68,18 +69,24 @@ for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
 test.describe('high-density phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
   test('loads the large artwork for the active theme only', async ({ page }) => {
-    const images = new Set();
+    const images = [];
     page.on('request', (request) => {
       const file = new URL(request.url()).pathname.split('/').pop();
-      if (file.startsWith('shore-') && file.endsWith('.webp')) images.add(file);
+      if (/^(shore-.*|avatar-user)\.webp$/.test(file)) images.push(file);
     });
     await page.goto('/');
-    expect([...images]).toEqual(['shore-day-1600.webp']);
+    expect(images).toEqual(['shore-day-1600.webp']);
+    const preload = page.locator('head link[rel="preload"][as="image"]');
+    await expect(preload).toHaveAttribute('href', /shore-day-1600\.webp$/);
     await openSettings(page);
     await page.locator('[data-theme-choice="dark"]').click();
     await done(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect.poll(() => [...images]).toEqual(['shore-day-1600.webp', 'shore-night-1600.webp']);
+    images.length = 0;
+    await page.reload();
+    await expect(preload).toHaveAttribute('href', /shore-night-1600\.webp$/);
+    expect(images).toEqual(['shore-night-1600.webp']);
     await noOverflow(page);
   });
 });

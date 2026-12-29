@@ -6,7 +6,7 @@ interface Section {
   path: string;
   sidebarIcon?: string;
   home?: boolean;
-  kind?: SearchEntry['kind'];
+  kind?: Exclude<SearchEntry['kind'], 'page'>;
   scope?: string;
   score?: boolean;
 }
@@ -45,7 +45,7 @@ const groups: Navigation = [
   {
     label: '阅读',
     items: [
-      { label: '专题', path: 'topics/', sidebarIcon: 'book', home: true },
+      { label: '专题', path: 'topics/', sidebarIcon: 'book', home: true, kind: 'topic' },
       postSections.life,
       postSections.log,
       postSections.tech,
@@ -72,6 +72,7 @@ const groups: Navigation = [
 export function sectionsFor(
   posts: readonly { data: { kind: PostKind; format: string } }[],
   projectCount: number,
+  available = { notes: false, topics: false },
 ) {
   const kinds = new Set(posts.map((post) => post.data.kind));
   const hasScores = posts.some((post) => post.data.format === 'score');
@@ -79,6 +80,8 @@ export function sectionsFor(
     ...group,
     items: group.items.filter((item) => {
       if (item.score) return hasScores;
+      if (item.path === 'notes/') return available.notes;
+      if (item.kind === 'topic') return available.topics;
       if (item.kind === 'project') return projectCount > 0;
       return !item.kind || kinds.has(item.kind);
     }),

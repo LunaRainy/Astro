@@ -66,6 +66,19 @@ const success = async (app, command) => {
   return r.stdout;
 };
 
+test('topics and the author page do not shadow article files or open the wrong route', async () => {
+  const { app } = harness(async () => [
+    entry('work'),
+    { ...entry('work', 'topic'), title: '劳动与生活', url: '/blog/topics/work/' },
+    { ...entry('about', 'page'), title: '关于作者', url: '/blog/about/' },
+  ]);
+  assert.match(await success(app, 'cat /topics/work'), /劳动与生活/);
+  assert.match(await success(app, 'cat /posts/work'), /Linux work/);
+  assert.equal((await app.execute('open /pages/about')).navigate, '/blog/about/');
+  assert.match(await success(app, 'search 劳动与生活'), /^1 条结果/);
+  assert.equal((await app.execute('open 1')).navigate, '/blog/topics/work/');
+});
+
 test('Linux home, help and local commands do not load the blog index; virtual identity is honest', async () => {
   const { app, reads } = harness();
   assert.equal(await success(app, 'pwd'), SHELL_HOME + '\n');

@@ -1,0 +1,81 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/paths';
+
+interface Props {
+  research: NonNullable<CollectionEntry<'posts'>['data']['research']>;
+}
+const { research } = Astro.props;
+---
+
+<details class="research-note" open={research.type === '调查记录'}>
+  <summary>{research.type} · 材料与说明</summary>
+  <dl>
+    <dt>资料来源</dt>
+    <dd>{research.materials}</dd>
+    {research.scope && (
+      <>
+        <dt>范围</dt>
+        <dd>{research.scope}</dd>
+      </>
+    )}
+    {research.limitations && (
+      <>
+        <dt>局限</dt>
+        <dd>{research.limitations}</dd>
+      </>
+    )}
+    {research.revisions.length > 0 && (
+      <>
+        <dt>修订记录</dt>
+        <dd>
+          {research.revisions.map(({ date, note }) => (
+            <p>
+              <time datetime={date.toISOString()}>{formatDate(date)}</time> {note}
+            </p>
+          ))}
+        </dd>
+      </>
+    )}
+  </dl>
+</details>
+
+<style>
+  .research-note {
+    color: var(--body);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+    line-height: 1.8;
+  }
+  summary {
+    color: var(--accent);
+    cursor: pointer;
+    padding-block: var(--space-2);
+    min-height: var(--control-size);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    background: var(--soft);
+    padding: var(--space-4);
+    margin: 0 0 var(--space-4);
+    border-radius: var(--radius-md);
+  }
+  dt,
+  time {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+  @media (max-width: 30rem) {
+    dl {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+    dd + dt {
+      margin-block-start: var(--space-2);
+    }
+  }
+</style>

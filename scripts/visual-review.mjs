@@ -10,6 +10,8 @@ const routes = [
   ['article', '/posts/start-with-one-question/'],
   ['tech', '/tech/'],
   ['topics', '/topics/'],
+  ['work-and-life', '/topics/work-and-life/'],
+  ['search-topic', '/search/?q=劳动与生活'],
   ['firmware', '/topics/firmware/'],
   ['device', '/projects/linux-device-manager/'],
   ['archive', '/archive/'],
@@ -55,6 +57,7 @@ try {
       try {
         for (const [name, route] of routes) {
           await page.goto(new URL(route, origin).href);
+          if (name === 'search-topic') await page.locator('.search-topic-picks').first().waitFor();
           await page.evaluate(() => document.fonts.ready);
           await page.screenshot({
             path: path.join(output, `${name}-${width}-${theme}-full.png`),
@@ -80,6 +83,11 @@ try {
             }
           }
         }
+        await page.goto(new URL('/posts/employment-and-wage-competition/', origin).href);
+        await page.evaluate(() => document.fonts.ready);
+        await page.locator('[data-topic-trail]').screenshot({
+          path: path.join(output, `next-${width}-${theme}.png`),
+        });
         // Capture the actual reading viewport, where a full-page image can hide sticky overlaps.
         await page.goto(new URL('/log/', origin).href);
         const article = page
@@ -104,6 +112,17 @@ try {
             path: path.join(output, `outline-${width}-${theme}.png`),
           });
           await page.keyboard.press('Escape');
+        }
+        if (await page.locator('.research-note').count()) {
+          await page.locator('.research-note summary').click();
+          for (const [name, selector] of [
+            ['research', '.research-note'],
+            ['sources', '[data-footnotes]'],
+          ]) {
+            await page
+              .locator(selector)
+              .screenshot({ path: path.join(output, `${name}-${width}-${theme}.png`) });
+          }
         }
         await page.goto(new URL('/terminal/', origin).href);
         const input = page.locator('[data-terminal-input]');

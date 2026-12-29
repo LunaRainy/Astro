@@ -8,6 +8,8 @@ export function withBase(path = '', base = import.meta.env?.BASE_URL || '/'): st
 
 export const postPath = (id: string) =>
   withBase(`posts/${id.split('/').map(encodeURIComponent).join('/')}/`);
+export const topicPostPath = (id: string, topic: string) =>
+  postPath(id) + '?topic=' + encodeURIComponent(topic);
 export const topicPath = (id: string) => withBase(`topics/${encodeURIComponent(id)}/`);
 export const projectPath = (id: string) => withBase(`projects/${encodeURIComponent(id)}/`);
 export const taxonomyPath = (kind: 'tags' | 'categories', name: string) =>
