@@ -2,8 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { appendFile, readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-const sha = (value) => typeof value === 'string' && /^[0-9a-f]{40}$/i.test(value) && !/^0+$/.test(value);
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+const sha = (value) =>
+  typeof value === 'string' && /^[0-9a-f]{40}$/i.test(value) && !/^0+$/.test(value);
+const git = (...args) =>
+  execFileSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 
 // Keep these paths aligned with the push and PR filters in deploy.yml.
 export const buildPaths = [
@@ -40,7 +42,8 @@ export function markdownOnly(raw) {
       (status === 'A' && (before !== '000000' || after !== '100644')) ||
       (status === 'D' && (before !== '100644' || after !== '000000')) ||
       (status === 'M' && (before !== '100644' || after !== '100644'))
-    ) return false;
+    )
+      return false;
   }
   return true;
 }
@@ -52,7 +55,11 @@ export async function deployedBase(env, request = fetch) {
     '/repos/' + env.GITHUB_REPOSITORY + '/actions/runs',
     env.GITHUB_API_URL || 'https://api.github.com',
   );
-  url.search = new URLSearchParams({ branch: 'main', status: 'success', per_page: '100' }).toString();
+  url.search = new URLSearchParams({
+    branch: 'main',
+    status: 'success',
+    per_page: '100',
+  }).toString();
   const response = await request(url, {
     headers: {
       Authorization: 'Bearer ' + env.GH_TOKEN,
@@ -114,7 +121,10 @@ async function main() {
   console.log(`Validation tier: ${result.full ? 'full' : 'content'} — ${result.reason}`);
   await appendFile(env.GITHUB_OUTPUT, `full=${result.full}\n`);
   if (env.GITHUB_STEP_SUMMARY)
-    await appendFile(env.GITHUB_STEP_SUMMARY, `### Validation tier\n\n${result.full ? 'Full' : 'Content-only'}: ${result.reason}. The build and static checks are always required.\n`);
+    await appendFile(
+      env.GITHUB_STEP_SUMMARY,
+      `### Validation tier\n\n${result.full ? 'Full' : 'Content-only'}: ${result.reason}. The build and static checks are always required.\n`,
+    );
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
