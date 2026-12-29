@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 import { setImmediate } from 'node:timers/promises';
 import { registerPageFeature } from '../src/lib/page-lifecycle.ts';
 import { createSearchIndexStore } from '../src/lib/search-index.ts';
+import { topicPostPath } from '../src/lib/paths.ts';
 import { searchEntries, snippet, highlightParts, parseSearchIndex } from '../src/lib/search.ts';
 
 import { sectionsFor } from '../src/config/sections.ts';
@@ -121,7 +122,10 @@ function searchHarness(fetch, { compact = true, search = '', pathname = '/posts/
   );
   const root = new Element();
   const suggestion = new Element('button');
-  suggestion.dataset.searchSuggestion = 'Linux';
+  nodes.suggestions.dataset.searchSuggestions = JSON.stringify({
+    all: ['劳动与生活'],
+    project: ['Linux'],
+  });
   root.dataset.compact = String(compact);
   root.querySelector = (selector) =>
     nodes[selector.match(/data-search-(.*)\]/)?.[1]] || new Element();
@@ -142,6 +146,7 @@ function searchHarness(fetch, { compact = true, search = '', pathname = '/posts/
     document,
     fetch,
     withBase: (path) => '/' + path,
+    topicPostPath,
     searchEntries: (rows, query, kind) => {
       queries.push(query);
       return searchEntries(rows, query, kind);
@@ -302,6 +307,22 @@ test('scope buttons and removable conditions keep filtering, pressed states and 
   assert.equal(app.nodes.results.children.length, 1);
 });
 
+test('empty search offers relevant phrases before typing, without fetching the index', () => {
+  let requests = 0;
+  const app = searchHarness(async () => {
+    requests++;
+  });
+  assert.equal(app.nodes.suggestions.hidden, false);
+  assert.equal(app.suggestion.textContent, '劳动与生活');
+  app.scopes.project.emit('click');
+  assert.equal(app.suggestion.textContent, 'Linux');
+  assert.equal(app.suggestion.dataset.searchSuggestion, 'Linux');
+  app.scopes.life.emit('click');
+  assert.equal(app.nodes.suggestions.hidden, true);
+  app.scopes.all.emit('click');
+  assert.equal(app.suggestion.textContent, '劳动与生活');
+  assert.equal(requests, 0);
+});
 test('standalone search restores URL filters and updates the URL when each condition is removed', async () => {
   const app = searchHarness(async () => ({ ok: true, json: async () => [entry, project] }), {
     compact: false,

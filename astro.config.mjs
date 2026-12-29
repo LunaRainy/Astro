@@ -29,6 +29,8 @@ export default defineConfig({
       remarkRehype: {
         footnoteLabel: '参考资料',
         footnoteLabelTagName: 'span',
+        footnoteBackContent: (_, occurrence) =>
+          occurrence === 1 ? '返回正文' : `返回正文 ${occurrence}`,
         footnoteBackLabel: (index, repetition) =>
           `返回正文注释 ${index + 1}${repetition > 1 ? `，第 ${repetition} 处引用` : ''}`,
       },

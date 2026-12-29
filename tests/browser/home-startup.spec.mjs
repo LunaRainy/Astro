@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.mjs';
 
-// Compare loading strategies with identical content and assets in the same guarded browser.
-test('compare mobile cold starts for the homepage artwork', async ({
+// Keep one real cold load in the normal suite. Opt in to the slower crossover comparison.
+test('mobile cold start loads one matching cover and no hidden portrait', async ({
   browser,
   request,
   baseURL,
@@ -9,13 +9,17 @@ test('compare mobile cold starts for the homepage artwork', async ({
   test.setTimeout(180_000);
   const url = new URL('/', baseURL);
   const html = await (await request.get(url.href)).text();
-  const lazy = html.replace(/<script>[^<]*?artwork\[theme\][^<]*?<\/script>/, '');
-  const eager = lazy.replace(/(<img[^>]*avatar-user\.webp[^>]*?) loading="lazy"/, '$1');
-  expect(lazy.length).toBeLessThan(html.length);
-  expect(eager.length).toBeLessThan(lazy.length);
-  const variants = { eager, lazy, preload: html };
+  const compare = process.env.COMPARE_HOME_LOADING === '1';
+  const variants = { preload: html };
+  if (compare) {
+    const lazy = html.replace(/<script>[^<]*?artwork\[theme\][^<]*?<\/script>/, '');
+    const eager = lazy.replace(/(<img[^>]*avatar-user\.webp[^>]*?) loading="lazy"/, '$1');
+    expect(lazy.length).toBeLessThan(html.length);
+    expect(eager.length).toBeLessThan(lazy.length);
+    Object.assign(variants, { eager, lazy });
+  }
   const order = Object.keys(variants);
-  for (let round = 0; round < 3; round++) {
+  for (let round = 0; round < order.length; round++) {
     for (const name of order) {
       const context = await browser.newContext({
         viewport: { width: 412, height: 823 },
@@ -28,7 +32,7 @@ test('compare mobile cold starts for the homepage artwork', async ({
         await context.route('**/*', (route) => {
           const resource = new URL(route.request().url());
           if (resource.origin !== url.origin) return route.abort();
-          if (resource.href === url.href)
+          if (compare && resource.href === url.href)
             return route.fulfill({ body: variants[name], contentType: 'text/html; charset=utf-8' });
           return route.continue();
         });
@@ -53,8 +57,10 @@ test('compare mobile cold starts for the homepage artwork', async ({
           const assets = performance
             .getEntriesByType('resource')
             .filter((r) => new URL(r.name).origin === location.origin);
-          const coast = assets.find((r) => r.name.includes('shore-day-'));
+          const covers = assets.filter((r) => r.name.includes('/shore-'));
+          const coast = covers[0];
           return {
+            covers: covers.map((r) => new URL(r.name).pathname.split('/').pop()),
             requests: assets.length,
             bytes: assets.reduce((sum, r) => sum + r.transferSize, 0),
             avatar: assets.some((r) => r.name.includes('avatar-user.webp')),
@@ -64,6 +70,8 @@ test('compare mobile cold starts for the homepage artwork', async ({
           };
         });
         console.log('QING-MOBILE', JSON.stringify({ round: round + 1, name, ...stats }));
+        expect(stats.covers).toEqual(['shore-day-1600.webp']);
+        expect(stats.avatar).toBe(name === 'eager');
         expect(stats.lcp).toBeGreaterThan(0);
         expect(stats.imageEnd).toBeGreaterThan(0);
       } finally {

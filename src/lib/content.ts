@@ -26,10 +26,15 @@ export async function siteSections(posts?: Awaited<ReturnType<typeof publishedPo
     getCollection('projects'),
     recentNotes(1),
   ]);
-  return sectionsFor(entries, projects.length, {
-    notes: notes.length > 0,
-    topics: buildTopics(topics, entries, projects).length > 0,
-  });
+  const readingTopics = buildTopics(topics, entries, projects);
+  return {
+    ...sectionsFor(entries, projects.length, {
+      notes: notes.length > 0,
+      topics: readingTopics.length > 0,
+    }),
+    readingTopics,
+    projects,
+  };
 }
 
 export async function publishedTopics(posts?: Awaited<ReturnType<typeof publishedPosts>>) {

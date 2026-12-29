@@ -51,6 +51,12 @@ for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
         .evaluateAll((nodes) => nodes.map((node) => node.pathname).sort());
       expect(links).toEqual([...expected].sort());
       await expect(page.locator('.library-areas a[href="/music/"]')).toBeVisible();
+      if (width <= 960) {
+        const trigger = page.locator('.header-tools .search-trigger');
+        const box = await trigger.boundingBox();
+        const icon = await trigger.locator('svg').boundingBox();
+        expect(Math.abs(box.x + box.width / 2 - icon.x - icon.width / 2)).toBeLessThanOrEqual(1);
+      }
       await expect(page.locator('.sidebar-right, .home-aside-note')).toHaveCount(0);
       await expect(page.locator('.sidebar-right .category-widget')).toHaveCount(0);
       await expect(page.locator('.sidebar-left .sidebar-note')).toHaveCount(0);

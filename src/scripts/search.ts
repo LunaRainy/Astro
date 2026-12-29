@@ -1,5 +1,5 @@
 import { searchEntries, snippet, highlightParts } from '../lib/search';
-import { withBase } from '../lib/paths';
+import { withBase, topicPostPath } from '../lib/paths';
 import { createDialogController } from '../lib/dialog';
 import { searchIndex } from '../lib/search-index';
 import { registerPageFeature } from '../lib/page-lifecycle';
@@ -26,6 +26,12 @@ function initSearch() {
     const retry = root.querySelector<HTMLButtonElement>('[data-search-retry]')!;
     const all = root.querySelector<HTMLAnchorElement>('[data-search-all]');
     const suggestions = root.querySelector<HTMLElement>('[data-search-suggestions]');
+    const terms: Record<string, string[]> = JSON.parse(
+      suggestions?.dataset.searchSuggestions || '{}',
+    );
+    const suggestionButtons = [
+      ...root.querySelectorAll<HTMLButtonElement>('[data-search-suggestion]'),
+    ];
     const scopeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-search-scope]')];
     const scopeControls = root.querySelector<HTMLElement>('[data-search-scopes]')!;
     const kindFallback = root.querySelector<HTMLElement>('[data-search-kind-fallback]')!;
@@ -106,6 +112,15 @@ function initSearch() {
       const selected = kind.value as keyof typeof searchScopes;
       for (const button of scopeButtons)
         button.setAttribute('aria-pressed', String(button.dataset.searchScope === selected));
+      if (suggestions) {
+        const choices = terms[kind.value] ?? [];
+        suggestions.hidden = Boolean(query) || !choices.length;
+        if (!suggestions.hidden)
+          suggestionButtons.forEach((button, index) => {
+            button.hidden = !choices[index];
+            button.dataset.searchSuggestion = button.textContent = choices[index] ?? '';
+          });
+      }
       conditions.hidden = !query && selected === 'all';
       removeQuery.hidden = !query;
       queryLabel.textContent = `关键词：${query}`;
@@ -121,7 +136,6 @@ function initSearch() {
       retry.hidden = true;
       more.hidden = true;
       if (all) all.hidden = true;
-      if (suggestions) suggestions.hidden = Boolean(query);
       const params = new URLSearchParams();
       if (query) params.set('q', query);
       if (kind.value !== 'all') params.set('kind', kind.value);
@@ -185,7 +199,7 @@ function initSearch() {
               if (!entry || found.includes(entry)) continue;
               const pick = document.createElement('a');
               pick.textContent = entry.title;
-              pick.href = entry.url;
+              pick.href = topicPostPath(entry.id, row.id);
               picks.append(pick);
             }
             if (picks.childElementCount) {
@@ -295,7 +309,7 @@ function initSearch() {
       },
       options,
     );
-    root.querySelectorAll<HTMLButtonElement>('[data-search-suggestion]').forEach((button) =>
+    suggestionButtons.forEach((button) =>
       button.addEventListener(
         'click',
         () => {

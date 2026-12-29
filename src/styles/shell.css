@@ -429,6 +429,7 @@ main > .shell:not(.home-dashboard):not(.article-layout) {
   .header-tools .search-trigger {
     width: 44px;
     padding: 0;
+    justify-content: center;
   }
 }
 @media (max-width: 832px) {

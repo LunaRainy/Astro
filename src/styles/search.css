@@ -152,6 +152,10 @@
 }
 .search-suggestions .pill {
   min-height: var(--control-size);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   align-items: center;
 }
 .search-status {
@@ -218,6 +222,7 @@
   padding-block: var(--space-2);
   color: var(--accent);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .search-topic-picks a:is(:hover, :focus-visible) {
   text-decoration: underline;

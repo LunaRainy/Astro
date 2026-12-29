@@ -2,6 +2,7 @@
 import Icon from './Icon.astro';
 import { withBase } from '../lib/paths';
 import { publishedPosts, siteSections } from '../lib/content';
+import { homeReadingTags, laborTopicId } from '../config/topics';
 
 import '../styles/search.css';
 interface Props {
@@ -9,16 +10,26 @@ interface Props {
 }
 const { compact = false } = Astro.props;
 const prefix = compact ? 'quick' : 'page';
-const counts = new Map<string, number>();
 const posts = await publishedPosts();
-const { scopes: searchScopes } = await siteSections(posts);
-for (const post of posts) {
-  for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) || 0) + 1);
+const { scopes: searchScopes, readingTopics, projects } = await siteSections(posts);
+const lead = readingTopics.find((topic) => topic.id === laborTopicId);
+function suggestedTerms(scope: string) {
+  if (scope === 'topic') return readingTopics.map((topic) => topic.title);
+  if (scope === 'project') return projects.map((project) => project.data.name);
+  const counts = new Map<string, number>();
+  for (const { data } of posts) {
+    if (scope !== 'all' && data.kind !== scope) continue;
+    for (const tag of data.tags) counts.set(tag, (counts.get(tag) || 0) + 1);
+  }
+  const frequent = [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)!);
+  const interests = homeReadingTags.filter((tag) => counts.has(tag));
+  const topics = scope === 'all' && lead ? [lead.title, ...(lead.aliases ?? []).slice(0, 1)] : [];
+  return [...new Set([...topics, ...interests, ...frequent])];
 }
-const suggestions = [...counts]
-  .sort((a, b) => b[1] - a[1])
-  .slice(0, 5)
-  .map(([tag]) => tag);
+const suggestions = Object.fromEntries(
+  Object.keys(searchScopes).map((scope) => [scope, suggestedTerms(scope).slice(0, 5)]),
+);
+const slots = Math.max(...Object.values(suggestions).map((terms) => terms.length));
 ---
 
 <div
@@ -98,13 +109,11 @@ const suggestions = [...counts]
       清除全部
     </button>
   </div>
-  {suggestions.length > 0 && (
-    <div class="search-suggestions" data-search-suggestions>
-      <span>标签</span>
-      {suggestions.map((tag) => (
-        <button class="pill" type="button" data-search-suggestion={tag}>
-          #{tag}
-        </button>
+  {slots > 0 && (
+    <div class="search-suggestions" data-search-suggestions={JSON.stringify(suggestions)} hidden>
+      <span>试试</span>
+      {Array.from({ length: slots }, () => (
+        <button class="pill" type="button" data-search-suggestion hidden></button>
       ))}
     </div>
   )}

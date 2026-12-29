@@ -10,7 +10,12 @@ interface Props {
 const { postId, series } = Astro.props;
 ---
 
-<nav class="continue-reading topic-trail" aria-label="按专题阅读" data-topic-trail>
+<nav
+  class="continue-reading topic-trail"
+  id="continue-reading"
+  aria-label="按专题阅读"
+  data-topic-trail
+>
   {series.map((topic, i) => {
     const position = topic.posts.findIndex((post) => post.id === postId);
     const next = topic.posts[position + 1];
@@ -33,7 +38,7 @@ const { postId, series } = Astro.props;
           <a class="next-entry" href={topicPostPath(next.id, topic.id)} rel="next">
             <small>接着读 · 约 {readingMinutes(next.body)} 分钟</small>
             <strong>
-              {next.data.title}
+              <span>{next.data.title}</span>
               <Icon name="arrow" size={18} />
             </strong>
           </a>
@@ -115,14 +120,21 @@ const { postId, series } = Astro.props;
     font-size: var(--text-sm);
   }
   .next-entry strong {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
     font-size: var(--text-lg);
     color: var(--text);
     font-weight: 550;
     line-height: 1.6;
   }
+  .next-entry strong span {
+    text-wrap: balance;
+  }
   .next-entry svg {
-    margin-inline-start: var(--space-2);
-    vertical-align: middle;
+    flex: none;
+    color: var(--accent);
   }
   [data-current] .also,
   [data-topic]:not([data-current]) :is(.next-entry, .series-end, .position) {

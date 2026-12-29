@@ -6,16 +6,23 @@ import Icon from '../components/Icon.astro';
 import { site } from '../config/site';
 import { homePicks, homeReadingTags } from '../config/topics';
 import { postSections, scoreSection } from '../config/sections';
-import { withBase, postPath, topicPath, taxonomyPath, readingMinutes } from '../lib/paths';
-import { publishedPosts, publishedTopics, siteSections } from '../lib/content';
+import {
+  withBase,
+  postPath,
+  topicPostPath,
+  topicPath,
+  taxonomyPath,
+  readingMinutes,
+} from '../lib/paths';
+import { publishedPosts, siteSections } from '../lib/content';
 import { selectHomePosts } from '../lib/post-query';
 import { selectionTopic } from '../lib/topics';
 import '../styles/home.css';
 const posts = await publishedPosts();
 const { selected, recent } = selectHomePosts(posts, 2, 6, homePicks);
-const featured = selectionTopic(selected, await publishedTopics(posts));
+const { home, navigation, readingTopics } = await siteSections(posts);
+const featured = selectionTopic(selected, readingTopics);
 const selectionPath = featured ? topicPath(featured.id) : withBase('topics/');
-const { home, navigation } = await siteSections(posts);
 const tagLinks = homeReadingTags.flatMap((tag) => {
   const count = posts.filter((p) => p.data.tags.includes(tag)).length;
   return count ? [{ tag, count }] : [];
@@ -76,7 +83,10 @@ const filters = Object.values(postSections).filter(({ kind }) =>
           {featured?.question && <p class="pick-question">{featured.question}</p>}
           {selected.map((post, i) => (
             <article class="post-card pick">
-              <a href={postPath(post.id)} class="post-card-link">
+              <a
+                href={featured ? topicPostPath(post.id, featured.id) : postPath(post.id)}
+                class="post-card-link"
+              >
                 <span class="pick-number" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>

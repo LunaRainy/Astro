@@ -160,7 +160,13 @@ test('topics are searchable by title and interest without inflating the article 
     await expect(results.first()).toHaveAttribute('href', topic.url);
     const hits = await paths(results);
     const picks = published(topic.picks, catalog.posts).filter((url) => !hits.includes(url));
-    expect(await paths(page.locator('main .search-topic-picks a'))).toEqual(picks);
+    const links = page.locator('main .search-topic-picks a');
+    expect(await paths(links)).toEqual(picks);
+    expect(
+      await links.evaluateAll((nodes) =>
+        nodes.map((a) => new URL(a.href).searchParams.get('topic')),
+      ),
+    ).toEqual(picks.map(() => topic.id));
   }
   const topic = catalog.topics.find((row) => row.id === laborTopicId);
   if (!topic) return;
@@ -170,7 +176,12 @@ test('topics are searchable by title and interest without inflating the article 
   await page.goto('/');
   await page.keyboard.press('Control+k');
   const input = page.locator('#quick-search [data-search-input]');
-  await input.fill(topic.title);
+  const suggestions = page.locator('#quick-search [data-search-suggestion]:visible');
+  await expect(suggestions.first()).toHaveText(topic.title);
+  await page.locator('#quick-search [data-search-scope="topic"]').click();
+  await expect(suggestions).toHaveText(catalog.topics.slice(0, 5).map((item) => item.title));
+  await suggestions.first().click();
+  await expect(input).toHaveValue(topic.title);
   await expect(page.locator('#quick-search .search-result > a').first()).toHaveAttribute(
     'href',
     topic.url,
@@ -227,6 +238,8 @@ test('research sources have accessible two-way footnotes and optional context', 
   await expect(page).toHaveURL((url) => url.hash === href);
   const back = page.locator(href + ' [data-footnote-backref]').first();
   await expect(back).toHaveAccessibleName(/返回正文注释/);
+  await expect(back).toHaveText('返回正文');
+  expect((await back.boundingBox()).height).toBeGreaterThanOrEqual(32);
   await back.click();
   await expect(page).toHaveURL((url) => url.hash === '#' + id);
   await expect(ref).toBeInViewport();
