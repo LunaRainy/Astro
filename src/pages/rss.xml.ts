@@ -9,7 +9,7 @@ export const GET: APIRoute = async (context) =>
     description: site.description,
     site: new URL(withBase(), context.site!),
     items: (await publishedPosts()).map((post) => ({
-      title: `${post.data.demo ? '【示例】' : ''}${post.data.title}`,
+      title: post.data.title,
       description: post.data.description,
       pubDate: post.data.publishedAt,
       link: postPath(post.id),

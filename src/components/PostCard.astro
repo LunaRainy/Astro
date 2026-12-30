@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { postPath, formatDate, readingMinutes } from '../lib/paths';
 import Icon from './Icon.astro';
 import Media from './Media.astro';
+import PostTitleText from './PostTitleText.astro';
 import { calendarDate } from '../lib/dates';
 import '../styles/post-card.css';
 interface Props {
@@ -31,7 +32,9 @@ const { year, month, day } = calendarDate(date);
       {year}.{month}.{day}
     </time>
     <div class="post-card-content">
-      <Heading class="post-card-title">{data.title}</Heading>
+      <Heading class="post-card-title">
+        <PostTitleText title={data.title} />
+      </Heading>
       <p class="excerpt">{data.description}</p>
       <div class="post-card-tail">
         <span class="post-category">{data.category}</span>

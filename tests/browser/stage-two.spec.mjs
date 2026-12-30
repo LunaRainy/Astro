@@ -26,14 +26,30 @@ const done = (page) => page.locator('.appearance-actions [data-appearance-close]
 for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
   test(`shore opening and real content paths ${width}`, async ({ page, catalog }) => {
     await page.setViewportSize({ width, height: 900 });
-    const expected = new Set(['/topics/', '/music/']);
+    const expected = new Set(['/music/']);
+    if (catalog.topics.length) expected.add('/topics/');
     for (const post of catalog.posts) expected.add(`/${post.kind}/`);
     if (catalog.projects.length) expected.add('/projects/');
     for (const theme of ['light', 'dark']) {
       await page.emulateMedia({ colorScheme: theme });
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      await expect(page.locator('main h1')).toHaveText('Qing Notes');
+      const wordmark = page.locator('.opening-title h1');
+      await expect(wordmark).toHaveText('Qing Notes');
+      await expect(wordmark).toHaveCSS('font-family', /^["']?Nunito\b/);
+      await expect(wordmark).toHaveCSS('font-weight', '800');
+      const lettering = await wordmark.evaluate(async (title) => {
+        await document.fonts.ready;
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return {
+          loaded: [...document.fonts].some(
+            (face) => face.family.includes('Nunito') && face.status === 'loaded',
+          ),
+          lines: range.getClientRects().length,
+        };
+      });
+      expect(lettering).toEqual({ loaded: true, lines: 1 });
       await expect(page.locator('.opening-art')).toHaveCSS(
         'background-image',
         new RegExp(
@@ -50,6 +66,12 @@ for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
         .evaluateAll((nodes) => nodes.map((node) => node.pathname).sort());
       expect(links).toEqual([...expected].sort());
       await expect(page.locator('.library-areas a[href="/music/"]')).toBeVisible();
+      if (width <= 960) {
+        const trigger = page.locator('.header-tools .search-trigger');
+        const box = await trigger.boundingBox();
+        const icon = await trigger.locator('svg').boundingBox();
+        expect(Math.abs(box.x + box.width / 2 - icon.x - icon.width / 2)).toBeLessThanOrEqual(1);
+      }
       await expect(page.locator('.sidebar-right, .home-aside-note')).toHaveCount(0);
       await expect(page.locator('.sidebar-right .category-widget')).toHaveCount(0);
       await expect(page.locator('.sidebar-left .sidebar-note')).toHaveCount(0);
@@ -68,18 +90,24 @@ for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
 test.describe('high-density phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 });
   test('loads the large artwork for the active theme only', async ({ page }) => {
-    const images = new Set();
+    const images = [];
     page.on('request', (request) => {
       const file = new URL(request.url()).pathname.split('/').pop();
-      if (file.startsWith('shore-') && file.endsWith('.webp')) images.add(file);
+      if (/^(shore-.*|avatar-user)\.webp$/.test(file)) images.push(file);
     });
     await page.goto('/');
-    expect([...images]).toEqual(['shore-day-1600.webp']);
+    expect(images).toEqual(['shore-day-1600.webp']);
+    const preload = page.locator('head link[rel="preload"][as="image"]');
+    await expect(preload).toHaveAttribute('href', /shore-day-1600\.webp$/);
     await openSettings(page);
     await page.locator('[data-theme-choice="dark"]').click();
     await done(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect.poll(() => [...images]).toEqual(['shore-day-1600.webp', 'shore-night-1600.webp']);
+    images.length = 0;
+    await page.reload();
+    await expect(preload).toHaveAttribute('href', /shore-night-1600\.webp$/);
+    expect(images).toEqual(['shore-night-1600.webp']);
     await noOverflow(page);
   });
 });

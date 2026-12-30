@@ -94,6 +94,13 @@ const FS_COMMANDS = new Set([
   'od',
 ]);
 
+function entryFolders(kind: SearchEntry['kind']) {
+  if (kind === 'project') return ['projects'];
+  if (kind === 'topic') return ['topics'];
+  if (kind === 'page') return ['pages'];
+  return ['posts', kind];
+}
+
 export function createTerminalSession(options: TerminalOptions) {
   const fs = options.workspace || new ShellFileSystem();
   const env = new Map(
@@ -145,7 +152,7 @@ export function createTerminalSession(options: TerminalOptions) {
     if (signal?.aborted) throw new Error('Interrupted');
     entries = loaded.filter((entry) => validUrl(entry.url));
     for (const entry of entries)
-      for (const folder of entry.kind === 'project' ? ['projects'] : ['posts', entry.kind]) {
+      for (const folder of entryFolders(entry.kind)) {
         const path = shellPath(`/${folder}/${entry.id}`, '/');
         if (!path.startsWith(`/${folder}/`)) continue;
         fs.mount(
@@ -359,7 +366,7 @@ export function createTerminalSession(options: TerminalOptions) {
         checkAbort(signal);
         const found = searchEntries(entries, args.join(' '));
         selected = found.slice(0, 20).map((entry) => ({
-          path: `/${entry.kind === 'project' ? 'projects' : 'posts'}/${entry.id}`,
+          path: `/${entryFolders(entry.kind)[0]}/${entry.id}`,
           url: entry.url,
           title: entry.title,
         }));
@@ -673,7 +680,7 @@ export function createTerminalSession(options: TerminalOptions) {
     return { ...shellOutput(stdout, stderr, ctx.status), inputUsed };
   }
   function isBlogPath(path: string) {
-    return /^\/(posts|projects|tech|life|log|reading)(\/|$)/.test(path);
+    return /^\/(posts|projects|topics|pages|tech|life|log|reading)(\/|$)/.test(path);
   }
   function writablePathForEditor(path: string) {
     return path.startsWith(SHELL_HOME + '/') || path.startsWith('/tmp/');

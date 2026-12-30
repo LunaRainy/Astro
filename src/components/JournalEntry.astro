@@ -1,4 +1,5 @@
 ---
+import PostTitleText from './PostTitleText.astro';
 import type { CollectionEntry } from 'astro:content';
 import { postPath, formatDate } from '../lib/paths';
 import Media from './Media.astro';
@@ -21,7 +22,9 @@ const { post, heading: Heading = 'h2' } = Astro.props;
       <time datetime={post.data.publishedAt.toISOString()}>
         {formatDate(post.data.publishedAt)}
       </time>
-      <Heading class="post-card-title">{post.data.title}</Heading>
+      <Heading class="post-card-title">
+        <PostTitleText title={post.data.title} />
+      </Heading>
       <p>{post.data.description}</p>
       {post.data.demo && <span class="sample-badge">示例</span>}
     </div>

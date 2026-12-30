@@ -13,6 +13,7 @@ test('indexing excludes utility/recovery routes beneath every deployment base', 
       '404.html',
       'legacy/',
       'legacy/recover/',
+      'posts/' + encodeURIComponent('日志1') + '/',
       'projects/embedded-console/',
     ])
       assert.equal(isIndexablePath(base + path, base), false, base + path);

@@ -53,14 +53,17 @@ Replace the path after `git add` with the files you changed. Pushes to main buil
 
 ## Key files
 
-| Content | Path |
-| --- | --- |
-| Site info and navigation | `src/config/site.ts` |
-| Appearance and layout | `src/config/presentation.ts`, `src/styles/` |
-| Posts | `src/content/posts/` |
-| Projects, notes and music | `src/data/` |
-| Public images and assets | `public/` |
+| Content                                                 | Path                                           |
+| ------------------------------------------------------- | ---------------------------------------------- |
+| Site info and navigation                                | `src/config/site.ts`, `src/config/sections.ts` |
+| Editorial picks, interests, topics and related projects | `src/config/topics.ts`                         |
+| Appearance and layout                                   | `src/config/presentation.ts`, `src/styles/`    |
+| Posts                                                   | `src/content/posts/`                           |
+| Projects, notes and music                               | `src/data/`                                    |
+| Public images and assets                                | `public/`                                      |
 
-Full local checks: `npm run verify`. For initial deployment, select GitHub Actions as the Pages source.
+The homepage uses `homePicks` for reading order and `homeReadingTags` for the sidebar. A topic can provide a lead question and search aliases. Posts can include [source notes and footnotes](docs/WRITING.md#资料与脚注). Drafts and samples marked `demo: true` stay out of public listings.
+
+Run `npm run verify` for local checks. For initial deployment, select GitHub Actions as the Pages source.
 
 [Writing](docs/WRITING.md) · [Deployment](docs/DEPLOYMENT.md) · [Browser testing safety](docs/BROWSER-SAFETY.md) (read before running E2E; linked docs are in Chinese)

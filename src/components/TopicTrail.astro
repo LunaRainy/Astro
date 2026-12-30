@@ -1,0 +1,146 @@
+---
+import type { Topic } from '../lib/topics';
+import { readingMinutes, topicPath, topicPostPath, withBase } from '../lib/paths';
+import Icon from './Icon.astro';
+import PostTitleText from './PostTitleText.astro';
+
+interface Props {
+  postId: string;
+  series: Topic[];
+}
+const { postId, series } = Astro.props;
+---
+
+<nav
+  class="continue-reading topic-trail"
+  id="continue-reading"
+  aria-label="按专题阅读"
+  data-topic-trail
+>
+  {series.map((topic, i) => {
+    const position = topic.posts.findIndex((post) => post.id === postId);
+    const next = topic.posts[position + 1];
+    return (
+      <div data-topic={topic.id} data-current={i === 0 ? 'true' : undefined}>
+        <a class="topic-directory" href={topicPath(topic.id)}>
+          <span>
+            <span class="also">也收录于 · </span>
+            {topic.title}
+            <span class="position">
+              {' '}
+              · 第 {position + 1} / {topic.posts.length} 篇
+            </span>
+          </span>
+          <span>
+            专题目录 <Icon name="arrow" size={15} />
+          </span>
+        </a>
+        {next ? (
+          <a class="next-entry" href={topicPostPath(next.id, topic.id)} rel="next">
+            <small>接着读 · 约 {readingMinutes(next.body)} 分钟</small>
+            <strong>
+              <span>
+                <PostTitleText title={next.data.title} />
+              </span>
+              <Icon name="arrow" size={18} />
+            </strong>
+          </a>
+        ) : (
+          <div class="series-end">
+            <span>已读到专题末篇</span>
+            <a href={withBase('topics/')}>
+              浏览其他专题 <Icon name="arrow" size={15} />
+            </a>
+          </div>
+        )}
+      </div>
+    );
+  })}
+</nav>
+<script>
+  import { registerPageFeature } from '../lib/page-lifecycle';
+
+  registerPageFeature(() => {
+    const trail = document.querySelector('[data-topic-trail]');
+    if (!trail || trail.children.length < 2) return;
+    const id = new URLSearchParams(location.search).get('topic');
+    const entries = [...trail.querySelectorAll<HTMLElement>('[data-topic]')];
+    const active = entries.find((item) => item.dataset.topic === id) ?? entries[0];
+    for (const item of entries) item.toggleAttribute('data-current', item === active);
+    if (trail.firstElementChild !== active) trail.prepend(active);
+  });
+</script>
+<style>
+  .topic-trail {
+    margin-block-start: var(--space-6);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    overflow-wrap: anywhere;
+  }
+  .topic-directory,
+  .series-end {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-2);
+    min-height: var(--control-size);
+    color: var(--accent);
+    font-size: var(--text-sm);
+  }
+  .topic-directory span:last-child,
+  .series-end a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .position,
+  .also,
+  .series-end > span {
+    color: var(--muted);
+  }
+  .topic-directory:hover > span:last-child,
+  .series-end a:hover,
+  .next-entry:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+  .next-entry,
+  .series-end,
+  [data-topic] + [data-topic] {
+    border-top: 1px solid var(--line);
+  }
+  .next-entry {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    color: var(--accent);
+  }
+  .next-entry small {
+    font-size: var(--text-sm);
+  }
+  .next-entry strong {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--text-lg);
+    color: var(--text);
+    font-weight: 550;
+    line-height: 1.6;
+  }
+  .next-entry strong span {
+    text-wrap: balance;
+  }
+  .next-entry svg {
+    flex: none;
+    color: var(--accent);
+  }
+  [data-current] .also,
+  [data-topic]:not([data-current]) :is(.next-entry, .series-end, .position) {
+    display: none;
+  }
+</style>

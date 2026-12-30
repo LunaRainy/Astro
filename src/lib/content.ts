@@ -14,15 +14,27 @@ export async function publishedScores() {
 }
 
 export async function recentNotes(limit?: number) {
-  const notes = (await getCollection('notes')).sort(
+  const notes = (await getCollection('notes', ({ data }) => !data.demo)).sort(
     (a, b) => b.data.date.getTime() - a.data.date.getTime(),
   );
   return limit ? notes.slice(0, limit) : notes;
 }
 
 export async function siteSections(posts?: Awaited<ReturnType<typeof publishedPosts>>) {
-  const projects = await getCollection('projects');
-  return sectionsFor(posts ?? (await publishedPosts()), projects.length);
+  const [entries, projects, notes] = await Promise.all([
+    posts ?? publishedPosts(),
+    getCollection('projects'),
+    recentNotes(1),
+  ]);
+  const readingTopics = buildTopics(topics, entries, projects);
+  return {
+    ...sectionsFor(entries, projects.length, {
+      notes: notes.length > 0,
+      topics: readingTopics.length > 0,
+    }),
+    readingTopics,
+    projects,
+  };
 }
 
 export async function publishedTopics(posts?: Awaited<ReturnType<typeof publishedPosts>>) {

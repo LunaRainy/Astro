@@ -13,9 +13,9 @@ import VisitCount from './VisitCount.astro';
         © {new Date().getFullYear()} {site.author} · {site.title}
       </p>
       <nav aria-label="页脚导航">
+        <a href={withBase('about/')}>关于</a>
         <a href={withBase('archive/')}>归档</a>
         <a href={withBase('rss.xml')}>RSS</a>
-        <a href={withBase('writing/')}>写作指南</a>
       </nav>
     </>
   )}

@@ -6,13 +6,17 @@ const laborReading = [
   'life-in-the-ai-era',
 ];
 export const homePicks = laborReading.slice(0, 2);
+export const homeReadingTags = ['劳动关系', '就业', '收入分配'];
 export const laborTopicId = 'work-and-life';
+const laborQuestion = '找工作时，谁有余地谈待遇？';
 
 export const topics = [
   {
     id: laborTopicId,
     title: '劳动与生活',
-    summary: '找工作时，谁有余地谈待遇？社会发展的成果，怎样才能落到普通劳动者的生活里？',
+    question: laborQuestion,
+    summary: laborQuestion + '社会发展的成果，怎样才能落到普通劳动者的生活里？',
+    aliases: ['劳动者权益调查', '劳动者权益', '劳动权益', '社会科学研究', '劳工权益'],
     posts: laborReading,
     projects: [],
   },

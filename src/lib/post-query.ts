@@ -8,7 +8,7 @@ export type PostTaxonomy = 'category' | 'tags';
 /** Draft policy and publication order are shared by pages, feeds and search. */
 export function selectPublishedPosts<T extends Post>(posts: readonly T[], kind?: PostKind): T[] {
   return posts
-    .filter(({ data }) => !data.draft && (!kind || data.kind === kind))
+    .filter(({ data }) => !data.draft && !data.demo && (!kind || data.kind === kind))
     .sort((a, b) => {
       const time = b.data.publishedAt.getTime() - a.data.publishedAt.getTime();
       return time || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);

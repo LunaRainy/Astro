@@ -62,6 +62,8 @@ git push origin main
 | 项目、随记、音乐                 | `src/data/`                                    |
 | 公共图片与资源                   | `public/`                                      |
 
+首页选读优先使用 `homePicks`，侧栏关注标签使用 `homeReadingTags`。专题的 `question` 用于首页导读，`aliases` 用于搜索。文章可用脚注标明出处，按需填写[材料与说明](docs/WRITING.md#资料与脚注)。草稿和标记为 `demo: true` 的示例不进入公开列表。
+
 本地完整检查：`npm run verify`。首次部署的 Pages Source 选择 GitHub Actions。
 
 [写作](docs/WRITING.md) · [部署](docs/DEPLOYMENT.md) · [浏览器测试安全约束](docs/BROWSER-SAFETY.md)（运行 E2E 前阅读）
