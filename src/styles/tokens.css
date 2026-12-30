@@ -27,6 +27,7 @@
     'Microsoft YaHei',
     sans-serif
   );
+  --wordmark: 'Nunito', ui-rounded, var(--sans);
   --mono: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
   --layout-page: 78rem;
   --sidebar-width: 13rem;

@@ -34,7 +34,22 @@ for (const width of [320, 360, 390, 768, 1024, 1440, 1920]) {
       await page.emulateMedia({ colorScheme: theme });
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      await expect(page.locator('main h1')).toHaveText('Qing Notes');
+      const wordmark = page.locator('.opening-title h1');
+      await expect(wordmark).toHaveText('Qing Notes');
+      await expect(wordmark).toHaveCSS('font-family', /^["']?Nunito\b/);
+      await expect(wordmark).toHaveCSS('font-weight', '800');
+      const lettering = await wordmark.evaluate(async (title) => {
+        await document.fonts.ready;
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return {
+          loaded: [...document.fonts].some(
+            (face) => face.family.includes('Nunito') && face.status === 'loaded',
+          ),
+          lines: range.getClientRects().length,
+        };
+      });
+      expect(lettering).toEqual({ loaded: true, lines: 1 });
       await expect(page.locator('.opening-art')).toHaveCSS(
         'background-image',
         new RegExp(
